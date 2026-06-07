@@ -1,0 +1,7 @@
+{
+  "name": "A Book Day",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
