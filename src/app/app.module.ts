@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
 
@@ -6,11 +6,54 @@ import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { InitializeAppService } from './services/initialize.app.service';
+import { Capacitor } from '@capacitor/core';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
+import { defineCustomElements as jeepSqlite } from 'jeep-sqlite/loader';
+import { SQLiteService } from './services/sqlite.service';
+import { StorageService } from './services/storage.service';
+import { DbnameVersionService } from './services/dbname-version.service';
+import { BookService } from './services/book.service';
+
+
+// --> Below only required if you want to use a web platform
+const platform = Capacitor.getPlatform();
+if (platform === "web") {
+  // Web platform
+  // required for toast component in Browser
+  defineCustomElements(window);
+
+  // required for jeep-sqlite Stencil component
+  // to use a SQLite database in Browser
+  jeepSqlite(window);
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    const jeepEl = document.createElement("jeep-sqlite");
+    document.body.appendChild(jeepEl);
+    await customElements.whenDefined('jeep-sqlite');
+    jeepEl.autoSave = true;
+  });
+}
+// Above only required if you want to use a web platform <--
+
+// Define the APP_INITIALIZER factory
+export function initializeFactory(init: InitializeAppService) {
+  return () => init.initializeApp();
+}
 
 @NgModule({
   declarations: [AppComponent],
   imports: [BrowserModule, IonicModule.forRoot({ mode: 'md' }), AppRoutingModule],
-  providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
+    SQLiteService,
+    InitializeAppService,
+    StorageService,
+    BookService,
+    DbnameVersionService,
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    { provide: APP_INITIALIZER, useFactory: initializeFactory, deps: [InitializeAppService], multi: true }
+  ],
   bootstrap: [AppComponent],
 })
 export class AppModule { }
