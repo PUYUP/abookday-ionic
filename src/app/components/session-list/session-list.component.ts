@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { SessionDetail } from 'src/app/models/book.models';
@@ -9,9 +9,8 @@ import { SessionDetail } from 'src/app/models/book.models';
   styleUrls: ['./session-list.component.scss'],
   standalone: true,
   imports: [
-    IonicModule,
-    CommonModule,
-  ]
+    IonicModule
+]
 })
 export class SessionListComponent implements OnInit {
 

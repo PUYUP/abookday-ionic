@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
 
@@ -46,6 +46,7 @@ export function initializeFactory(init: InitializeAppService) {
   imports: [BrowserModule, IonicModule.forRoot({ mode: 'md' }), AppRoutingModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
+    provideZoneChangeDetection(),
     SQLiteService,
     InitializeAppService,
     StorageService,

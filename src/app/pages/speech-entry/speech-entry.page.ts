@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   Component,
   OnDestroy,
@@ -19,10 +19,9 @@ import { IonicModule, IonModal, ModalController, NavController } from '@ionic/an
   styleUrls: ['./speech-entry.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     IonicModule,
-    RouterModule,
-  ],
+    RouterModule
+],
 })
 export class SpeechEntryPage implements OnInit, OnDestroy {
   @ViewChild('bookSimilarityModal') bookSimilarityModal!: IonModal;

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, signal, WritableSignal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
@@ -10,9 +10,8 @@ import { IonicModule } from '@ionic/angular';
   standalone: true,
   imports: [
     IonicModule,
-    CommonModule,
-    RouterModule,
-  ]
+    RouterModule
+]
 })
 export class BookEditorPage implements OnInit {
 
