@@ -14,6 +14,8 @@ import { SQLiteService } from './services/sqlite.service';
 import { StorageService } from './services/storage.service';
 import { DbnameVersionService } from './services/dbname-version.service';
 import { BookService } from './services/book.service';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
 
 
 // --> Below only required if you want to use a web platform
@@ -43,7 +45,7 @@ export function initializeFactory(init: InitializeAppService) {
 
 @NgModule({
   declarations: [AppComponent],
-  imports: [BrowserModule, IonicModule.forRoot({ mode: 'md' }), AppRoutingModule],
+  imports: [BrowserModule, IonicModule.forRoot({ mode: 'md' }), AppRoutingModule, StoreModule.forRoot({}, {}), EffectsModule.forRoot([])],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     provideZoneChangeDetection(),
