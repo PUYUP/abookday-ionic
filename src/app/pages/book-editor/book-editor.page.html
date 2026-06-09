@@ -7,7 +7,7 @@
     </ion-buttons>
 
     <ion-buttons class="button-menu tw:mt-1 tw:mr-3" slot="end">
-      <ion-button color="primary">
+      <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid">
         <ion-icon slot="icon-only" name="checkmark-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -16,7 +16,8 @@
 
 <ion-content [fullscreen]="true" class="ion-padding-top ion-padding-bottom">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
-    <div class="tw:flex tw:flex-col tw:sm:flex-row tw:pt-6 tw:sm:pt-16 tw:gap-6 tw:items-center">
+    <form id="formSubmit" [formGroup]="form"
+      class="tw:flex tw:flex-col tw:sm:flex-row tw:pt-6 tw:sm:pt-16 tw:gap-6 tw:items-center" (ngSubmit)="onSubmit()">
       <ion-button color="light"
         class="book-add ion-no-margin tw:w-4/12 tw:sm:w-4/12 tw:md:w-4/12 tw:lg:w-4/12 tw:xl:w-3/12 tw:mx-auto tw:flex-none tw:aspect-[1/1.4] tw:flex tw:items-center tw:justify-center">
         <ion-icon name="cloud-upload-outline" class="tw:text-4xl tw:md:text-5xl tw:text-neutral-600"></ion-icon>
@@ -26,24 +27,25 @@
         <div class="tw:px-2 tw:sm:px-0">
           <ion-item lines="none" class="ion-margin-bottom">
             <ion-icon slot="start" name="book-outline"></ion-icon>
-            <ion-input label-placement="stacked" label="Book Title" placeholder="Enter title here"></ion-input>
+            <ion-input formControlName="title" label-placement="stacked" label="Book Title*"
+              placeholder="Enter title here"></ion-input>
           </ion-item>
 
           <ion-item lines="none" class="ion-margin-bottom">
             <ion-icon slot="start" name="copy-outline"></ion-icon>
-            <ion-input type="number" label-placement="stacked" label="Total Pages"
+            <ion-input type="number" formControlName="pages" label-placement="stacked" label="Total Pages*"
               placeholder="Enter number of pages here"></ion-input>
           </ion-item>
 
           <ion-item lines="none">
             <ion-icon slot="start" name="folder-open-outline"></ion-icon>
-            <ion-select label-placement="stacked" label="Type" placeholder="Select Type">
+            <ion-select formControlName="type" label-placement="stacked" label="Type*" placeholder="Select Type">
               <ion-select-option value="fiction">Fiction</ion-select-option>
               <ion-select-option value="non-fiction">Non-Fiction</ion-select-option>
             </ion-select>
           </ion-item>
         </div>
       </div>
-    </div>
+    </form>
   </div>
 </ion-content>

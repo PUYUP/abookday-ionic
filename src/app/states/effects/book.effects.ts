@@ -1,0 +1,115 @@
+import { Injectable, inject } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { BookActions } from '../actions/book.actions';
+import { catchError, from, map, mergeMap, of, tap } from 'rxjs';
+import { BookService } from 'src/app/services/book.service';
+
+@Injectable()
+export class BookEffects {
+
+  private actions$ = inject(Actions);
+  private bookService = inject(BookService);
+
+  // --------
+  // add book
+  // --------
+  addBook$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.addBook),
+      mergeMap((action) => {
+        return from(this.bookService.addBook(action.payload)).pipe(
+          map((res) => BookActions.addBookSuccess({ result: res })),
+          catchError((error) => of(BookActions.addBookFailure({ error })))
+        )
+      })
+    )
+  });
+
+  addBookSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.addBookSuccess),
+      tap((action) => {
+        console.log('Add book success:', { book: action.result });
+      })
+    )
+  }, { dispatch: false });
+
+  addBookFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.addBookFailure),
+      tap((action) => {
+        console.log('Add book failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // --------
+  // load books
+  // --------
+  loadBooks$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBooks),
+      mergeMap((action) => {
+        return from(this.bookService.loadBooks(action.params)).pipe(
+          map((res) => BookActions.loadBooksSuccess({ data: res })),
+          catchError((error) => of(BookActions.loadBooksFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadBooksSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBooksSuccess),
+      tap((action) => {
+        console.log('Load books success:', action.data);
+      })
+    )
+  }, { dispatch: false });
+
+  loadBooksFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBooksFailure),
+      tap((action) => {
+        console.log('Load books failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // --------
+  // load book by id
+  // --------
+  loadBookById$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBookById),
+      mergeMap((action) => {
+        return from(this.bookService.getBookById(action.id)).pipe(
+          map((res) => BookActions.loadBookByIdSuccess({ result: res })),
+          catchError((error) => of(BookActions.loadBookByIdFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadBookByIdSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBookByIdSuccess),
+      tap((action) => {
+        console.log('Load book by id success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadBookByIdFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBookByIdFailure),
+      tap((action) => {
+        console.log('Load book by id failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+}

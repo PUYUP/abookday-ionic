@@ -1,3 +1,5 @@
+import { Book } from "../db/models/book.model";
+
 export interface BookStats {
     readonly id: number;
     coverUrl: string;
@@ -22,4 +24,17 @@ export interface StreakDay {
     progress: number;
     completed: boolean;
     secondsRead: number;
+}
+
+export interface BookListResponse {
+    results: Book[];
+    limit?: number;
+    offset?: number;
+    count?: number;
+    hasMore?: boolean;
+}
+
+export interface BookListFilter {
+    limit?: number;
+    offset?: number;
 }

@@ -51,3 +51,14 @@
     </div>
   </div>
 </div>
+
+@if (cl$ | async; as cl) {
+{{ cl | json }}
+@if (cl.loadAll.loading) {
+<ion-spinner></ion-spinner>
+} @else if (cl.books) {
+@for (item of cl.books; track item.id) {
+<ion-label>{{ item.title }}</ion-label>
+}
+}
+}

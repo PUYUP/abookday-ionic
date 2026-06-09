@@ -16,6 +16,8 @@ import { DbnameVersionService } from './services/dbname-version.service';
 import { BookService } from './services/book.service';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
+import { bookReducer } from './states/reducers/book.reducer';
+import { BookEffects } from './states/effects/book.effects';
 
 
 // --> Below only required if you want to use a web platform
@@ -45,7 +47,17 @@ export function initializeFactory(init: InitializeAppService) {
 
 @NgModule({
   declarations: [AppComponent],
-  imports: [BrowserModule, IonicModule.forRoot({ mode: 'md' }), AppRoutingModule, StoreModule.forRoot({}, {}), EffectsModule.forRoot([])],
+  imports: [
+    BrowserModule,
+    IonicModule.forRoot({ mode: 'md' }),
+    AppRoutingModule,
+    StoreModule.forRoot({
+      book: bookReducer,
+    }, {}),
+    EffectsModule.forRoot([
+      BookEffects,
+    ])
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     provideZoneChangeDetection(),

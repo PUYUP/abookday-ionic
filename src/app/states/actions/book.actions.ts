@@ -1,0 +1,29 @@
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
+import { Book } from 'src/app/db/models/book.model';
+import { BookListFilter, BookListResponse } from 'src/app/models/book.models';
+
+export const BookActions = createActionGroup({
+  source: 'Book',
+  events: {
+    'Load Books': props<{ params: BookListFilter }>(),
+    'Load Books Success': props<{ data: BookListResponse }>(),
+    'Load Books Failure': props<{ error: unknown }>(),
+
+    'Load Book By Id': props<{ id: number }>(),
+    'Load Book By Id Success': props<{ result: Book | null }>(),
+    'Load Book By Id Failure': props<{ error: unknown }>(),
+
+    'Add Book': props<{ payload: Book }>(),
+    'Add Book Success': props<{ result: Book | null }>(),
+    'Add Book Failure': props<{ error: unknown }>(),
+
+    'Update Book': props<{ id: number; payload: Book }>(),
+    'Update Book Success': props<{ result: Book }>(),
+    'Update Book Failure': props<{ error: unknown }>(),
+
+    'Delete Book': props<{ id: number }>(),
+    'Delete Book Success': props<{ result: Book }>(),
+    'Delete Book Failure': props<{ error: unknown }>(),
+
+  }
+});

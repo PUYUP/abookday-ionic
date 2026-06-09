@@ -1,8 +1,14 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { AsyncPipe, CommonModule, JsonPipe } from '@angular/common';
+import { Component, inject, Input, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
-import { BookStats } from 'src/app/models/book.models';
+import { select, Store } from '@ngrx/store';
+import { combineLatest, map, Observable, of } from 'rxjs';
+import { Book } from 'src/app/db/models/book.model';
+import { BookListFilter, BookStats } from 'src/app/models/book.models';
+import { BookActions } from 'src/app/states/actions/book.actions';
+import { BookState } from 'src/app/states/reducers/book.reducer';
+import { selectAllBooks, selectLoadAll } from 'src/app/states/selectors/book.selectors';
 
 @Component({
   selector: 'app-book-graph',
@@ -13,11 +19,15 @@ import { BookStats } from 'src/app/models/book.models';
     IonicModule,
     CommonModule,
     RouterModule,
+    AsyncPipe,
+    JsonPipe,
   ]
 })
 export class BookGraphComponent implements OnInit {
 
   @Input() wrapperHeight: number = 144;
+
+  store = inject(Store<BookState>);
 
   books: BookStats[] = [
     // {
@@ -53,11 +63,22 @@ export class BookGraphComponent implements OnInit {
   ];
 
   placeholdersLength: number = 0;
+  filter: BookListFilter = {};
 
-  constructor() { }
+  cl$ = combineLatest({
+    books: this.store.pipe(select(selectAllBooks)),
+    loadAll: this.store.pipe(select(selectLoadAll)),
+  }).pipe(
+    map(({ books, loadAll }) => ({ books, loadAll }))
+  )
+
+  constructor() {
+
+  }
 
   ngOnInit() {
     this.placeholdersLength = 6 - this.books.length;
+    this.store.dispatch(BookActions.loadBooks({ params: this.filter }));
   }
 
 }

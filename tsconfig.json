@@ -21,7 +21,6 @@
     "skipLibCheck": true,
     "useDefineForClassFields": false,
     "emitDecoratorMetadata": true,
-    "typeCheckHostBindings": false,
     "paths": {
       "crypto": [
         "node_modules/crypto-browserify"

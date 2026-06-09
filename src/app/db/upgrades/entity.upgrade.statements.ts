@@ -29,7 +29,7 @@ export class EntityUpgradeStatements {
                     toPage INTEGER NOT NULL,
                     startTime DATETIME,
                     endTime DATETIME,
-                    secondsRead INTEGER,
+                    secondsRead INTEGER
                 );
                 `,
             ]
