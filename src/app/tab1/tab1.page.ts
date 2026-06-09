@@ -1,4 +1,9 @@
-import { Component } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  ViewChild,
+} from '@angular/core';
 
 @Component({
   selector: 'app-tab1',
@@ -8,6 +13,26 @@ import { Component } from '@angular/core';
 })
 export class Tab1Page {
 
-  constructor() {}
+  graphWrapperHeight = 0;
 
+  @ViewChild('graphWrapper')
+  graphWrapper!: ElementRef<HTMLElement>;
+
+  constructor() { }
+
+  ionViewDidEnter() {
+    this.updateGraphWrapperHeight();
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    this.updateGraphWrapperHeight();
+  }
+
+  private updateGraphWrapperHeight() {
+    if (!this.graphWrapper) return;
+
+    this.graphWrapperHeight =
+      this.graphWrapper.nativeElement.offsetHeight;
+  }
 }

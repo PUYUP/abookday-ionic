@@ -6,6 +6,9 @@ import { Tab1Page } from './tab1.page';
 import { ExploreContainerComponentModule } from '../explore-container/explore-container.module';
 
 import { Tab1PageRoutingModule } from './tab1-routing.module';
+import { BookGraphComponent } from '../components/book-graph/book-graph.component';
+import { StreakComponent } from '../components/streak/streak.component';
+import { SessionListComponent } from '../components/session-list/session-list.component';
 
 @NgModule({
   imports: [
@@ -13,8 +16,11 @@ import { Tab1PageRoutingModule } from './tab1-routing.module';
     CommonModule,
     FormsModule,
     ExploreContainerComponentModule,
-    Tab1PageRoutingModule
+    Tab1PageRoutingModule,
+    BookGraphComponent,
+    StreakComponent,
+    SessionListComponent,
   ],
   declarations: [Tab1Page]
 })
-export class Tab1PageModule {}
+export class Tab1PageModule { }

@@ -35,3 +35,69 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+/**
+ * Tailwindcss
+ */
+@layer theme, base, components, utilities;
+@reference "tailwindcss";
+
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+.progressbar-text {
+    font-size: 11px !important;
+}
+
+ion-modal {
+    &.tight-modal {
+        --height: auto;
+        --width: fit-content;
+        --border-radius: 16px;
+        --box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+        padding-left: 32px;
+        padding-right: 32px;
+
+        &::part(backdrop) {
+            background: rgba(209, 213, 219);
+            opacity: 1;
+        }
+    }
+}
+
+ion-badge {
+    border-radius: 16px;
+    padding-top: 6px;
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+ion-header {
+    ion-toolbar {
+        &:first-of-type {
+            ion-buttons {
+                padding-bottom: 6px;
+            }
+
+            --background: transparent;
+
+            ion-button,
+            ion-back-button {
+                border-radius: 25px;
+                --webkit-border-radius: 25px;
+                box-shadow: 0 5px 7px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+                &::part(native) {
+                    background-color: #fff;
+                }
+            }
+        }
+    }
+}
+
+ion-input {
+    .label-text {
+        font-weight: 600;
+    }
+}

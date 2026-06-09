@@ -1,1 +1,45 @@
+ion-tab-button {
+    --padding-start: 4px;
+    --padding-end: 4px;
+    background: transparent;
 
+    &::part(native) {
+        box-shadow: 0px 2px 16px 0px rgba(0, 0, 0, 0.1);
+        -webkit-box-shadow: 0px 2px 16px 0px rgba(0, 0, 0, 0.1);
+        -moz-box-shadow: 0px 2px 16px 0px rgba(0, 0, 0, 0.1);
+    }
+
+    &.button-small {
+        flex: 0 0 48px;
+        height: 48px;
+
+        &::part(native) {
+            width: 48px;
+            height: 48px;
+            border: 1px solid rgb(227, 227, 227, 0.5);
+            border-radius: 44px;
+            -webkit-border-radius: 44px;
+            background-color: #fff;
+        }
+    }
+
+    &.button-entry {
+        flex: 0 0 60px;
+        height: 60px;
+        margin-left: auto;
+
+        &::part(native) {
+            width: 60px;
+            height: 60px;
+            background-color: #f05c53;
+            border-radius: 60px;
+            --webkit-border-radius: 60px;
+            margin-left: auto;
+        }
+    }
+}
+
+ion-tab-bar {
+    gap: 14px;
+    --background: transparent;
+}

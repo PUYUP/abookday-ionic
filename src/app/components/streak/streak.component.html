@@ -1,0 +1,110 @@
+<div class="ion-padding-start ion-padding-end">
+  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+    <!-- progress bar -->
+    <div class="tw:mb-6">
+      <div class="tw:block">
+        <div class="tw:mb-0">
+          <ion-text class="tw:text-sm tw:text-neutral-500">Total Minutes</ion-text>
+        </div>
+        <div class="tw:block">
+          <ion-text class="tw:text-5xl tw:font-extrabold tw:text-neutral-800">3.235</ion-text>
+        </div>
+      </div>
+
+      <div class="tw:block tw:flex-1 tw:mt-4">
+        <div class="tw:flex tw:justify-between tw:mb-2">
+          <div class="tw:block">
+            <ion-text class="tw:text-sm tw:text-neutral-500">Today's</ion-text>
+          </div>
+
+          <div class="tw:block">
+            <ion-text class="tw:text-sm tw:text-neutral-500">
+              <strong class="tw:!text-neutral-800">14</strong> of 45 min
+            </ion-text>
+          </div>
+        </div>
+
+        <div class="tw:flex tw:justify-between">
+          <div class="tw:flex-1 tw:w-full tw:bg-neutral-100 tw:h-4 tw:rounded-3xl tw:overflow-hidden tw:shadow-sm">
+            <div class="tw:h-full tw:bg-[#f49a13ff] tw:rounded-3xl" [ngStyle]="{'width': '39%'}">
+              <!-- <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:px-2">
+              <ion-text class="tw:text-sm tw:line-clamp-1">14 min</ion-text>
+            </div> -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- streak days -->
+    <div class="tw:flex tw:gap-2 tw:sm:gap-4 tw:justify-between">
+      @for (streak of streaks; track streak.date) {
+      <div class="tw:flex tw:justify-center">
+        <div
+          class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:bg-neutral-100 tw:h-16 tw:w-10 tw:rounded-xl tw:shadow-sm"
+          [ngClass]="{
+            'tw:!bg-orange-100': streak.progress > 0 && !streak.completed,
+            'tw:!bg-green-100': streak.completed,
+          }">
+          @if (streak.progress > 0) {
+          <div class="tw:w-[30px] tw:h-[30px] tw:flex tw:items-center tw:justify-center">
+            @if (streak.completed) {
+            @if (streak.progress >= 100) {
+            <ion-icon name="checkmark-circle" color="success" class="tw:text-4xl"></ion-icon>
+            } @else {
+            <div [id]="'circle-progress-' + streak.day" class="tw:w-[28px] tw:h-[28px] failed"></div>
+            }
+            } @else {
+            <div [id]="'circle-progress-' + streak.day" class="tw:w-[28px] tw:h-[28px] on-progress"></div>
+            }
+          </div>
+          } @else {
+          <div class="tw:w-[30px] tw:h-[30px] tw:flex tw:items-center tw:justify-center">
+            <div class="tw:bg-white tw:h-[28px] tw:w-[28px] tw:rounded-full tw:flex tw:items-center tw:justify-center">
+              <ion-text class="tw:font-black tw:text-neutral-500 tw:text-sm">z<sup class="tw:ml-0.5">Z</sup></ion-text>
+            </div>
+          </div>
+          }
+          <div class="tw:text-xs tw:text-neutral-700 tw:mt-1">{{ streak.dayName }}</div>
+        </div>
+      </div>
+      }
+    </div>
+
+    <!-- summary statistics -->
+    <div class="tw:flex tw:justify-between tw:mt-8 tw:hidden">
+      <div class="tw:block">
+        <div class="tw:flex tw:flex-col tw:items-start">
+          <div class="tw:flex tw:items-center tw:gap-1 tw:mb-1">
+            <ion-icon name="flame" class="tw:text-xl tw:text-orange-500"></ion-icon>
+            <ion-text class="tw:uppercase tw:text-neutral-500 tw:text-[11px] tw:tracking-wider">Longest</ion-text>
+          </div>
+          <ion-text class="tw:text-4xl tw:font-black tw:tracking-tight">23</ion-text>
+          <ion-text class="tw:text-xs tw:text-neutral-500">days streak</ion-text>
+        </div>
+      </div>
+
+      <div class="tw:block">
+        <div class="tw:flex tw:flex-col tw:items-start">
+          <div class="tw:flex tw:items-center tw:gap-1 tw:mb-1">
+            <ion-icon name="calendar" class="tw:text-lg tw:text-amber-500"></ion-icon>
+            <ion-text class="tw:uppercase tw:text-neutral-500 tw:text-[11px] tw:tracking-wider">Today</ion-text>
+          </div>
+          <ion-text class="tw:text-4xl tw:font-black tw:tracking-tight">52</ion-text>
+          <ion-text class="tw:text-xs tw:text-neutral-500">of 100 mins.</ion-text>
+        </div>
+      </div>
+
+      <div class="tw:block">
+        <div class="tw:flex tw:flex-col tw:items-start">
+          <div class="tw:flex tw:items-center tw:gap-1 tw:mb-1">
+            <ion-icon name="warning" class="tw:text-xl tw:text-rose-500"></ion-icon>
+            <ion-text class="tw:uppercase tw:text-neutral-500 tw:text-[11px] tw:tracking-wider">Failed</ion-text>
+          </div>
+          <ion-text class="tw:text-4xl tw:font-black tw:tracking-tight">15</ion-text>
+          <ion-text class="tw:text-xs tw:text-neutral-500">of 183 days</ion-text>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

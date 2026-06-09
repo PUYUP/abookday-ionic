@@ -1,0 +1,25 @@
+export interface BookStats {
+    readonly id: number;
+    coverUrl: string;
+    percentage: number;
+    barColor: string;
+}
+
+export interface SessionDetail extends BookStats {
+    title: string;
+    author?: string;
+    startTime: Date;
+    endTime: Date;
+    secondsRead: number; // always in seconds
+    fromPage: number;
+    toPage: number;
+}
+
+export interface StreakDay {
+    date: Date;
+    day: string;
+    dayName: string;
+    progress: number;
+    completed: boolean;
+    secondsRead: number;
+}

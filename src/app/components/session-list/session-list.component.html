@@ -1,0 +1,30 @@
+<div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+  <ion-list lines="none">
+    @for (book of books; track book.id; let last = $last; let index = $index) {
+    @if (index % 3 == 0) {
+    <ion-item-divider lines="none" class="tw:border-none tw:pt-3">
+      <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2"
+        color="white">Today</ion-badge>
+      <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">+102
+        min</ion-badge>
+    </ion-item-divider>
+    }
+    <ion-item [lines]="last || index % 2 == 0 ? 'none' : 'none'">
+      <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5">
+        <img [src]="book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
+      </div>
+
+      <ion-label>
+        <ion-text class="tw:font-semibold">{{ book.title }}</ion-text>
+        <p class="tw:!mt-1 tw:flex tw:gap-2">
+          <ion-text>{{ book.fromPage }} to {{ book.toPage }}</ion-text>
+        </p>
+      </ion-label>
+
+      <ion-badge slot="end" color="light" class="tw:font-normal">
+        {{ book.secondsRead / 60 }} min
+      </ion-badge>
+    </ion-item>
+    }
+  </ion-list>
+</div>

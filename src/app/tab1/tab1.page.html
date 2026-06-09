@@ -1,17 +1,33 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Tab 1
-    </ion-title>
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="tw:bg-linear-to-b tw:from-white tw:from-30% tw:to-transparent">
+    <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="start">
+      <ion-button>
+        <ion-icon slot="icon-only" name="list-outline" class="tw:!text-2xl tw:!text-neutral-500"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-buttons class="button-menu tw:mt-1 tw:mr-3" slot="end">
+      <ion-button>
+        <ion-icon slot="icon-only" name="settings-outline" class="tw:!text-2xl tw:!text-neutral-500"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div class="tw:flex tw:flex-col">
+    <div class="tw:bg-white tw:rounded-b-3xl tw:relative tw:z-10 tw:pb-5 tw:pt-3 tw:shadow-lg tw:shadow-neutral-200/50">
+      <app-streak></app-streak>
+    </div>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+    <div #graphWrapper class="tw:-mt-6 tw:flex tw:items-end">
+      <div class="tw:pt-0 tw:pb-8 tw:w-full">
+        <app-book-graph [wrapperHeight]="360"></app-book-graph>
+      </div>
+    </div>
+
+    <div class="tw:pb-4">
+      <app-session-list></app-session-list>
+    </div>
+  </div>
 </ion-content>
