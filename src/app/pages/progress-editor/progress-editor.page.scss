@@ -1,0 +1,26 @@
+:host ::ng-deep {
+    mat-select {
+        --mat-select-panel-background-color: #f4f4f4;
+
+        .cdk-overlay-pane {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        .mat-mdc-select-panel {
+            border-radius: 16px;
+        }
+
+        .mat-mdc-select-trigger {
+            height: 100% !important;
+            width: 100% !important;
+            position: absolute !important;
+            inset: 0 !important;
+        }
+
+        .mdc-list-item__primary-text {
+            display: block !important;
+            width: 100%;
+        }
+    }
+}

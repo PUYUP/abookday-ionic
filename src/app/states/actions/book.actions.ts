@@ -6,11 +6,11 @@ export const BookActions = createActionGroup({
   source: 'Book',
   events: {
     'Load Books': props<{ params: BookListFilter }>(),
-    'Load Books Success': props<{ data: BookListResponse }>(),
+    'Load Books Success': props<{ result: BookListResponse }>(),
     'Load Books Failure': props<{ error: unknown }>(),
 
     'Load Books Graph': props<{ params: BookListFilter }>(),
-    'Load Books Graph Success': props<{ data: BookListResponse }>(),
+    'Load Books Graph Success': props<{ result: BookListResponse }>(),
     'Load Books Graph Failure': props<{ error: unknown }>(),
 
     'Load Book By Id': props<{ id: number }>(),

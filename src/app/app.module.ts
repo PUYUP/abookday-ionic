@@ -21,6 +21,8 @@ import { BookEffects } from './states/effects/book.effects';
 import { CoverDbService } from './services/cover-db.service';
 import { ColorPickerModule } from '@iplab/ngx-color-picker';
 import { provideAnimations } from '@angular/platform-browser/animations';
+import { sessionReducer } from './states/reducers/session.reducer';
+import { SessionEffects } from './states/effects/session.effects';
 
 
 // --> Below only required if you want to use a web platform
@@ -56,9 +58,11 @@ export function initializeFactory(init: InitializeAppService) {
     AppRoutingModule,
     StoreModule.forRoot({
       book: bookReducer,
+      session: sessionReducer,
     }, {}),
     EffectsModule.forRoot([
       BookEffects,
+      SessionEffects,
     ])
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

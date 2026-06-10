@@ -1,0 +1,20 @@
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
+import { Session } from 'src/app/db/models/book.model';
+import { SessionListFilter, SessionListResponse } from 'src/app/models/session.model';
+
+export const SessionActions = createActionGroup({
+  source: 'Session',
+  events: {
+    'Load Sessions': props<{ params: SessionListFilter }>(),
+    'Load Sessions Success': props<{ result: SessionListResponse }>(),
+    'Load Sessions Failure': props<{ error: unknown }>(),
+
+    'Load Sessions By Book Id': props<{ bookId: number; params: SessionListFilter }>(),
+    'Load Sessions By Book Id Success': props<{ result: SessionListResponse }>(),
+    'Load Sessions By Book Id Failure': props<{ error: unknown }>(),
+
+    'Add Session': props<{ payload: Session }>(),
+    'Add Session Success': props<{ result: Session }>(),
+    'Add Session Failure': props<{ error: unknown }>(),
+  }
+});

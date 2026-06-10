@@ -199,13 +199,13 @@ export const bookReducer = createReducer(
       }
     }
   }),
-  on(BookActions.loadBooksSuccess, (state, { data }) => {
-    return adapter.setAll(data.results as Book[], {
+  on(BookActions.loadBooksSuccess, (state, { result }) => {
+    return adapter.setAll(result.results as Book[], {
       ...state,
       loadAll: {
         ...state.loadAll,
         loading: false,
-        result: data,
+        result: result,
       }
     });
   }),
@@ -234,13 +234,13 @@ export const bookReducer = createReducer(
       }
     }
   }),
-  on(BookActions.loadBooksGraphSuccess, (state, { data }) => {
+  on(BookActions.loadBooksGraphSuccess, (state, { result }) => {
     return {
       ...state,
       loadGraph: {
         ...state.loadGraph,
         loading: false,
-        result: data,
+        result: result,
       }
     }
   }),

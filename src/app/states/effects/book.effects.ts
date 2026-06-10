@@ -52,7 +52,7 @@ export class BookEffects {
       ofType(BookActions.loadBooks),
       mergeMap((action) => {
         return from(this.bookService.loadBooks(action.params)).pipe(
-          map((res) => BookActions.loadBooksSuccess({ data: res })),
+          map((res) => BookActions.loadBooksSuccess({ result: res })),
           catchError((error) => of(BookActions.loadBooksFailure({ error })))
         )
       })
@@ -63,7 +63,7 @@ export class BookEffects {
     return this.actions$.pipe(
       ofType(BookActions.loadBooksSuccess),
       tap((action) => {
-        console.log('Load books success:', action.data);
+        console.log('Load books success:', action.result);
       })
     )
   }, { dispatch: false });
@@ -86,7 +86,7 @@ export class BookEffects {
       ofType(BookActions.loadBooksGraph),
       mergeMap((action) => {
         return from(this.bookService.loadBooks(action.params)).pipe(
-          map((res) => BookActions.loadBooksGraphSuccess({ data: res })),
+          map((res) => BookActions.loadBooksGraphSuccess({ result: res })),
           catchError((error) => of(BookActions.loadBooksGraphFailure({ error })))
         )
       })
@@ -97,7 +97,7 @@ export class BookEffects {
     return this.actions$.pipe(
       ofType(BookActions.loadBooksGraphSuccess),
       tap((action) => {
-        console.log('Load books graph success:', action.data);
+        console.log('Load books graph success:', action.result);
       })
     )
   }, { dispatch: false });

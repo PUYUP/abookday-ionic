@@ -1,15 +1,103 @@
-import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { IonicModule } from '@ionic/angular';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { BookListFilter } from 'src/app/models/book.models';
+import { combineLatest, firstValueFrom, map } from 'rxjs';
+import { select, Store } from '@ngrx/store';
+import { selectBooksGraph } from 'src/app/states/selectors/book.selectors';
+import { BookActions } from 'src/app/states/actions/book.actions';
+import { Book } from 'src/app/db/models/book.model';
 
 @Component({
   selector: 'app-progress-editor',
   templateUrl: './progress-editor.page.html',
   styleUrls: ['./progress-editor.page.scss'],
   standalone: true,
+  imports: [
+    IonicModule,
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatSelectModule,
+  ]
 })
-export class ProgressEditorPage  implements OnInit {
+export class ProgressEditorPage implements OnInit {
+
+  store = inject(Store);
+
+  showToolbarShadow: WritableSignal<boolean> = signal(false);
+
+  form: FormGroup = new FormGroup({
+    book: new FormControl<number | null>(null, [Validators.required]),
+    fromPage: new FormControl<number | null>(null, [Validators.required]),
+    toPage: new FormControl<number | null>(null, [Validators.required]),
+    secondsRead: new FormControl<number | null>(null, [Validators.required]),
+    secondsReadUnit: new FormControl<string>('minutes', [Validators.required]),
+  });
+
+  filter: BookListFilter = {
+    limit: 6,
+    offset: 0,
+  };
+
+  cl$ = combineLatest({
+    graph: this.store.pipe(select(selectBooksGraph)),
+  }).pipe(
+    map(({ graph }) => ({ graph }))
+  )
 
   constructor() { }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.store.dispatch(BookActions.loadBooksGraph({ params: this.filter }));
+  }
+
+  ionViewDidEnter() {
+    this.showToolbarShadow.set(true);
+  }
+
+  ngOnDestroy() {
+    this.showToolbarShadow.set(false);
+  }
+
+  getSelectedBook(books: Book[]) {
+    if (this.form.value.book) {
+      return books.find(c => c.id === this.form.value.book);
+    }
+    return null;
+  }
+
+  bookSelected(event: MatSelectChange, books: Book[]) {
+    this.form.patchValue({ book: event.value });
+    const selectedBook = this.getSelectedBook(books);
+
+    if (selectedBook) {
+      const lastReadPage = selectedBook.lastReadPage;
+      if (lastReadPage > 0) {
+        this.form.patchValue({ fromPage: lastReadPage + 1 });
+      } else {
+        this.form.patchValue({ fromPage: 1 });
+      }
+    }
+  }
+
+  onSubmit() {
+    const secondsRead = (this.form.value.secondsReadUnit == 'minutes')
+      ? this.form.value.secondsRead * 60
+      : this.form.value.secondsRead * 60 * 60;
+
+    const payload = {
+      book: this.form.value.book,
+      fromPage: this.form.value.fromPage,
+      toPage: this.form.value.toPage,
+      secondsRead: secondsRead,
+    }
+
+    console.log(payload);
+  }
 
 }

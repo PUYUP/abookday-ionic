@@ -1,3 +1,135 @@
-<p>
-  progress-editor works!
-</p>
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar [style.--background]="showToolbarShadow() 
+    ? 'linear-gradient(to bottom, white 30%, transparent)' 
+    : 'white'">
+    <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="start">
+      <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title class="ion-text-center">Add Progress</ion-title>
+
+    <ion-buttons class="button-menu tw:mt-1 tw:mr-3" slot="end">
+      <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid">
+        <ion-icon slot="icon-only" name="checkmark-outline" class="tw:!text-3xl"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding-top ion-padding-bottom">
+  <form id="formSubmit" [formGroup]="form" (ngSubmit)="onSubmit()">
+    @if (cl$ | async; as cl) {
+    @if (cl.graph.loading) {
+    <!-- loading -->
+    } @else {
+
+    <div class="tw:relative ion-padding-start ion-padding-end tw:pt-3">
+      <!-- Custom trigger visual -->
+      <div
+        class="custom-trigger tw:shadow-sm tw:rounded-xl tw:border-1 tw:border-neutral-200 tw:px-4 tw:flex tw:py-4 tw:gap-3 tw:items-center tw:pointer-events-none">
+        @if (form.value.book) {
+        <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]">
+          <ion-img [src]="getSelectedBook(cl.graph.result.results)!.cover"
+            class="cover tw:object-cover tw:h-full tw:w-full">
+          </ion-img>
+        </div>
+        <div class="tw:flex tw:flex-1 tw:flex tw:flex-col">
+          <ion-text class="tw:text-base tw:leading-6 tw:line-clamp-2">{{ getSelectedBook(cl.graph.result.results)!.title
+            }}</ion-text>
+          @if (getSelectedBook(cl.graph.result.results)!.lastReadPage) {
+          <ion-text class="tw:text-sm tw:text-neutral-500">
+            last page: {{ getSelectedBook(cl.graph.result.results)!.lastReadPage ?
+            getSelectedBook(cl.graph.result.results)!.lastReadPage : 'Unread' }}
+          </ion-text>
+          }
+        </div>
+        @if (getSelectedBook(cl.graph.result.results)!.progress) {
+        <ion-badge class="tw:shadow-md">{{ getSelectedBook(cl.graph.result.results)!.progress }}%</ion-badge>
+        } @else {
+        <ion-badge color="light" class="tw:shadow-md">Unread</ion-badge>
+        }
+        } @else {
+        <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4] tw:bg-gray-200"></div>
+        <div class="tw:flex tw:flex-1 tw:flex tw:flex-col">
+          <ion-text class="tw:text-gray-500 tw:text-lg">Select a book</ion-text>
+          <ion-text class="tw:text-sm tw:text-neutral-500">tap to select</ion-text>
+        </div>
+        }
+      </div>
+
+      <!-- mat-select di-render tapi invisible -->
+      <mat-select (selectionChange)="bookSelected($event, cl.graph.result.results)" formControlName="book"
+        class="tw:opacity-0 tw:absolute tw:inset-0 tw:w-full tw:h-full">
+        @for(book of cl.graph.result.results; track book.id) {
+        <mat-option [value]="book.id">
+          <div class="tw:flex tw:py-2 tw:gap-3 tw:items-center tw:w-full">
+            <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]">
+              <ion-img [src]="book.cover" class="cover tw:object-cover tw:h-full tw:w-full">
+              </ion-img>
+            </div>
+            <div class="tw:block tw:flex-1 tw:flex tw:flex-col">
+              <ion-text class="tw:text-base tw:leading-6">{{ book.title }}</ion-text>
+              @if (book.lastReadPage) {
+              <ion-text class="tw:text-sm tw:text-neutral-500">
+                last page: {{ book.lastReadPage ? book.lastReadPage : 'Unread' }}
+              </ion-text>
+              }
+            </div>
+
+            @if (book.progress) {
+            <ion-badge class="tw:shadow-md">{{ book.progress }}%</ion-badge>
+            } @else {
+            <ion-badge color="light" class="tw:shadow-md">Unread</ion-badge>
+            }
+          </div>
+        </mat-option>
+        }
+      </mat-select>
+    </div>
+
+    <div class="tw:flex tw:gap-0">
+      <div class="tw:flex tw:flex-1 tw:w-full tw:py-4 tw:pt-5">
+        <ion-item lines="none">
+          <ion-icon name="document-outline" slot="start" class="tw:mr-5"></ion-icon>
+          <ion-input formControlName="fromPage" type="number" label="From page" label-placement="stacked"
+            placeholder="Page number"></ion-input>
+        </ion-item>
+      </div>
+      <div class="tw:block tw:w-0.5">
+        <div class="tw:h-full tw:bg-neutral-100"></div>
+      </div>
+      <div class="tw:flex tw:flex-1 tw:w-full tw:py-4 tw:pt-5">
+        <ion-item lines="none">
+          <ion-icon name="document-outline" slot="start" class="tw:mr-5"></ion-icon>
+          <ion-input formControlName="toPage" type="number" label="To page" label-placement="stacked"
+            placeholder="Page number"></ion-input>
+        </ion-item>
+      </div>
+    </div>
+
+    <div class="tw:flex tw:gap-0 tw:border-t tw:border-neutral-200">
+      <div class="tw:flex tw:flex-1 tw:w-full tw:py-4">
+        <ion-item lines="none">
+          <ion-icon name="stopwatch-outline" slot="start" class="tw:mr-5"></ion-icon>
+          <ion-input formControlName="secondsRead" type="number" label="Duration" label-placement="stacked"
+            placeholder="Enter value"></ion-input>
+        </ion-item>
+      </div>
+      <div class="tw:block tw:w-0.5">
+        <div class="tw:h-full tw:bg-neutral-100"></div>
+      </div>
+      <div class="tw:flex tw:flex-1 tw:w-full tw:py-4">
+        <ion-item lines="none" class="tw:w-full">
+          <ion-icon name="cube-outline" slot="start" class="tw:mr-5"></ion-icon>
+          <ion-select formControlName="secondsReadUnit" label="Duration unit" label-placement="stacked"
+            class="tw:w-full" placeholder="Select">
+            <ion-select-option value="minutes">Minutes</ion-select-option>
+            <ion-select-option value="hours">Hours</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </div>
+    </div>
+    }
+    }
+  </form>
+</ion-content>

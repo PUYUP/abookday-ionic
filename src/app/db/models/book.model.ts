@@ -3,6 +3,7 @@ export type BookStatus = 'pending' | 'reading' | 'finished';
 export interface Book {
     readonly id: number;
     readonly progress: number;
+    readonly lastReadPage: number;
     title: string;
     cover?: string;
     type: string;
