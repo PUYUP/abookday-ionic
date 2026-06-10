@@ -3,6 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { BookActions } from '../actions/book.actions';
 import { catchError, from, map, mergeMap, of, tap } from 'rxjs';
 import { BookService } from 'src/app/services/book.service';
+import { Book } from 'src/app/db/models/book.model';
 
 @Injectable()
 export class BookEffects {
@@ -39,6 +40,40 @@ export class BookEffects {
       ofType(BookActions.addBookFailure),
       tap((action) => {
         console.log('Add book failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // --------
+  // update a book
+  // --------
+  updateBook$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.updateBook),
+      mergeMap((action) => {
+        return from(this.bookService.updateBookById(action.id, action.payload)).pipe(
+          map((res) => BookActions.updateBookSuccess({ result: res as Book })),
+          catchError((error) => of(BookActions.updateBookFailure({ error })))
+        )
+      })
+    )
+  });
+
+  updateBookSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.updateBookSuccess),
+      tap((action) => {
+        console.log('Update book success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  updateBookFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.updateBookFailure),
+      tap((action) => {
+        console.log('Update book failure:', { error: action.error });
       })
     )
   }, { dispatch: false });

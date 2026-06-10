@@ -17,34 +17,37 @@
 <ion-content [fullscreen]="true" class="ion-padding-top ion-padding-bottom">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <form id="formSubmit" [formGroup]="form"
-      class="tw:flex tw:flex-col tw:sm:flex-row tw:pt-6 tw:sm:pt-16 tw:gap-6 tw:items-center" (ngSubmit)="onSubmit()">
-      @if (coverPreview()) {
-      <div class="tw:flex tw:gap-2 tw:flex-col tw:w-full tw:justify-center tw:items-center">
-        <div
-          class="tw:w-4/12 tw:sm:w-5/12 tw:md:w-5/12 tw:lg:w-5/12 tw:xl:w-4/12 tw:mx-auto tw:flex-none tw:aspect-[1/1.4] tw:relative">
-          <ion-img [src]="coverPreview()" class="tw:absolute tw:inset-0 tw:w-full tw:h-full tw:object-cover"></ion-img>
+      class="tw:flex tw:flex-col tw:md:flex-row tw:pt-2 tw:sm:pt-14 tw:gap-6 tw:items-center" (ngSubmit)="onSubmit()">
+      <div
+        class="tw:w-5/12 tw:sm:w-6/12 tw:md:w-5/12 tw:lg:w-4/12 tw:xl:w-4/12 tw:flex-none tw:mx-auto tw:flex-none tw:aspect-[1/1.4]">
+        @if (coverPreview()) {
+        <div class="tw:relative tw:flex tw:flex-1 tw:gap-2 tw:flex-col tw:w-full tw:justify-center tw:items-center">
+          <ion-img [src]="coverPreview()"
+            class="cover tw:shadow-lg tw:h-full tw:w-full tw:h-full tw:object-cover"></ion-img>
+          <div class="tw:mt-2">
+            <ion-button fill="clear" shape="round" (click)="takePicture()">
+              <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+              <ion-text>Change</ion-text>
+            </ion-button>
+          </div>
         </div>
-
-        <div class="tw:mt-0">
-          <ion-button fill="clear" shape="round" (click)="takePicture()">
-            <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
-            <ion-text>Change</ion-text>
-          </ion-button>
-        </div>
+        } @else {
+        <ion-button color="light" (click)="takePicture()"
+          class="upload-cover ion-no-margin tw:h-full tw:w-full tw:flex tw:items-center tw:justify-center">
+          <ion-icon name="cloud-upload-outline" class="tw:text-4xl tw:md:text-5xl tw:text-neutral-600"></ion-icon>
+        </ion-button>
+        }
       </div>
-      } @else {
-      <ion-button color="light" (click)="takePicture()"
-        class="book-add ion-no-margin tw:w-4/12 tw:sm:w-5/12 tw:md:w-5/12 tw:lg:w-5/12 tw:xl:w-4/12 tw:mx-auto tw:flex-none tw:aspect-[1/1.4] tw:flex tw:items-center tw:justify-center">
-        <ion-icon name="cloud-upload-outline" class="tw:text-4xl tw:md:text-5xl tw:text-neutral-600"></ion-icon>
-      </ion-button>
-      }
 
-      <div class="tw:flex-1 tw:w-full tw:border-none tw:sm:border-none tw:border-neutral-200 tw:pt-3 tw:sm:pt-0">
+      <div class="tw:flex-1 tw:w-full tw:border-none tw:sm:border-none tw:border-neutral-200" [ngClass]="{
+          'tw:md:pb-12 tw:lg:pb-14': coverPreview(),
+          'tw:pt-4': !coverPreview(),
+        }">
         <div class="tw:px-2 tw:sm:px-0">
-          <ion-item lines="none" class="tw:mb-2">
+          <ion-item lines="none" class="tw:mb-0">
             <ion-icon slot="start" name="book-outline"></ion-icon>
-            <ion-input formControlName="title" label-placement="stacked" label="Book Title*"
-              placeholder="Enter title here"></ion-input>
+            <ion-textarea formControlName="title" [autoGrow]="true" rows="1" label-placement="stacked"
+              label="Book Title*" placeholder="Enter title here"></ion-textarea>
           </ion-item>
 
           <ion-item lines="none" class="tw:mb-2">

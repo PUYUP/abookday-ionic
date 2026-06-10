@@ -34,6 +34,15 @@ export class EntityUpgradeStatements {
                 );
                 `,
             ]
+        },
+        {
+            toVersion: 2,
+            statements: [
+                `
+                ALTER TABLE books
+                ADD COLUMN secondsRead INTEGER DEFAULT 0;
+                `
+            ]
         }
     ]
 }

@@ -149,7 +149,7 @@ export function getTextColor(
         candidates.includes("#ffffff");
 
     if (isDefaultCandidates) {
-        return getLuminance(bgHex) > 0.179 ? "#000000" : "#ffffff";
+        return getLuminance(bgHex) > 0.200 ? "#000000" : "#ffffff";
     }
 
     // Pilih kandidat dengan rasio kontras tertinggi

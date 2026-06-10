@@ -4,7 +4,24 @@ ion-button {
         --padding-end: 4px !important;
         --padding-top: 4px !important;
         --padding-bottom: 4px !important;
+    }
 
-        &::part(native) {}
+    &.upload-cover {
+        &::part(native) {
+            border-radius: 16px;
+            -webkit-border-radius: 16px;
+        }
+    }
+}
+
+ion-img {
+    &.cover {
+        border-radius: 16px;
+        -webkit-border-radius: 16px;
+
+        &::part(image) {
+            border-radius: 16px;
+            -webkit-border-radius: 16px;
+        }
     }
 }

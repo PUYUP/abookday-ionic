@@ -14,7 +14,7 @@
         group.label }}</ion-badge>
 
       <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
-        +{{ group.totalSeconds / 60 }} min
+        +{{ (group.totalSeconds / 60) | number }} min
       </ion-badge>
     </ion-item-divider>
 
@@ -22,7 +22,7 @@
     @for (session of group.items; track session.id; let last = $last) {
     <ion-item [lines]="last ? 'none' : 'none'">
       <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5">
-        <img [src]="session.book.cover" class="tw:w-full tw:h-full tw:object-cover" />
+        <img [src]="session.book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
       </div>
 
       <ion-label>

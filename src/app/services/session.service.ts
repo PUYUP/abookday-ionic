@@ -131,6 +131,7 @@ export class SessionService {
                 lastReadDate: new Date().toISOString(),
                 lastSessionId: session.id,
                 progress: progress,
+                secondsRead: (book?.secondsRead ?? 0) + secondsRead,
             });
 
             return {

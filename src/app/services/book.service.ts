@@ -50,7 +50,7 @@ export class BookService {
                 if (cover) {
                     return {
                         ...book,
-                        cover: URL.createObjectURL(cover),
+                        coverUrl: URL.createObjectURL(cover),
                         progressBarColor: book.progressBarColor ?? '#dbeafe'
                     };
                 }
@@ -89,7 +89,7 @@ export class BookService {
                 if (cover) {
                     return {
                         ...book,
-                        cover: URL.createObjectURL(cover),
+                        coverUrl: URL.createObjectURL(cover),
                         progressBarColor: book.progressBarColor ?? '#dbeafe'
                     };
                 }

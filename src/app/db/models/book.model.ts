@@ -6,6 +6,7 @@ export interface Book {
     readonly lastReadPage: number;
     title: string;
     cover?: string;
+    coverUrl?: string; // not exist on db
     type: string;
     pages: number;
     status: BookStatus;
@@ -15,6 +16,7 @@ export interface Book {
     progressBarColor: string;
     lastReadDate: string;
     lastSessionId: number;
+    secondsRead: number;
 }
 
 export interface Session {

@@ -1,4 +1,4 @@
-import { AsyncPipe, CommonModule } from '@angular/common';
+import { AsyncPipe, CommonModule, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { StreakDay } from 'src/app/models/book.models';
@@ -19,6 +19,7 @@ import { selectLoadApps } from 'src/app/states/selectors/app.selectors';
     CommonModule,
     RouterModule,
     AsyncPipe,
+    DecimalPipe,
   ]
 })
 export class StreakComponent implements OnInit {

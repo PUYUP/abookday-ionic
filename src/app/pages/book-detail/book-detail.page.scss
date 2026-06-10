@@ -1,0 +1,23 @@
+ion-img {
+    &.book-cover {
+        border-radius: 16px;
+        -webkit-border-radius: 16px;
+
+        &::part(image) {
+            border-radius: 16px;
+            -webkit-border-radius: 16px;
+        }
+    }
+}
+
+ion-button {
+    &.book-add {
+        border-radius: 16px;
+        -webkit-border-radius: 16px;
+
+        &::part(native) {
+            border-radius: 16px;
+            -webkit-border-radius: 16px;
+        }
+    }
+}

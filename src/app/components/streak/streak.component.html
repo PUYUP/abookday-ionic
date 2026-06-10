@@ -7,7 +7,7 @@
     <!-- progress bar -->
     <div class="tw:mb-6">
       <div class="tw:block">
-        <div class="tw:mb-0">
+        <div class="tw:mb-0 tw:flex tw:gap-3">
           <ion-text class="tw:text-sm tw:text-neutral-500">
             Minutes / {{ cl.app.result.totalBooksCompleted + cl.app.result.totalBooksReading +
             cl.app.result.totalBooksPending }} Books
@@ -20,7 +20,7 @@
             </ion-button>
           </div>
           <ion-text class="tw:text-5xl tw:font-extrabold tw:text-neutral-800">
-            {{ cl.app.result.totalSecondsRead / 60 }}
+            {{ (cl.app.result.totalSecondsRead / 60) | number }}
           </ion-text>
         </div>
       </div>

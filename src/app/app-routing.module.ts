@@ -31,8 +31,8 @@ const routes: Routes = [
         loadComponent: () => import('./pages/archive/archive.page').then(p => p.ArchivePage)
       },
       {
-        path: ':archiveId',
-        loadComponent: () => import('./pages/archive/archive.page').then(p => p.ArchivePage)
+        path: ':bookId',
+        loadComponent: () => import('./pages/book-detail/book-detail.page').then(p => p.BookDetailPage)
       }
     ]
   },

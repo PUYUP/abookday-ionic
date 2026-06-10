@@ -17,3 +17,25 @@ export const selectBooksGraph = createSelector(
     selectBookState,
     (state) => state.loadGraph
 );
+
+export const selectLoadById = createSelector(
+    selectBookState,
+    (state) => state.loadById
+);
+
+export const selectBookEntities = createSelector(
+    selectBookState,
+    fromBook.selectBookEntities
+);
+
+export const selectCurrentBookId = createSelector(
+    selectBookState,
+    fromBook.getSelectedBookId
+);
+
+export const selectCurrentBook = (bookId: string | number) => createSelector(
+    selectBookEntities,
+    (bookEntities) => {
+        return bookEntities[bookId] || null;
+    }
+);

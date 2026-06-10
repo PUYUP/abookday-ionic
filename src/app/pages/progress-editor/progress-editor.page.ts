@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { IonicModule, NavController } from '@ionic/angular';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { BookListFilter } from 'src/app/models/book.models';
@@ -33,6 +33,7 @@ export class ProgressEditorPage implements OnInit {
 
   store = inject(Store);
   navCtrl = inject(NavController);
+  route = inject(ActivatedRoute);
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
 

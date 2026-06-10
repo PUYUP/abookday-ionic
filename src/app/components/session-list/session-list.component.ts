@@ -1,5 +1,5 @@
 
-import { AsyncPipe, CommonModule } from '@angular/common';
+import { AsyncPipe, CommonModule, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
@@ -20,6 +20,7 @@ import groupByDate from 'src/app/utils/helpers';
     IonicModule,
     CommonModule,
     AsyncPipe,
+    DecimalPipe,
   ]
 })
 export class SessionListComponent implements OnInit {

@@ -37,11 +37,11 @@
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <div class="tw:flex tw:gap-2 tw:justify-between">
       @for(book of cl.graph.result.results; track book.id) {
-      <div class="tw:flex tw:flex-col tw:items-center tw:w-12">
+      <div class="tw:flex tw:flex-col tw:items-center tw:w-12" [routerLink]="['/archive', book.id]">
         <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full tw:shadow-sm"
           [style.background-color]="book.progressBarColor">
           <div class="tw:mt-auto tw:w-full tw:flex-none tw:aspect-[1/1.4]">
-            <ion-img [src]="book.cover" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
+            <ion-img [src]="book.coverUrl" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
           </div>
         </div>
       </div>

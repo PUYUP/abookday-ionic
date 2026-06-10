@@ -1,0 +1,75 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar [style.--background]="showToolbarShadow() 
+    ? 'linear-gradient(to bottom, white 30%, transparent)' 
+    : 'white'">
+    <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="start">
+      <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
+    </ion-buttons>
+
+    <ion-buttons class="button-menu tw:mt-1 tw:mr-3" slot="end">
+      <ion-button form="formSubmit" type="submit" [routerLink]="['/book-editor', bookId]">
+        <ion-icon slot="icon-only" name="create-outline" class="tw:!text-3xl"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+    @if (cl$ | async; as cl) {
+    <div class="tw:flex tw:flex-col tw:md:flex-row tw:pt-6 tw:sm:pt-16 tw:gap-6 tw:items-center">
+      @if (cl.loadById.loading) {
+      <!-- loading -->
+      } @else if (cl.book) {
+      <div
+        class="tw:relative tw:w-5/12 tw:sm:w-5/12 tw:md:w-5/12 tw:lg:w-5/12 tw:xl:w-4/12 tw:mx-auto tw:flex-none tw:aspect-[1/1.4]">
+        @if (cl.book.cover) {
+        <div class="tw:flex tw:gap-2 tw:flex-col tw:w-full tw:justify-center tw:items-center">
+          <div class=" ">
+            <ion-img [src]="cl.book.coverUrl"
+              class="book-cover tw:shadow-xl tw:absolute tw:inset-0 tw:w-full tw:h-full tw:object-cover"></ion-img>
+          </div>
+        </div>
+        } @else {
+        <ion-button color="light" class="book-add ion-no-margin tw:flex tw:items-center tw:justify-center tw:h-full">
+          <ion-icon name="ban-outline" class="tw:text-4xl tw:md:text-5xl tw:text-neutral-600"></ion-icon>
+        </ion-button>
+        }
+      </div>
+
+      <div class="tw:flex tw:flex-col">
+        <div class="tw:text-center tw:flex tw:flex-col te:justify-center tw:items-center tw:px-5 tw:gap-1">
+          <ion-text class="tw:capitalize tw:font-semibold tw:text-base" color="primary">{{ cl.book.type }}</ion-text>
+          <ion-text class="tw:font-black tw:text-2xl">{{ cl.book.title }}</ion-text>
+        </div>
+
+        <div class="tw:flex tw:justify-center tw:gap-6 tw:mt-4">
+          <div class="tw:block tw:py-2">
+            <ion-text class="tw:block ion-text-right tw:text-xl tw:font-semibold tw:leading-6">{{ cl.book.pages
+              }}</ion-text>
+            <ion-text class="tw:block ion-text-right tw:text-neutral-600">Pages</ion-text>
+          </div>
+
+          <div class="tw:w-0.5 tw:border-r tw:border-neutral-100"></div>
+
+          <div class="tw:block tw:py-2">
+            <ion-text class="tw:block ion-text-center tw:text-xl tw:font-semibold tw:leading-6">{{ cl.book.progress |
+              floor:1 |
+              number:'1.1-1' }}%</ion-text>
+            <ion-text class="tw:block ion-text-center tw:text-neutral-600">Progress</ion-text>
+          </div>
+
+          <div class="tw:w-0.5 tw:border-r tw:border-neutral-100"></div>
+
+          <div class="tw:block tw:py-2">
+            <ion-text class="tw:block ion-text-left tw:text-xl tw:font-semibold tw:leading-6">{{ (cl.book.secondsRead /
+              60) | number }}</ion-text>
+            <ion-text class="tw:block ion-text-left tw:text-neutral-600">Minutes</ion-text>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </div>
+</ion-content>

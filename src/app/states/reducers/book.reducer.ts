@@ -167,13 +167,32 @@ export const bookReducer = createReducer(
     }
   }),
   on(BookActions.updateBookSuccess, (state, { result }) => {
+    const graphIndex = state.loadGraph.result.results.findIndex(o => o.id === Number(result.id));
+
+    let updatedLoadGraph = { ...state.loadGraph };
+
+    if (graphIndex !== -1) {
+      updatedLoadGraph = {
+        ...state.loadGraph,
+        result: {
+          ...state.loadGraph.result,
+          results: [
+            ...state.loadGraph.result.results.slice(0, graphIndex),
+            result,
+            ...state.loadGraph.result.results.slice(graphIndex + 1),
+          ],
+        }
+      }
+    }
+
     return {
       ...adapter.updateOne({ id: String(result.id), changes: result }, state),
       update: {
         ...state.update,
         loading: false,
         result: result,
-      }
+      },
+      loadGraph: updatedLoadGraph,
     }
   }),
   on(BookActions.updateBookFailure, (state, { error }) => {
@@ -186,6 +205,7 @@ export const bookReducer = createReducer(
       }
     }
   }),
+
 
   // ----------
   // load all books
@@ -215,6 +235,41 @@ export const bookReducer = createReducer(
       ...state,
       loadAll: {
         ...state.loadAll,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
+
+  // ---------
+  // load book by id
+  // ---------
+  on(BookActions.loadBookById, (state) => {
+    return {
+      ...state,
+      loadById: {
+        ...state.loadById,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.loadBookByIdSuccess, (state, { result }) => {
+    return {
+      ...adapter.setOne(result as Book, state),
+      loadById: {
+        ...state.loadById,
+        loading: false,
+        result: result,
+      }
+    }
+  }),
+  on(BookActions.loadBookByIdFailure, (state, { error }) => {
+    return {
+      ...state,
+      loadById: {
+        ...state.loadById,
         loading: false,
         error: error,
       }

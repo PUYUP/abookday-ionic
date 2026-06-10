@@ -1,9 +1,9 @@
 
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { IonicModule, NavController } from '@ionic/angular';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { BookState } from 'src/app/states/reducers/book.reducer';
 import { Camera } from '@capacitor/camera';
@@ -11,6 +11,8 @@ import { CoverDbService } from 'src/app/services/cover-db.service';
 import { ColorPickerControl, CompactPickerComponent } from '@iplab/ngx-color-picker';
 import { CommonModule } from '@angular/common';
 import { getTextColor } from 'src/app/utils/color-luminance';
+import { Actions } from '@ngrx/effects';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-book-editor',
@@ -31,6 +33,8 @@ export class BookEditorPage implements OnInit {
   store = inject(Store<BookState>);
   coverService = inject(CoverDbService);
   navCtrl = inject(NavController);
+  route = inject(ActivatedRoute);
+  actions$ = inject(Actions);
 
   coverBlob!: Blob;
   coverPreview: WritableSignal<string> = signal('');
@@ -39,17 +43,39 @@ export class BookEditorPage implements OnInit {
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   form: FormGroup = new FormGroup({
     title: new FormControl<string>('', [Validators.required]),
-    coverUrl: new FormControl<string>('', []),
     type: new FormControl<string>('', [Validators.required]),
     pages: new FormControl<number | null>(null, [Validators.required]),
     progressBarColor: new FormControl<string>('', []),
   });
 
   public compactControl = new ColorPickerControl();
+  bookId: string | null = this.route.snapshot.paramMap.get('bookId');
 
-  constructor() { }
+  constructor() {
+    this.actions$.pipe(takeUntilDestroyed()).subscribe(async (action: any) => {
+      if (action.type === BookActions.loadBookByIdSuccess.type) {
+        // fill the form
+        this.form.patchValue({
+          title: action.result.title,
+          type: action.result.type,
+          pages: action.result.pages,
+          progressBarColor: action.result.progressBarColor,
+        });
 
-  ngOnInit() { }
+        const cover = await this.coverService.getCover(action.result.cover);
+        if (cover) {
+          this.coverPreview.set(URL.createObjectURL(cover));
+        }
+      }
+    });
+  }
+
+  ngOnInit() {
+    // getting the book info if bookId is present
+    if (this.bookId) {
+      this.store.dispatch(BookActions.loadBookById({ id: Number(this.bookId) }));
+    }
+  }
 
   ionViewDidEnter() {
     this.showToolbarShadow.set(true);
@@ -63,18 +89,39 @@ export class BookEditorPage implements OnInit {
    * Submit the form
    */
   async onSubmit() {
-    // save cover first
-    const coverId = crypto.randomUUID();
-    await this.coverService.saveCover(coverId, this.coverBlob);
-
-    const payload = {
+    let payload = {
       ...this.form.value,
-      startDate: new Date().toISOString(),
-      endDate: null,
-      cover: coverId,
-      status: 'pending',
     };
-    this.store.dispatch(BookActions.addBook({ payload }));
+
+    if (this.coverBlob) {
+      // save cover first
+      const coverId = crypto.randomUUID();
+      await this.coverService.saveCover(coverId, this.coverBlob);
+
+      payload = {
+        ...payload,
+        cover: coverId,
+      }
+    }
+
+    if (this.bookId) {
+      // update
+      this.store.dispatch(BookActions.updateBook({
+        id: Number(this.bookId),
+        payload
+      }))
+    } else {
+      // add
+      payload = {
+        ...payload,
+        startDate: new Date().toISOString(),
+        endDate: null,
+        status: 'pending',
+        active: true,
+      }
+
+      this.store.dispatch(BookActions.addBook({ payload }));
+    }
 
     // redirect to home
     this.navCtrl.back();
