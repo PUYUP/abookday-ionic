@@ -1,11 +1,14 @@
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Book } from '../db/models/book.model';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { BookListFilter, BookListResponse } from '../models/book.models';
+import { CoverDbService } from './cover-db.service';
 
 @Injectable()
 export class BookService {
+
+    coverService = inject(CoverDbService);
     public bookList: BehaviorSubject<Book[]> = new BehaviorSubject<Book[]>([]);
     private isBookReady: BehaviorSubject<boolean> = new BehaviorSubject(false);
     private db!: SQLiteDBConnection;
@@ -64,12 +67,29 @@ export class BookService {
         const results = (result.values ?? []) as Book[];
         const count = countResult.values?.[0]?.total ?? 0;
 
+        // getting cover from index db
+        const coverPromises = results.map(async (book) => {
+            if (book.cover) {
+                const cover = await this.coverService.getCover(book.cover);
+                if (cover) {
+                    return {
+                        ...book,
+                        cover: URL.createObjectURL(cover),
+                        progressBarColor: book.progressBarColor ?? '#dbeafe'
+                    };
+                }
+            }
+            return book;
+        });
+
+        const bookResults = (await Promise.all(coverPromises)) as Book[];
+
         return {
-            results,
+            results: bookResults,
             limit,
             offset,
             count,
-            hasMore: offset + results.length < count,
+            hasMore: offset + bookResults.length < count,
         };
     }
 
@@ -80,10 +100,28 @@ export class BookService {
      * @returns Promise<Book | null>
      */
     async addBook(data: Book): Promise<Book | null> {
-        const { title, coverUrl, type, pages, status, startDate, endDate, active } = data;
-        const sql = `INSERT INTO books (title, coverUrl, type, pages, status, startDate, endDate, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?);`;
-        const result = await this.db.run(sql, [title, coverUrl, type, pages, status, startDate, endDate, active]);
-        return this.getBookById(Number(result.changes?.lastId));
+        const { title, cover, type, pages, status, startDate, endDate, active, progressBarColor } = data;
+        const sql = `INSERT INTO books (title, cover, type, pages, status, startDate, endDate, active, progressBarColor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+        const result = await this.db.run(sql, [title, cover, type, pages, status, startDate, endDate, active, progressBarColor]);
+        const book = await this.getBookById(Number(result.changes?.lastId));
+
+        if (book) {
+            let cover: string | null = null;
+            if (book.cover) {
+                const coverBlob = await this.coverService.getCover(book.cover);
+                if (coverBlob) {
+                    cover = URL.createObjectURL(coverBlob);
+                }
+            }
+
+            return {
+                ...book,
+                progressBarColor: book?.progressBarColor || '#dbeafe',
+                cover: cover ?? undefined,
+            };
+        }
+
+        return null;
     }
 
     /**

@@ -79,6 +79,40 @@ export class BookEffects {
 
 
   // --------
+  // load books for graph
+  // --------
+  loadBooksGraph$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBooksGraph),
+      mergeMap((action) => {
+        return from(this.bookService.loadBooks(action.params)).pipe(
+          map((res) => BookActions.loadBooksGraphSuccess({ data: res })),
+          catchError((error) => of(BookActions.loadBooksGraphFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadBooksGraphSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBooksGraphSuccess),
+      tap((action) => {
+        console.log('Load books graph success:', action.data);
+      })
+    )
+  }, { dispatch: false });
+
+  loadBooksGraphFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBooksGraphFailure),
+      tap((action) => {
+        console.log('Load books graph failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // --------
   // load book by id
   // --------
   loadBookById$ = createEffect(() => {

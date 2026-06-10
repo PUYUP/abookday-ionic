@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, NgModule, provideZoneChangeDetection } from '@angular/core';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, importProvidersFrom, NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
 
@@ -18,6 +18,9 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { bookReducer } from './states/reducers/book.reducer';
 import { BookEffects } from './states/effects/book.effects';
+import { CoverDbService } from './services/cover-db.service';
+import { ColorPickerModule } from '@iplab/ngx-color-picker';
+import { provideAnimations } from '@angular/platform-browser/animations';
 
 
 // --> Below only required if you want to use a web platform
@@ -60,12 +63,15 @@ export function initializeFactory(init: InitializeAppService) {
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
+    provideAnimations(),
     provideZoneChangeDetection(),
+    CoverDbService,
     SQLiteService,
     InitializeAppService,
     StorageService,
     BookService,
     DbnameVersionService,
+    importProvidersFrom(ColorPickerModule),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: APP_INITIALIZER, useFactory: initializeFactory, deps: [InitializeAppService], multi: true }
   ],

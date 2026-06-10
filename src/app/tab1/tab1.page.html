@@ -1,13 +1,13 @@
 <ion-header [translucent]="true" class="ion-no-border">
   <ion-toolbar class="tw:bg-linear-to-b tw:from-white tw:from-30% tw:to-transparent">
     <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="start">
-      <ion-button>
+      <ion-button [routerLink]="['/archive']">
         <ion-icon slot="icon-only" name="list-outline" class="tw:!text-2xl tw:!text-neutral-500"></ion-icon>
       </ion-button>
     </ion-buttons>
 
     <ion-buttons class="button-menu tw:mt-1 tw:mr-3" slot="end">
-      <ion-button>
+      <ion-button [routerLink]="['/settings']">
         <ion-icon slot="icon-only" name="settings-outline" class="tw:!text-2xl tw:!text-neutral-500"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -21,7 +21,7 @@
     </div>
 
     <div #graphWrapper class="tw:-mt-6 tw:flex tw:items-end">
-      <div class="tw:pt-0 tw:pb-8 tw:w-full">
+      <div class="tw:pt-0 tw:pb-4 tw:w-full">
         <app-book-graph [wrapperHeight]="360"></app-book-graph>
       </div>
     </div>

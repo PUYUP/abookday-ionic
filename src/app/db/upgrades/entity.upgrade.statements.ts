@@ -7,21 +7,21 @@ export class EntityUpgradeStatements {
                 CREATE TABLE IF NOT EXISTS books(
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     title TEXT NOT NULL,
-                    coverUrl TEXT,
-                    type TEXT,
-                    pages INTEGER,
-                    status TEXT,
-                    startDate DATE,
-                    endDate DATE,
+                    author TEXT,
+                    cover TEXT,
+                    type TEXT NOT NULL,
+                    pages INTEGER NOT NULL,
+                    status TEXT NOT NULL,
+                    startDate TEXT NOT NULL,
+                    endDate TEXT,
+                    lastReadPage INTEGER DEFAULT 0,
+                    lastReadDate DATETIME,
+                    lastSessionId INTEGER,
+                    progress INTEGER DEFAULT 0,
+                    progressBarColor TEXT,
                     active INTEGER DEFAULT 1
                 );
-                `,
-            ]
-        },
-        {
-            toVersion: 2,
-            statements: [
-                `
+
                 CREATE TABLE IF NOT EXISTS sessions(
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     book INTEGER NOT NULL,
@@ -33,6 +33,6 @@ export class EntityUpgradeStatements {
                 );
                 `,
             ]
-        },
+        }
     ]
 }

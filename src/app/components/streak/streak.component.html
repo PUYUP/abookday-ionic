@@ -6,7 +6,12 @@
         <div class="tw:mb-0">
           <ion-text class="tw:text-sm tw:text-neutral-500">Total Minutes</ion-text>
         </div>
-        <div class="tw:block">
+        <div class="tw:flex tw:gap-2">
+          <div class="tw:flex tw:items-center">
+            <ion-button shape="round" size="small" color="warning" [routerLink]="['/progress-editor']">
+              <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+            </ion-button>
+          </div>
           <ion-text class="tw:text-5xl tw:font-extrabold tw:text-neutral-800">3.235</ion-text>
         </div>
       </div>

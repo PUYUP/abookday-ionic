@@ -4,6 +4,7 @@ import { IonicModule } from '@ionic/angular';
 import { StreakDay } from 'src/app/models/book.models';
 import * as ProgressBar from 'progressbar.js';
 import { format } from 'date-fns';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-streak',
@@ -13,6 +14,7 @@ import { format } from 'date-fns';
   imports: [
     IonicModule,
     CommonModule,
+    RouterModule,
   ]
 })
 export class StreakComponent implements OnInit {

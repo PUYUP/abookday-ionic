@@ -53,6 +53,12 @@ export interface BookState extends EntityState<Book> {
     error: unknown;
   }
 
+  loadGraph: {
+    result: BookListResponse;
+    loading: boolean;
+    error: unknown;
+  }
+
   loadById: {
     result: Book | null;
     loading: boolean;
@@ -88,6 +94,12 @@ export const initialState: BookState = adapter.getInitialState({
     error: null
   },
 
+  loadGraph: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+    loading: false,
+    error: null
+  },
+
   loadById: {
     result: null,
     loading: false,
@@ -118,6 +130,13 @@ export const bookReducer = createReducer(
         ...state.add,
         loading: false,
         result: result,
+      },
+      loadGraph: {
+        ...state.loadGraph,
+        result: {
+          ...state.loadGraph.result,
+          results: [result as Book, ...state.loadGraph.result.results]
+        }
       }
     }
   }),
@@ -195,6 +214,41 @@ export const bookReducer = createReducer(
       ...state,
       loadAll: {
         ...state.loadAll,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
+
+  // ---------
+  // load book for graph
+  // ---------
+  on(BookActions.loadBooksGraph, (state) => {
+    return {
+      ...state,
+      loadGraph: {
+        ...state.loadGraph,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.loadBooksGraphSuccess, (state, { data }) => {
+    return {
+      ...state,
+      loadGraph: {
+        ...state.loadGraph,
+        loading: false,
+        result: data,
+      }
+    }
+  }),
+  on(BookActions.loadBooksGraphFailure, (state, { error }) => {
+    return {
+      ...state,
+      loadGraph: {
+        ...state.loadGraph,
         loading: false,
         error: error,
       }

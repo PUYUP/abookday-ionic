@@ -18,34 +18,87 @@
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <form id="formSubmit" [formGroup]="form"
       class="tw:flex tw:flex-col tw:sm:flex-row tw:pt-6 tw:sm:pt-16 tw:gap-6 tw:items-center" (ngSubmit)="onSubmit()">
-      <ion-button color="light"
+      @if (coverPreview()) {
+      <div class="tw:flex tw:gap-2 tw:flex-col tw:w-full tw:justify-center tw:items-center">
+        <div
+          class="tw:w-4/12 tw:sm:w-4/12 tw:md:w-4/12 tw:lg:w-4/12 tw:xl:w-3/12 tw:mx-auto tw:flex-none tw:aspect-[1/1.4] tw:relative">
+          <ion-img [src]="coverPreview()" class="tw:absolute tw:inset-0 tw:w-full tw:h-full tw:object-cover"></ion-img>
+        </div>
+
+        <div class="tw:mt-0">
+          <ion-button fill="clear" shape="round" (click)="takePicture()">
+            <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+            <ion-text>Change</ion-text>
+          </ion-button>
+        </div>
+      </div>
+      } @else {
+      <ion-button color="light" (click)="takePicture()"
         class="book-add ion-no-margin tw:w-4/12 tw:sm:w-4/12 tw:md:w-4/12 tw:lg:w-4/12 tw:xl:w-3/12 tw:mx-auto tw:flex-none tw:aspect-[1/1.4] tw:flex tw:items-center tw:justify-center">
         <ion-icon name="cloud-upload-outline" class="tw:text-4xl tw:md:text-5xl tw:text-neutral-600"></ion-icon>
       </ion-button>
+      }
 
       <div class="tw:flex-1 tw:w-full tw:border-none tw:sm:border-none tw:border-neutral-200 tw:pt-3 tw:sm:pt-0">
         <div class="tw:px-2 tw:sm:px-0">
-          <ion-item lines="none" class="ion-margin-bottom">
+          <ion-item lines="none" class="tw:mb-2">
             <ion-icon slot="start" name="book-outline"></ion-icon>
             <ion-input formControlName="title" label-placement="stacked" label="Book Title*"
               placeholder="Enter title here"></ion-input>
           </ion-item>
 
-          <ion-item lines="none" class="ion-margin-bottom">
+          <ion-item lines="none" class="tw:mb-2">
             <ion-icon slot="start" name="copy-outline"></ion-icon>
             <ion-input type="number" formControlName="pages" label-placement="stacked" label="Total Pages*"
               placeholder="Enter number of pages here"></ion-input>
           </ion-item>
 
-          <ion-item lines="none">
+          <ion-item lines="none" class="tw:mb-2">
             <ion-icon slot="start" name="folder-open-outline"></ion-icon>
             <ion-select formControlName="type" label-placement="stacked" label="Type*" placeholder="Select Type">
               <ion-select-option value="fiction">Fiction</ion-select-option>
               <ion-select-option value="non-fiction">Non-Fiction</ion-select-option>
             </ion-select>
           </ion-item>
+
+          <ion-item lines="none">
+            <ion-icon slot="start" name="color-palette-outline"></ion-icon>
+            <ion-input formControlName="progressBarColor" label-placement="stacked" label="Progress Bar Color"
+              placeholder="Hex code (e.g. #F09a7)"></ion-input>
+
+            <ion-button slot="end" strong="true" (click)="colorPickerModal.present()" color="light" shape="round"
+              [style.--ion-color-contrast]="textColor() + ' !important'"
+              [style.--ion-color-base]="form.value.progressBarColor + ' !important'">Pick</ion-button>
+          </ion-item>
         </div>
       </div>
     </form>
   </div>
 </ion-content>
+
+<!-- modal for bar color picker -->
+<ion-modal #colorPickerModal class="tight-modal" [backdropDismiss]="false" (didDismiss)="colorPickerDimissed($event)">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar>
+        <ion-title class="tw:!font-extrabold">Select Color</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="colorPickerModal.dismiss()" class="close-button tw:!w-[32px] tw:!h-[32px]">
+            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <div class="tw:block">
+      <div class="tw:mb-4">
+        <compact-picker [color]="form.value.progressBarColor ? form.value.progressBarColor : '#cF09a7'"
+          [control]="compactControl" class="tw:!shadow-none"></compact-picker>
+      </div>
+
+      <div class="tw:px-3 tw:pb-3">
+        <ion-button expand="block" shape="round"
+          (click)="colorPickerModal.dismiss({ confirm: true })">Confirm</ion-button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>

@@ -2,14 +2,16 @@ export type BookStatus = 'pending' | 'reading' | 'finished';
 
 export interface Book {
     readonly id: number;
+    readonly progress: number;
     title: string;
-    coverUrl?: string;
+    cover?: string;
     type: string;
     pages: number;
     status: BookStatus;
     startDate: string;
     endDate: string;
     active: number;
+    progressBarColor: string;
 }
 
 export interface Session {

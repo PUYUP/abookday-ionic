@@ -1,18 +1,26 @@
+@if (cl$ | async; as cl) {
+@if (cl.graph.loading) {
+} @else {
 <div class="tw:bg-linear-to-t tw:from-white tw:to-neutral-100 tw:pt-22 ion-padding-start ion-padding-end">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <div class="tw:flex tw:gap-2 tw:md:gap-7 tw:justify-between" [style]="{'height': (wrapperHeight - 220) + 'px'}">
-      @for(book of books; track book.id) {
+      @for(book of cl.graph.result.results; track book.id) {
       <div class="tw:flex tw:flex-col tw:items-center tw:h-full tw:w-12">
-        <div class="tw:flex tw:items-end tw:flex-1 tw:h-full tw:w-full">
-          <div class="tw:w-full tw:rounded-t-2xl" [ngClass]="[book.barColor]"
-            [ngStyle]="{'height': 'calc(' + book.percentage + '% + 32px)'}">
-            <div class="tw:text-xs tw:text-center tw:pt-2 tw:font-bold">{{ book.percentage }}%</div>
+        <div class="tw:flex tw:items-end tw:flex-1 tw:h-full tw:w-full tw:relative">
+          <div
+            class="tw:absolute tw:top-0 tw:bottom-0 tw:left-0 tw:right-0 tw:border-1 tw:border-dashed tw:border-neutral-300 tw:-mt-[32px] tw:rounded-t-2xl"
+            [ngStyle]="{'height': 'calc(100% + 32px)'}"></div>
+
+          <div class="tw:w-full tw:rounded-t-2xl tw:relative" [style.background-color]="book.progressBarColor"
+            [ngStyle]="{'height': 'calc(' + book.progress + '% + 32px)'}">
+            <div class="tw:text-xs tw:text-center tw:pt-2 tw:font-bold"
+              [style.color]="book.progressBarColor | getTextColor">{{ book.progress }}%</div>
           </div>
         </div>
       </div>
       }
 
-      @for (item of [].constructor(placeholdersLength); track $index) {
+      @for (item of [].constructor(6 - cl.graph.result.results.length); track $index) {
       <div class="tw:flex tw:flex-col tw:items-center tw:h-full tw:w-12">
         <div class="tw:flex tw:items-end tw:flex-1 tw:h-full tw:w-full">
           <div class="tw:w-full tw:rounded-t-2xl tw:bg-white" [ngStyle]="{'height': 'calc(100% + 32px)'}">
@@ -27,17 +35,18 @@
 <div class="ion-padding-start ion-padding-end">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <div class="tw:flex tw:gap-2 tw:justify-between">
-      @for(book of books; track book.id) {
+      @for(book of cl.graph.result.results; track book.id) {
       <div class="tw:flex tw:flex-col tw:items-center tw:w-12">
-        <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full tw:shadow-sm" [ngClass]="[book.barColor]">
+        <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full tw:shadow-sm"
+          [style.background-color]="book.progressBarColor">
           <div class="tw:mt-auto tw:w-full tw:flex-none tw:aspect-[1/1.4]">
-            <ion-img [src]="book.coverUrl" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
+            <ion-img [src]="book.cover" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
           </div>
         </div>
       </div>
       }
 
-      @for (item of [].constructor(placeholdersLength); track $index) {
+      @for (item of [].constructor(6 - cl.graph.result.results.length); track $index) {
       <div class="tw:flex tw:flex-col tw:items-center tw:w-12">
         <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full">
           <ion-button color="light"
@@ -51,14 +60,5 @@
     </div>
   </div>
 </div>
-
-@if (cl$ | async; as cl) {
-{{ cl | json }}
-@if (cl.loadAll.loading) {
-<ion-spinner></ion-spinner>
-} @else if (cl.books) {
-@for (item of cl.books; track item.id) {
-<ion-label>{{ item.title }}</ion-label>
-}
 }
 }

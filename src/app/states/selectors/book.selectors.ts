@@ -12,3 +12,8 @@ export const selectLoadAll = createSelector(
     selectBookState,
     (state) => state.loadAll
 );
+
+export const selectBooksGraph = createSelector(
+    selectBookState,
+    (state) => state.loadGraph
+);

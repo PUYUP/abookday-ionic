@@ -1,0 +1,10 @@
+ion-button {
+    &.close-button {
+        --padding-start: 4px !important;
+        --padding-end: 4px !important;
+        --padding-top: 4px !important;
+        --padding-bottom: 4px !important;
+
+        &::part(native) {}
+    }
+}

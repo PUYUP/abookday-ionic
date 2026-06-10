@@ -22,6 +22,36 @@ const routes: Routes = [
         loadComponent: () => import('./pages/book-editor/book-editor.page').then(p => p.BookEditorPage),
       }
     ]
+  },
+  {
+    path: 'archive',
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./pages/archive/archive.page').then(p => p.ArchivePage)
+      },
+      {
+        path: ':archiveId',
+        loadComponent: () => import('./pages/archive/archive.page').then(p => p.ArchivePage)
+      }
+    ]
+  },
+  {
+    path: 'progress-editor',
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./pages/progress-editor/progress-editor.page').then(p => p.ProgressEditorPage),
+      },
+      {
+        path: ':bookId',
+        loadComponent: () => import('./pages/progress-editor/progress-editor.page').then(p => p.ProgressEditorPage),
+      }
+    ]
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('./pages/settings/settings.page').then(p => p.SettingsPage)
   }
 ];
 @NgModule({
