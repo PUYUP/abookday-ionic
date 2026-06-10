@@ -15,7 +15,7 @@
           <div class="tw:w-full tw:rounded-t-2xl tw:relative" [style.background-color]="book.progressBarColor"
             [ngStyle]="{'height': 'calc(' + book.progress + '% + 32px)'}">
             <div class="tw:text-xs tw:text-center tw:pt-2 tw:font-bold"
-              [style.color]="book.progressBarColor | getTextColor">{{ book.progress }}%</div>
+              [style.color]="book.progressBarColor | getTextColor">{{ book.progress | floor:1 | number:'1.1-1' }}%</div>
           </div>
         </div>
       </div>

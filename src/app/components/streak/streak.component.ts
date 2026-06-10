@@ -1,4 +1,4 @@
-import { AsyncPipe, JsonPipe, CommonModule } from '@angular/common';
+import { AsyncPipe, CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { StreakDay } from 'src/app/models/book.models';
@@ -19,10 +19,16 @@ import { selectLoadApps } from 'src/app/states/selectors/app.selectors';
     CommonModule,
     RouterModule,
     AsyncPipe,
-    JsonPipe,
   ]
 })
 export class StreakComponent implements OnInit {
+
+  readonly SLOT_H = 68;   // tinggi satu digit-cell (px) — harus sama dengan CSS
+  readonly DURATION = 440;  // durasi animasi (ms)
+  readonly MAX_DELAY = 80;  // stagger acak antar digit (ms)
+
+  currentValue = 500;
+  isAnimating = false;
 
   streaks: StreakDay[] = [];
   placeholdersLength: number = 0;

@@ -13,6 +13,8 @@ export interface Book {
     endDate: string;
     active: number;
     progressBarColor: string;
+    lastReadDate: string;
+    lastSessionId: number;
 }
 
 export interface Session {

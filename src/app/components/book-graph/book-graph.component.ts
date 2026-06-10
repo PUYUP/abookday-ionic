@@ -5,6 +5,7 @@ import { IonicModule } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
 import { combineLatest, map } from 'rxjs';
 import { BookListFilter } from 'src/app/models/book.models';
+import { FloorPipe } from 'src/app/pipes/floor.pipe';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { BookState } from 'src/app/states/reducers/book.reducer';
@@ -21,6 +22,7 @@ import { selectBooksGraph } from 'src/app/states/selectors/book.selectors';
     RouterModule,
     AsyncPipe,
     GetTextColorPipe,
+    FloorPipe,
   ]
 })
 export class BookGraphComponent implements OnInit {

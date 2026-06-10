@@ -126,14 +126,25 @@ export class BookService {
     /**
      * Update book by id
      * 
-     * @param id string
+     * @param id number
      * @param active number
      * @returns Promise<void>
      */
-    async updateBookById(id: string, active: number): Promise<void> {
-        const sql = `UPDATE books SET active = ? WHERE id = ?`;
-        await this.db.run(sql, [active, id]);
-        await this.getBooks();
+    async updateBookById(id: number, data: Partial<Book>): Promise<Book | null> {
+        // Build dynamic SET clause based on provided fields
+        const fields = Object.keys(data) as (keyof Book)[];
+
+        if (fields.length === 0) {
+            return this.getBookById(Number(id));
+        }
+
+        const setClauses = fields.map(field => `${field} = ?`).join(', ');
+        const values = fields.map(field => data[field]);
+
+        const sql = `UPDATE books SET ${setClauses} WHERE id = ?`;
+
+        await this.db.run(sql, [...values, id]);
+        return this.getBookById(Number(id));
     }
 
     /**

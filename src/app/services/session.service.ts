@@ -121,6 +121,18 @@ export class SessionService {
                 } as SessionResponse;
             }
 
+            const totalPages = book?.pages || 0;
+            const progress = (session.toPage / totalPages) * 100;
+
+            // update book
+            await this.bookService.updateBookById(session.book.id, {
+                lastReadPage: session.toPage,
+                status: 'reading',
+                lastReadDate: new Date().toISOString(),
+                lastSessionId: session.id,
+                progress: progress,
+            });
+
             return session;
         }
 

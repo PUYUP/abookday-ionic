@@ -2,7 +2,7 @@
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule, NavController } from '@ionic/angular';
 import { Store } from '@ngrx/store';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { BookState } from 'src/app/states/reducers/book.reducer';
@@ -30,6 +30,7 @@ export class BookEditorPage implements OnInit {
 
   store = inject(Store<BookState>);
   coverService = inject(CoverDbService);
+  navCtrl = inject(NavController);
 
   coverBlob!: Blob;
   coverPreview: WritableSignal<string> = signal('');
@@ -74,6 +75,9 @@ export class BookEditorPage implements OnInit {
       status: 'pending',
     };
     this.store.dispatch(BookActions.addBook({ payload }));
+
+    // redirect to home
+    this.navCtrl.back();
   }
 
   async takePicture() {

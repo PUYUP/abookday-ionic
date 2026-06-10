@@ -12,6 +12,7 @@ import { BookActions } from 'src/app/states/actions/book.actions';
 import { Book } from 'src/app/db/models/book.model';
 import { SessionActions } from 'src/app/states/actions/session.actions';
 import { subSeconds } from 'date-fns';
+import { FloorPipe } from 'src/app/pipes/floor.pipe';
 
 @Component({
   selector: 'app-progress-editor',
@@ -25,6 +26,7 @@ import { subSeconds } from 'date-fns';
     FormsModule,
     ReactiveFormsModule,
     MatSelectModule,
+    FloorPipe,
   ]
 })
 export class ProgressEditorPage implements OnInit {

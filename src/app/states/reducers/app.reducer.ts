@@ -2,6 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import { AppActions } from '../actions/app.actions';
 import { AppResponse } from 'src/app/models/app.model';
 import { SessionActions } from '../actions/session.actions';
+import { BookActions } from '../actions/book.actions';
 
 export const appFeatureKey = 'app';
 
@@ -43,6 +44,36 @@ export const appReducer = createReducer(
         result: {
           ...state.app?.result!,
           totalSecondsRead: state.app?.result!.totalSecondsRead + result.secondsRead
+        }
+      }
+    };
+  }),
+
+
+  // listen add book
+  on(BookActions.addBookSuccess, (state, { result }) => {
+    return {
+      ...state,
+      app: {
+        ...state.app,
+        result: {
+          ...state.app?.result!,
+          totalBooksReading: state.app?.result!.totalBooksReading + 1
+        }
+      }
+    };
+  }),
+
+
+  // listen update book
+  on(BookActions.updateBookSuccess, (state, { result }) => {
+    return {
+      ...state,
+      app: {
+        ...state.app,
+        result: {
+          ...state.app?.result!,
+          totalBooksReading: state.app?.result!.totalBooksReading + 1
         }
       }
     };

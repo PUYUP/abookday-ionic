@@ -24,8 +24,20 @@ export class AppService {
                 (
                     SELECT COUNT(*)
                     FROM books
-                    WHERE status = 'completed'
+                    WHERE status = 'reading'
+                ) AS totalBooksReading,
+
+                (
+                    SELECT COUNT(*)
+                    FROM books
+                    WHERE status = 'finished'
                 ) AS totalBooksCompleted,
+
+                (
+                    SELECT COUNT(*)
+                    FROM books
+                    WHERE status = 'pending'
+                ) AS totalBooksPending,
 
                 (
                     SELECT COALESCE(SUM(secondsRead), 0)
@@ -35,7 +47,9 @@ export class AppService {
 
         return result.values ? result.values[0] : {
             totalBooksCompleted: 0,
-            totalSecondsRead: 0
+            totalSecondsRead: 0,
+            totalBooksPending: 0,
+            totalBooksReading: 0,
         };
     }
 

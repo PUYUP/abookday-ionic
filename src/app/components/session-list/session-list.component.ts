@@ -26,7 +26,7 @@ export class SessionListComponent implements OnInit {
 
   store = inject(Store);
   filter: SessionListFilter = {
-    limit: 50,
+    limit: 25,
     offset: 0,
   }
 

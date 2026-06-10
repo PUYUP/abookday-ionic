@@ -46,7 +46,8 @@
             }
           </div>
           @if (getSelectedBook(cl.graph.result.results)!.progress) {
-          <ion-badge class="tw:shadow-md">{{ getSelectedBook(cl.graph.result.results)!.progress }}%</ion-badge>
+          <ion-badge class="tw:shadow-md">{{ getSelectedBook(cl.graph.result.results)!.progress | floor:1 |
+            number:'1.1-1' }}%</ion-badge>
           } @else {
           <ion-badge color="light" class="tw:shadow-md">Unread</ion-badge>
           }
@@ -79,7 +80,7 @@
               </div>
 
               @if (book.progress) {
-              <ion-badge class="tw:shadow-md">{{ book.progress }}%</ion-badge>
+              <ion-badge class="tw:shadow-md">{{ book.progress | floor:1 | number:'1.1-1' }}%</ion-badge>
               } @else {
               <ion-badge color="light" class="tw:shadow-md">Unread</ion-badge>
               }
