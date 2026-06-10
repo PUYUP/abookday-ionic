@@ -1,6 +1,6 @@
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { inject, Injectable } from '@angular/core';
-import { Session } from '../db/models/book.model';
+import { Book, Session } from '../db/models/book.model';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { CoverDbService } from './cover-db.service';
 import { SessionListFilter, SessionListResponse, SessionResponse } from '../models/session.model';
@@ -125,7 +125,7 @@ export class SessionService {
             const progress = (session.toPage / totalPages) * 100;
 
             // update book
-            await this.bookService.updateBookById(session.book.id, {
+            const bookUpdated = await this.bookService.updateBookById(session.book.id, {
                 lastReadPage: session.toPage,
                 status: 'reading',
                 lastReadDate: new Date().toISOString(),
@@ -133,7 +133,10 @@ export class SessionService {
                 progress: progress,
             });
 
-            return session;
+            return {
+                ...session,
+                book: bookUpdated as Book,
+            };
         }
 
         return null;

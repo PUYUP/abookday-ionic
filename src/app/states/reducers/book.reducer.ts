@@ -8,6 +8,7 @@ import { BookActions } from '../actions/book.actions';
 import { Book } from 'src/app/db/models/book.model';
 import { on } from '@ngrx/store';
 import { BookListResponse } from 'src/app/models/book.models';
+import { SessionActions } from '../actions/session.actions';
 
 export const bookFeatureKey = 'book';
 
@@ -251,6 +252,34 @@ export const bookReducer = createReducer(
         ...state.loadGraph,
         loading: false,
         error: error,
+      }
+    }
+  }),
+
+
+  // -------
+  // add session listener
+  // -------
+  on(SessionActions.addSessionSuccess, (state, { result }) => {
+    const loadGraphIndex = state.loadGraph.result.results.findIndex(o => o.id === Number(result.book.id));
+
+    return {
+      ...adapter.updateOne({ id: String(result.book.id), changes: result.book }, state),
+      update: {
+        ...state.update,
+        loading: false,
+        result: result.book,
+      },
+      loadGraph: {
+        ...state.loadGraph,
+        result: {
+          ...state.loadGraph.result,
+          results: [
+            ...state.loadGraph.result.results.slice(0, loadGraphIndex),
+            result.book,
+            ...state.loadGraph.result.results.slice(loadGraphIndex + 1),
+          ],
+        }
       }
     }
   }),
