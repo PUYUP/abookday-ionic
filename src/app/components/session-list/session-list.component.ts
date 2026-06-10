@@ -1,7 +1,15 @@
 
-import { Component, OnInit } from '@angular/core';
+import { AsyncPipe, CommonModule, JsonPipe } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
+import { select, Store } from '@ngrx/store';
+import { combineLatest, map, Observable } from 'rxjs';
 import { SessionDetail } from 'src/app/models/book.models';
+import { SessionListFilter, SessionResponse } from 'src/app/models/session.model';
+import { SessionActions } from 'src/app/states/actions/session.actions';
+import { selectLoadAll } from 'src/app/states/selectors/book.selectors';
+import { selectAllSessions } from 'src/app/states/selectors/session.selectors';
+import groupByDate from 'src/app/utils/helpers';
 
 @Component({
   selector: 'app-session-list',
@@ -9,10 +17,28 @@ import { SessionDetail } from 'src/app/models/book.models';
   styleUrls: ['./session-list.component.scss'],
   standalone: true,
   imports: [
-    IonicModule
-]
+    IonicModule,
+    CommonModule,
+    AsyncPipe,
+    JsonPipe,
+  ]
 })
 export class SessionListComponent implements OnInit {
+
+  store = inject(Store);
+  filter: SessionListFilter = {
+    limit: 50,
+    offset: 0,
+  }
+
+  sessions$ = new Observable<SessionResponse[] | []>;
+
+  cl$ = combineLatest({
+    sessions: this.store.pipe(select(selectAllSessions)),
+    loadAll: this.store.pipe(select(selectLoadAll)),
+  }).pipe(
+    map(({ sessions, loadAll }) => ({ sessions: groupByDate(sessions), loadAll }))
+  )
 
   books: SessionDetail[] = [
     {
@@ -77,8 +103,12 @@ export class SessionListComponent implements OnInit {
     }
   ];
 
-  constructor() { }
+  constructor() {
+    this.sessions$ = this.store.pipe(select(selectAllSessions));
+  }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.store.dispatch(SessionActions.loadSessions({ params: this.filter }));
+  }
 
 }

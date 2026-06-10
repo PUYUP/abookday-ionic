@@ -1,7 +1,9 @@
-import { Session } from "../db/models/book.model";
+import { Book, Session } from "../db/models/book.model";
+
+export type SessionResponse = Omit<Session, 'book'> & { book: Book };
 
 export interface SessionListResponse {
-    results: Session[];
+    results: SessionResponse[];
     limit?: number;
     offset?: number;
     count?: number;

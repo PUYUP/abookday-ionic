@@ -23,6 +23,7 @@ import { ColorPickerModule } from '@iplab/ngx-color-picker';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { sessionReducer } from './states/reducers/session.reducer';
 import { SessionEffects } from './states/effects/session.effects';
+import { SessionService } from './services/session.service';
 
 
 // --> Below only required if you want to use a web platform
@@ -74,6 +75,7 @@ export function initializeFactory(init: InitializeAppService) {
     InitializeAppService,
     StorageService,
     BookService,
+    SessionService,
     DbnameVersionService,
     importProvidersFrom(ColorPickerModule),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },

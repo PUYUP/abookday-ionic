@@ -1,31 +1,30 @@
 import { createReducer, on } from '@ngrx/store';
 import { SessionActions } from '../actions/session.actions';
-import { Session } from 'src/app/db/models/book.model';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
-import { SessionListResponse } from 'src/app/models/session.model';
+import { SessionListResponse, SessionResponse } from 'src/app/models/session.model';
 
 export const sessionFeatureKey = 'session';
 
-export function selectSessionId(b: Session): string {
+export function selectSessionId(b: SessionResponse): string {
   return String(b.id);
 }
 
-export function sortByStartDate(a: Session, b: Session): number {
-  return new Date(b.startTime).getTime() - new Date(a.startTime).getTime();
+export function sortByEndTime(a: SessionResponse, b: SessionResponse): number {
+  return new Date(b.endTime).getTime() - new Date(a.endTime).getTime();
 }
 
-export const adapter: EntityAdapter<Session> = createEntityAdapter<Session>(
+export const adapter: EntityAdapter<SessionResponse> = createEntityAdapter<SessionResponse>(
   {
     selectId: selectSessionId,
-    sortComparer: sortByStartDate,
+    sortComparer: sortByEndTime,
   }
 );
 
-export interface SessionState extends EntityState<Session> {
+export interface SessionState extends EntityState<SessionResponse> {
   selectedSessionId: string | null;
 
   add: {
-    result: Session | null;
+    result: SessionResponse | null;
     loading: boolean;
     error: unknown;
   }
@@ -135,3 +134,19 @@ export const sessionReducer = createReducer(
   })),
 );
 
+export const getSelectedSessionId = (state: SessionState) => state.selectedSessionId;
+
+// get the selectors
+export const { selectIds, selectEntities, selectAll, selectTotal } = adapter.getSelectors();
+
+// select the array of session ids
+export const selectSessionIds = selectIds;
+
+// select the dictionary of session entities
+export const selectSessionEntities = selectEntities;
+
+// select the array of sessions
+export const selectAllSessions = selectAll;
+
+// select the total session count
+export const selectSessionTotal = selectTotal;

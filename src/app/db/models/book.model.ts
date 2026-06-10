@@ -16,7 +16,7 @@ export interface Book {
 }
 
 export interface Session {
-    readonly id: number;
+    readonly id?: number;
     book: number; // refer to book.id
     fromPage: number;
     toPage: number;

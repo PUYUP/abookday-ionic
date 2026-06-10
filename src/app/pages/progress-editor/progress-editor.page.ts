@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular';
+import { Router, RouterModule } from '@angular/router';
+import { IonicModule, NavController } from '@ionic/angular';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { BookListFilter } from 'src/app/models/book.models';
 import { combineLatest, firstValueFrom, map } from 'rxjs';
@@ -10,6 +10,8 @@ import { select, Store } from '@ngrx/store';
 import { selectBooksGraph } from 'src/app/states/selectors/book.selectors';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { Book } from 'src/app/db/models/book.model';
+import { SessionActions } from 'src/app/states/actions/session.actions';
+import { subSeconds } from 'date-fns';
 
 @Component({
   selector: 'app-progress-editor',
@@ -28,6 +30,7 @@ import { Book } from 'src/app/db/models/book.model';
 export class ProgressEditorPage implements OnInit {
 
   store = inject(Store);
+  navCtrl = inject(NavController);
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
 
@@ -90,14 +93,22 @@ export class ProgressEditorPage implements OnInit {
       ? this.form.value.secondsRead * 60
       : this.form.value.secondsRead * 60 * 60;
 
+    const endTime = new Date();
+    const startTime = subSeconds(endTime, secondsRead);
+
     const payload = {
       book: this.form.value.book,
       fromPage: this.form.value.fromPage,
       toPage: this.form.value.toPage,
       secondsRead: secondsRead,
+      endTime: endTime.toISOString(),
+      startTime: startTime.toISOString(),
     }
 
-    console.log(payload);
+    this.store.dispatch(SessionActions.addSession({ payload: payload }));
+
+    // back to prev page
+    this.navCtrl.back();
   }
 
 }

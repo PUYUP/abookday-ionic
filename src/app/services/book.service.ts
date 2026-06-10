@@ -43,7 +43,22 @@ export class BookService {
             [id]
         );
 
-        return bookResult.values ? bookResult.values[0] : null;
+        const book = bookResult.values ? bookResult.values[0] : null;
+        if (book) {
+            if (book.cover) {
+                const cover = await this.coverService.getCover(book.cover);
+                if (cover) {
+                    return {
+                        ...book,
+                        cover: URL.createObjectURL(cover),
+                        progressBarColor: book.progressBarColor ?? '#dbeafe'
+                    };
+                }
+            }
+            return book;
+        }
+
+        return null;
     }
 
     /**
@@ -105,23 +120,7 @@ export class BookService {
         const result = await this.db.run(sql, [title, cover, type, pages, status, startDate, endDate, active, progressBarColor]);
         const book = await this.getBookById(Number(result.changes?.lastId));
 
-        if (book) {
-            let cover: string | null = null;
-            if (book.cover) {
-                const coverBlob = await this.coverService.getCover(book.cover);
-                if (coverBlob) {
-                    cover = URL.createObjectURL(coverBlob);
-                }
-            }
-
-            return {
-                ...book,
-                progressBarColor: book?.progressBarColor || '#dbeafe',
-                cover: cover ?? undefined,
-            };
-        }
-
-        return null;
+        return book;
     }
 
     /**

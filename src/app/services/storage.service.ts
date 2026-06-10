@@ -3,6 +3,7 @@ import { SQLiteService } from './sqlite.service';
 import { DbnameVersionService } from './dbname-version.service';
 import { EntityUpgradeStatements } from '../db/upgrades/entity.upgrade.statements';
 import { BookService } from './book.service';
+import { SessionService } from './session.service';
 
 @Injectable()
 export class StorageService {
@@ -14,7 +15,8 @@ export class StorageService {
     constructor(
         private sqliteService: SQLiteService,
         private dbVerService: DbnameVersionService,
-        private bookService: BookService   // <-- inject BookService
+        private bookService: BookService,
+        private sessionService: SessionService,
     ) {
         this.versionUpgrades = this.entityUpdStmts.userUpgrades;
         this.loadToVersion = this.versionUpgrades[this.versionUpgrades.length - 1].toVersion;
@@ -40,6 +42,11 @@ export class StorageService {
 
         // Serahkan koneksi DB ke BookService
         this.bookService.setDatabase(db);
-        await this.bookService.getBooks();
+        this.sessionService.setDatabase(db);
+
+        await Promise.all([
+            this.bookService.getBooks(),
+            this.sessionService.getSessions(),
+        ]);
     }
 }
