@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Platform } from '@ionic/angular';
 import { SQLiteService } from './services/sqlite.service';
+import { Store } from '@ngrx/store';
+import { AppActions } from './states/actions/app.actions';
 
 @Component({
   selector: 'app-root',
@@ -11,6 +13,7 @@ import { SQLiteService } from './services/sqlite.service';
 export class AppComponent {
 
   platform = inject(Platform);
+  store = inject(Store);
 
   constructor() {
     this.initializeApp();
@@ -18,7 +21,7 @@ export class AppComponent {
 
   initializeApp() {
     this.platform.ready().then(async () => {
-
+      this.store.dispatch(AppActions.loadApps());
     });
   }
 

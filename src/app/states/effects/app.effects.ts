@@ -1,0 +1,43 @@
+import { Injectable, inject } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, from, map, mergeMap, of, switchMap, tap } from 'rxjs';
+import { AppService } from 'src/app/services/app.service';
+import { AppActions } from '../actions/app.actions';
+
+@Injectable()
+export class AppEffects {
+
+  private actions$ = inject(Actions);
+  private appService = inject(AppService);
+
+  loadApps$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AppActions.loadApps),
+      mergeMap(() => {
+        return from(this.appService.loadAppData()).pipe(
+          map((result) => AppActions.loadAppsSuccess({ result })),
+          catchError((error) => of(AppActions.loadAppsFailure({ error })))
+        )
+      })
+    )
+  );
+
+  loadAppsSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.loadAppsSuccess),
+      tap((action) => {
+        console.log('Load apps success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadAppsFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.loadAppsFailure),
+      tap((action) => {
+        console.log('Load apps failure:', action.error);
+      })
+    )
+  }, { dispatch: false });
+
+}

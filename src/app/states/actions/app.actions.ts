@@ -1,0 +1,11 @@
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
+import { AppResponse } from 'src/app/models/app.model';
+
+export const AppActions = createActionGroup({
+  source: 'App',
+  events: {
+    'Load Apps': emptyProps(),
+    'Load Apps Success': props<{ result: AppResponse }>(),
+    'Load Apps Failure': props<{ error: unknown }>(),
+  }
+});

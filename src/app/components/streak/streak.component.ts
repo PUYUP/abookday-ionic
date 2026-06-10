@@ -1,10 +1,13 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { AsyncPipe, JsonPipe, CommonModule } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { StreakDay } from 'src/app/models/book.models';
 import * as ProgressBar from 'progressbar.js';
 import { format } from 'date-fns';
 import { RouterModule } from '@angular/router';
+import { combineLatest, map } from 'rxjs';
+import { select, Store } from '@ngrx/store';
+import { selectLoadApps } from 'src/app/states/selectors/app.selectors';
 
 @Component({
   selector: 'app-streak',
@@ -15,12 +18,22 @@ import { RouterModule } from '@angular/router';
     IonicModule,
     CommonModule,
     RouterModule,
+    AsyncPipe,
+    JsonPipe,
   ]
 })
 export class StreakComponent implements OnInit {
 
   streaks: StreakDay[] = [];
   placeholdersLength: number = 0;
+
+  store = inject(Store);
+
+  cl$ = combineLatest({
+    app: this.store.pipe(select(selectLoadApps)),
+  }).pipe(
+    map(({ app }) => ({ app }))
+  )
 
   constructor() { }
 

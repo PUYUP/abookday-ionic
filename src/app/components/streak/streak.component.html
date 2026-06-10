@@ -1,3 +1,7 @@
+@if (cl$ | async; as cl) {
+@if (cl.app.loading) {
+<!-- loading -->
+} @else if (cl.app.result) {
 <div class="ion-padding-start ion-padding-end">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <!-- progress bar -->
@@ -12,7 +16,9 @@
               <ion-icon slot="icon-only" name="add-outline"></ion-icon>
             </ion-button>
           </div>
-          <ion-text class="tw:text-5xl tw:font-extrabold tw:text-neutral-800">3.235</ion-text>
+          <ion-text class="tw:text-5xl tw:font-extrabold tw:text-neutral-800">
+            {{ cl.app.result.totalSecondsRead / 60 }}
+          </ion-text>
         </div>
       </div>
 
@@ -113,3 +119,5 @@
     </div>
   </div>
 </div>
+}
+}

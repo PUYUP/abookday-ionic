@@ -24,6 +24,9 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { sessionReducer } from './states/reducers/session.reducer';
 import { SessionEffects } from './states/effects/session.effects';
 import { SessionService } from './services/session.service';
+import { AppService } from './services/app.service';
+import { appReducer } from './states/reducers/app.reducer';
+import { AppEffects } from './states/effects/app.effects';
 
 
 // --> Below only required if you want to use a web platform
@@ -60,10 +63,12 @@ export function initializeFactory(init: InitializeAppService) {
     StoreModule.forRoot({
       book: bookReducer,
       session: sessionReducer,
+      app: appReducer,
     }, {}),
     EffectsModule.forRoot([
       BookEffects,
       SessionEffects,
+      AppEffects,
     ])
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -76,6 +81,7 @@ export function initializeFactory(init: InitializeAppService) {
     StorageService,
     BookService,
     SessionService,
+    AppService,
     DbnameVersionService,
     importProvidersFrom(ColorPickerModule),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
