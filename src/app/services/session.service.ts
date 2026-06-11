@@ -67,14 +67,25 @@ export class SessionService {
      * @returns Promise<SessionListResponse>
      */
     async loadSessions(params?: SessionListFilter): Promise<SessionListResponse> {
-        const { limit = 10, offset = 0, ...filters } = params || {};
+        const { limit = 10, offset = 0, year, month, ...filters } = params || {};
 
-        // Build dynamic WHERE clause
+        // Build dynamic WHERE clause for regular fields
         const filterFields = Object.keys(filters) as (keyof typeof filters)[];
-        const whereClauses = filterFields.map(field => `${field} = ?`).join(' AND ');
-        const whereValues = filterFields.map(field => filters[field]);
+        const whereClauses = filterFields.map(field => `${field} = ?`);
+        const whereValues: unknown[] = filterFields.map(field => filters[field]);
 
-        const whereSQL = filterFields.length > 0 ? `WHERE ${whereClauses}` : '';
+        // Handle year/month filter via strftime on startTime
+        if (year !== undefined) {
+            whereClauses.push(`strftime('%Y', startTime) = ?`);
+            whereValues.push(String(year).padStart(4, '0'));
+        }
+
+        if (month !== undefined) {
+            whereClauses.push(`strftime('%m', startTime) = ?`);
+            whereValues.push(String(month).padStart(2, '0'));
+        }
+
+        const whereSQL = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
         const result = await this.db.query(
             `SELECT * FROM sessions ${whereSQL} ORDER BY startTime DESC LIMIT ? OFFSET ?;`,

@@ -14,4 +14,6 @@ export interface SessionListFilter {
     limit?: number;
     offset?: number;
     book?: number;
+    month?: number;
+    year?: number;
 }

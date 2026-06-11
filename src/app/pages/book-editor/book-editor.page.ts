@@ -95,7 +95,7 @@ export class BookEditorPage implements OnInit {
 
     if (this.coverBlob) {
       // save cover first
-      const coverId = Date.now();
+      const coverId = Math.floor(Date.now() / 1000);
       await this.coverService.saveCover(String(coverId), this.coverBlob);
 
       payload = {

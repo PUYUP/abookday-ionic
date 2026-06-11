@@ -47,6 +47,12 @@ export interface SessionState extends EntityState<SessionResponse> {
     error: unknown;
   }
 
+  calendarSessions: {
+    result: SessionListResponse;
+    loading: boolean;
+    error: unknown;
+  }
+
 }
 
 export const initialState: SessionState = adapter.getInitialState({
@@ -71,6 +77,12 @@ export const initialState: SessionState = adapter.getInitialState({
   },
 
   bookSessions: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+    loading: false,
+    error: null
+  },
+
+  calendarSessions: {
     result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
     loading: false,
     error: null
@@ -184,6 +196,40 @@ export const sessionReducer = createReducer(
   on(SessionActions.loadSessionsByBookIdFailure, (state, { error }) => ({
     ...state,
     bookSessions: {
+      result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+      loading: false,
+      error
+    }
+  })),
+
+
+  // -----------
+  // load sessions for calendar
+  // -----------
+
+  on(SessionActions.loadSessionsCalendar, (state, { params }) => ({
+    ...state,
+    calendarSessions: {
+      result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+      loading: true,
+      error: null
+    }
+  })),
+
+  on(SessionActions.loadSessionsCalendarSuccess, (state, { result }) => {
+    return {
+      ...state,
+      calendarSessions: {
+        result,
+        loading: false,
+        error: null
+      }
+    }
+  }),
+
+  on(SessionActions.loadSessionsCalendarFailure, (state, { error }) => ({
+    ...state,
+    calendarSessions: {
       result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
       loading: false,
       error

@@ -5,9 +5,21 @@
     <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="start">
       <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
     </ion-buttons>
+
+    <ion-title class="ion-text-center">Calendar of Books</ion-title>
+
+    <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="end">
+      <ion-button fill="clear">
+        <ion-icon slot="icon-only" name="share-outline" color="medium"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <full-calendar [options]="calendarOptions"></full-calendar>
+  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+    <div class="tw:px-2 tw:pt-6">
+      <full-calendar [options]="calendarOptions()"></full-calendar>
+    </div>
+  </div>
 </ion-content>

@@ -13,6 +13,11 @@ export const selectAllSessionsByBookId = createSelector(
     (state: fromSession.SessionState) => state.bookSessions
 );
 
+export const selectSessionsCalendar = createSelector(
+    selectSessionState,
+    (state: fromSession.SessionState) => state.calendarSessions
+);
+
 export const selectLoadAll = createSelector(
     selectSessionState,
     (state) => state.loadAll

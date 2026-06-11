@@ -58,12 +58,18 @@ export class ProgressEditorPage implements OnInit {
     graph: this.store.pipe(select(selectBooksGraph)),
   }).pipe(
     map(({ graph }) => ({ graph }))
-  )
+  );
 
   constructor() { }
 
   ngOnInit() {
     this.store.dispatch(BookActions.loadBooksGraph({ params: this.filter }));
+
+    // date from url params
+    const dateComing = this.route.snapshot.queryParamMap.get('date');
+    if (dateComing) {
+      this.selectedDate = dateComing;
+    }
   }
 
   ionViewDidEnter() {

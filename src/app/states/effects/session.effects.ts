@@ -113,4 +113,38 @@ export class SessionEffects {
     )
   }, { dispatch: false });
 
+
+  // ---------
+  // load sessions for calendar
+  // ---------
+  loadSessionsCalendar$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadSessionsCalendar),
+      mergeMap((action) => {
+        return from(this.sessionService.loadSessions(action.params)).pipe(
+          map((res) => SessionActions.loadSessionsCalendarSuccess({ result: res })),
+          catchError((error) => of(SessionActions.loadSessionsCalendarFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadSessionsCalendarSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadSessionsCalendarSuccess),
+      tap((action) => {
+        console.log('Load sessions calendar success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadSessionsCalendarFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadSessionsCalendarFailure),
+      tap((action) => {
+        console.log('Load sessions calendar failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
 }

@@ -1,0 +1,142 @@
+// Hapus padding/margin default event FC agar cover pas di cell
+:host ::ng-deep {
+    .fc-daygrid-event {
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+    }
+
+    .fc-event-main {
+        padding: 0 !important;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    // Susun cover secara horizontal dalam satu cell
+    .fc-daygrid-day-events {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        margin-bottom: 0 !important;
+        justify-content: flex-end;
+    }
+
+    .fc-daygrid-event-harness,
+    .fc-event,
+    .fc-event-main {
+        height: 100%;
+        width: 100%;
+    }
+
+    .fc-daygrid-event {
+        margin: 0 !important;
+    }
+
+    .fc-daygrid-day-number {
+        padding: 0 !important;
+        line-height: 1;
+    }
+
+    .fc-daygrid-day-top {
+        display: flex;
+        justify-content: center;
+        padding: 2px;
+        padding-bottom: 8px;
+    }
+
+    .fc-daygrid-day,
+    .fc-theme-standard td,
+    .fc-theme-standard th,
+    .fc-theme-standard .fc-scrollgrid {
+        border-left: 0 !important;
+        border-right: 0 !important;
+        border-color: #e9e9e9 !important;
+
+    }
+
+    .fc-daygrid-body td {
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .fc-daygrid-day {
+        padding-bottom: 8px;
+        padding-top: 8px;
+    }
+
+    .fc-daygrid-day-number,
+    .fc-col-header-cell-cushion {
+        font-weight: 800;
+        color: #525252;
+        font-size: 12px;
+    }
+
+    .fc-col-header-cell-cushion {
+        color: #969696 !important;
+    }
+
+    .fc-daygrid-body {
+        tr:last-child {
+            td {
+                border-bottom: 0 !important;
+            }
+        }
+    }
+
+    .fc-theme-standard td {
+        border-bottom: 0 !important;
+    }
+
+    .fc-day-other {
+        .fc-daygrid-day-frame {
+            display: none !important;
+        }
+    }
+
+    .fc-next-button,
+    .fc-prev-button {
+        width: 38px;
+        height: 38px;
+        border-radius: 100px;
+        -webkit-border-radius: 100px;
+        background: transparent !important;
+        border: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--ion-color-primary) !important;
+        outline: none;
+        box-shadow: none !important;
+        -webkit-box-shadow: none !important;
+    }
+
+    .fc-today-button {
+        border-radius: 100px;
+        -webkit-border-radius: 100px;
+        box-shadow: none !important;
+        -webkit-box-shadow: none !important;
+        background: transparent !important;
+        border: 0;
+        color: var(--ion-color-primary) !important;
+        font-weight: 700 !important;
+        font-size: 16px;
+    }
+
+    .fc-button-group {
+        gap: 10px;
+    }
+
+    .fc-toolbar-title {
+        padding-left: 4px;
+    }
+
+    ion-button {
+        &.add-session-button {
+            &::part(native) {
+                box-shadow: none !important;
+                border-radius: 0;
+                -webkit-border-radius: 0;
+            }
+        }
+    }
+}

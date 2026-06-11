@@ -13,6 +13,10 @@ export const SessionActions = createActionGroup({
     'Load Sessions By Book Id Success': props<{ result: SessionListResponse }>(),
     'Load Sessions By Book Id Failure': props<{ error: unknown }>(),
 
+    'Load Sessions Calendar': props<{ params: SessionListFilter }>(),
+    'Load Sessions Calendar Success': props<{ result: SessionListResponse }>(),
+    'Load Sessions Calendar Failure': props<{ error: unknown }>(),
+
     'Clear Sessions By Book Id': emptyProps(),
 
     'Add Session': props<{ payload: Session }>(),
