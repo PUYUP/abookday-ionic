@@ -3,7 +3,7 @@ import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { IonicModule, NavController } from '@ionic/angular';
-import { Action, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { BookState } from 'src/app/states/reducers/book.reducer';
 import { Camera } from '@capacitor/camera';
@@ -95,8 +95,8 @@ export class BookEditorPage implements OnInit {
 
     if (this.coverBlob) {
       // save cover first
-      const coverId = crypto.randomUUID();
-      await this.coverService.saveCover(coverId, this.coverBlob);
+      const coverId = Date.now();
+      await this.coverService.saveCover(String(coverId), this.coverBlob);
 
       payload = {
         ...payload,

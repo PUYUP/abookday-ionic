@@ -19,9 +19,16 @@ export class EntityUpgradeStatements {
                     lastSessionId INTEGER,
                     progress INTEGER DEFAULT 0,
                     progressBarColor TEXT,
+                    secondsRead INTEGER DEFAULT 0,
                     active INTEGER DEFAULT 1
                 );
-
+                `,
+            ]
+        },
+        {
+            toVersion: 2,
+            statements: [
+                `
                 CREATE TABLE IF NOT EXISTS sessions(
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     book INTEGER NOT NULL,
@@ -33,15 +40,6 @@ export class EntityUpgradeStatements {
                     targetSeconds INTEGER DEFAULT 0
                 );
                 `,
-            ]
-        },
-        {
-            toVersion: 2,
-            statements: [
-                `
-                ALTER TABLE books
-                ADD COLUMN secondsRead INTEGER DEFAULT 0;
-                `
             ]
         }
     ]

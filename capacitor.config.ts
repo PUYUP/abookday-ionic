@@ -3,9 +3,9 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   appId: 'com.abookday.mobile',
   appName: 'A Book Day',
-  webDir: 'www',
+  webDir: 'www/browser',
   server: {
-    androidScheme: 'https'
+    androidScheme: "http"
   },
   plugins: {
     CapacitorSQLite: {
