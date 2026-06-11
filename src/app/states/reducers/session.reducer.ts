@@ -41,6 +41,12 @@ export interface SessionState extends EntityState<SessionResponse> {
     error: unknown;
   }
 
+  bookSessions: {
+    result: SessionListResponse;
+    loading: boolean;
+    error: unknown;
+  }
+
 }
 
 export const initialState: SessionState = adapter.getInitialState({
@@ -59,6 +65,12 @@ export const initialState: SessionState = adapter.getInitialState({
   },
 
   loadAll: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+    loading: false,
+    error: null
+  },
+
+  bookSessions: {
     result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
     loading: false,
     error: null
@@ -132,6 +144,52 @@ export const sessionReducer = createReducer(
       error
     }
   })),
+
+
+  // ----------
+  // load sessions for book
+  // ----------
+
+  on(SessionActions.clearSessionsByBookId, (state) => {
+    return {
+      ...state,
+      bookSessions: {
+        result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+        loading: false,
+        error: null
+      }
+    }
+  }),
+
+  on(SessionActions.loadSessionsByBookId, (state, { params }) => ({
+    ...state,
+    bookSessions: {
+      result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+      loading: true,
+      error: null
+    }
+  })),
+
+  on(SessionActions.loadSessionsByBookIdSuccess, (state, { result }) => {
+    return {
+      ...state,
+      bookSessions: {
+        result,
+        loading: false,
+        error: null
+      }
+    }
+  }),
+
+  on(SessionActions.loadSessionsByBookIdFailure, (state, { error }) => ({
+    ...state,
+    bookSessions: {
+      result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+      loading: false,
+      error
+    }
+  })),
+
 );
 
 export const getSelectedSessionId = (state: SessionState) => state.selectedSessionId;

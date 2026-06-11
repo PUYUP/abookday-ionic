@@ -79,4 +79,38 @@ export class SessionEffects {
     )
   }, { dispatch: false });
 
+
+  // --------
+  // load sessions by book id
+  // --------
+  loadSessionsByBookId$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadSessionsByBookId),
+      mergeMap((action) => {
+        return from(this.sessionService.loadSessions(action.params)).pipe(
+          map((res) => SessionActions.loadSessionsByBookIdSuccess({ result: res })),
+          catchError((error) => of(SessionActions.loadSessionsByBookIdFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadSessionsByBookIdSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadSessionsByBookIdSuccess),
+      tap((action) => {
+        console.log('Load sessions by book id success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadSessionsByBookIdFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadSessionsByBookIdFailure),
+      tap((action) => {
+        console.log('Load sessions by book id failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
 }

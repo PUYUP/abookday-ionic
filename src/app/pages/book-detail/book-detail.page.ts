@@ -1,12 +1,21 @@
-import { CommonModule, DecimalPipe } from '@angular/common';
-import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, ElementRef, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
-import { combineLatest, map } from 'rxjs';
+import { combineLatest, map, Observable } from 'rxjs';
 import { FloorPipe } from 'src/app/pipes/floor.pipe';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { selectCurrentBook, selectLoadById } from 'src/app/states/selectors/book.selectors';
+import { Chart, registerables } from 'chart.js';
+import { SessionResponse } from 'src/app/models/session.model';
+import { Actions } from '@ngrx/effects';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SessionActions } from 'src/app/states/actions/session.actions';
+import { selectAllSessionsByBookId } from 'src/app/states/selectors/session.selectors';
+import groupByDate from 'src/app/utils/helpers';
+
+Chart.register(...registerables);
 
 @Component({
   selector: 'app-book-detail',
@@ -18,25 +27,55 @@ import { selectCurrentBook, selectLoadById } from 'src/app/states/selectors/book
     IonicModule,
     RouterModule,
     FloorPipe,
-    DecimalPipe,
   ]
 })
 export class BookDetailPage implements OnInit {
 
+  @ViewChild('chartCanvas') chartCanvas!: ElementRef<HTMLCanvasElement>;
+
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   route = inject(ActivatedRoute);
   store = inject(Store);
+  actions$ = inject(Actions);
+  destroyRef = inject(DestroyRef);
 
   bookId: string | null = this.route.snapshot.paramMap.get('bookId');
+  showChart: WritableSignal<boolean> = signal(false);
+  private chart!: Chart;
 
+  sessions$ = new Observable<{ result: any, loading: boolean }>();
   cl$ = combineLatest({
     book: this.store.pipe(select(selectCurrentBook(String(this.bookId)))),
-    loadById: this.store.pipe(select(selectLoadById))
+    loadById: this.store.pipe(select(selectLoadById)),
+    sessions: this.store.pipe(select(selectAllSessionsByBookId)),
   }).pipe(
-    map(({ book, loadById }) => ({ book, loadById }))
+    map(({ book, loadById, sessions }) => ({ book, loadById, sessions: groupByDate(sessions.result.results) })),
+    takeUntilDestroyed(this.destroyRef)
   )
 
-  constructor() { }
+  constructor() {
+    this.sessions$ = this.store.pipe(
+      select(selectAllSessionsByBookId),
+      map((state) => {
+        return {
+          result: {
+            ...state.result,
+            results: groupByDate(state.result.results) as any,
+          } as any,
+          loading: state.loading,
+        } as any;
+      })
+    );
+    this.actions$.pipe(takeUntilDestroyed()).subscribe(async (action: any) => {
+      if (action.type === SessionActions.loadSessionsByBookIdSuccess.type) {
+        setTimeout(() => {
+          if (action.result.count > 1) {
+            this.renderChart(action.result.results);
+          }
+        }, 50)
+      }
+    });
+  }
 
   ngOnInit() {
     if (this.bookId) {
@@ -46,10 +85,129 @@ export class BookDetailPage implements OnInit {
 
   ionViewDidEnter() {
     this.showToolbarShadow.set(true);
+    if (this.bookId) {
+      this.store.dispatch(SessionActions.clearSessionsByBookId());
+      this.store.dispatch(SessionActions.loadSessionsByBookId({
+        params: {
+          limit: 50,
+          offset: 0,
+          book: Number(this.bookId),
+        }
+      }));
+    }
   }
 
   ngOnDestroy() {
     this.showToolbarShadow.set(false);
+    this.store.dispatch(SessionActions.clearSessionsByBookId());
+  }
+
+  /**
+   * Chart
+   */
+  private getDayKey(isoString: string): string {
+    return isoString.slice(0, 10);
+  }
+
+  private groupByDay(sessions: SessionResponse[]): Record<string, number> {
+    const grouped: Record<string, number> = {};
+    sessions.forEach((s) => {
+      const day = this.getDayKey(s.endTime);
+      grouped[day] = (grouped[day] || 0) + s.secondsRead;
+    });
+    return grouped;
+  }
+
+  // private computeStats() {
+  //   const grouped = this.groupByDay();
+  //   const days = Object.keys(grouped);
+
+  //   this.totalSessions = this.sessions.length;
+  //   this.totalSeconds = Object.values(grouped).reduce((a, b) => a + b, 0);
+  //   this.avgSeconds = days.length > 0 ? this.totalSeconds / days.length : 0;
+  // }
+
+  formatMinutes(secs: number): string {
+    const m = Math.round(secs / 60);
+    if (m < 60) return `${m} mnt`;
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    return rem > 0 ? `${h}j ${rem}mnt` : `${h}j`;
+  }
+
+  private renderChart(sessions: SessionResponse[]) {
+    const grouped = this.groupByDay(sessions);
+    const days = Object.keys(grouped).sort();
+    const minuteData = days.map((d) => Math.round(grouped[d] / 60));
+    const labels = days.map((d) => {
+      const [, m, day] = d.split('-');
+      return `${day}/${m}`;
+    });
+
+    const canvasEl = document.getElementById('chartCanvas') as HTMLCanvasElement;
+    const ctx = canvasEl.getContext('2d')!;
+
+    const height = canvasEl.offsetHeight - 40 || 280;
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, 'rgba(93,202,165,0.25)');
+    gradient.addColorStop(1, 'rgba(93,202,165,0.00)');
+
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Read times (in minutes)',
+            data: minuteData,
+            fill: true,
+            backgroundColor: gradient,
+            borderColor: '#5DCAA5',
+            borderWidth: 2,
+            pointBackgroundColor: '#5DCAA5',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            tension: 0.4,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: {
+          onComplete: () => {
+            this.showChart.set(true);
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            padding: 10,
+            callbacks: {
+              label: (ctx) => ` ${ctx.parsed.y} min`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 12 }, autoSkip: false, maxRotation: 0 },
+            border: { display: false },
+          },
+          y: {
+            grid: { display: false },
+            ticks: {
+              font: { size: 12 },
+              callback: (v) => `${v}`,
+            },
+            border: { display: false },
+            beginAtZero: true,
+          },
+        },
+      },
+    });
   }
 
 }

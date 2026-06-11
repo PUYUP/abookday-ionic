@@ -24,3 +24,11 @@
         }
     }
 }
+
+ion-modal {
+    &.tight-modal {
+        &::part(content) {
+            width: 100%;
+        }
+    }
+}

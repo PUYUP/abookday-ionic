@@ -13,4 +13,5 @@ export interface SessionListResponse {
 export interface SessionListFilter {
     limit?: number;
     offset?: number;
+    book?: number;
 }

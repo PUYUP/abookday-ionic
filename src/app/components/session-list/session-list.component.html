@@ -20,7 +20,7 @@
 
     <!-- Items -->
     @for (session of group.items; track session.id; let last = $last) {
-    <ion-item [lines]="last ? 'none' : 'none'">
+    <ion-item [lines]="last ? 'none' : 'none'" [button]="true" [routerLink]="['/archive', session.book.id]">
       <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5">
         <img [src]="session.book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
       </div>
@@ -40,11 +40,13 @@
     }
   </ion-list>
 
+  @if (cl.loadAll.result.hasMore) {
   <div class="tw:flex tw:justify-center">
     <ion-button shape="round" color="white">
       <ion-text color="dark">View more</ion-text>
     </ion-button>
   </div>
+  }
   }
   }
 </div>

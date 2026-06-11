@@ -67,15 +67,23 @@ export class SessionService {
      * @returns Promise<SessionListResponse>
      */
     async loadSessions(params?: SessionListFilter): Promise<SessionListResponse> {
-        const { limit = 10, offset = 0 } = params || {};
+        const { limit = 10, offset = 0, ...filters } = params || {};
+
+        // Build dynamic WHERE clause
+        const filterFields = Object.keys(filters) as (keyof typeof filters)[];
+        const whereClauses = filterFields.map(field => `${field} = ?`).join(' AND ');
+        const whereValues = filterFields.map(field => filters[field]);
+
+        const whereSQL = filterFields.length > 0 ? `WHERE ${whereClauses}` : '';
 
         const result = await this.db.query(
-            'SELECT * FROM sessions ORDER BY startTime DESC LIMIT ? OFFSET ?;',
-            [limit, offset]
+            `SELECT * FROM sessions ${whereSQL} ORDER BY startTime DESC LIMIT ? OFFSET ?;`,
+            [...whereValues, limit, offset]
         );
 
         const countResult = await this.db.query(
-            'SELECT COUNT(*) as total FROM sessions;'
+            `SELECT COUNT(*) as total FROM sessions ${whereSQL};`,
+            whereValues
         );
 
         const results = (result.values ?? []) as Session[];

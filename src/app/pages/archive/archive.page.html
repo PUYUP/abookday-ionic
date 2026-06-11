@@ -1,3 +1,13 @@
-<p>
-  archive works!
-</p>
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar [style.--background]="showToolbarShadow() 
+    ? 'linear-gradient(to bottom, white 30%, transparent)' 
+    : 'white'">
+    <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="start">
+      <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <full-calendar [options]="calendarOptions"></full-calendar>
+</ion-content>

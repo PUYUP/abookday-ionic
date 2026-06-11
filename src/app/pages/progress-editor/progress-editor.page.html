@@ -23,7 +23,7 @@
       @if (cl.graph.loading) {
       <!-- loading -->
       } @else {
-
+      <!-- form element -->
       <div class="tw:relative ion-padding-start ion-padding-end tw:pt-3">
         <!-- Custom trigger visual -->
         <div
@@ -90,6 +90,14 @@
         </mat-select>
       </div>
 
+      <!-- select date -->
+      <ion-item lines="none" [detail]="true" [button]="true" class="tw:mt-4" (click)="selectDateModal.present()">
+        <ion-label>
+          <ion-text>Date read</ion-text>
+          <p>{{ selectedDate | date: 'dd MMM yyyy' }}</p>
+        </ion-label>
+      </ion-item>
+
       <div class="tw:flex tw:gap-0">
         <div class="tw:flex tw:flex-1 tw:w-full tw:py-4 tw:pt-5">
           <ion-item lines="none">
@@ -137,3 +145,28 @@
     </form>
   </div>
 </ion-content>
+
+<ion-modal #selectDateModal class="tight-modal" trigger="selectDate-modal" (didDismiss)="onSelectDateDismiss($event)"
+  [backdropDismiss]="false">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar>
+        <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="start">
+          <ion-button (click)="selectDateModal.dismiss()">
+            <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+        <ion-title class="tw:text-center ion-text-center">Select a Date</ion-title>
+        <ion-buttons class="button-menu tw:mt-1 tw:mr-3" slot="end">
+          <ion-button (click)="selectDateModal.dismiss({ confirmed: true })" color="primary">
+            <ion-icon slot="icon-only" name="checkmark-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <div class="tw:block tw:py-5">
+      <ion-datetime [value]="selectedDate" presentation="date" size="cover"
+        (ionChange)="selectDateChange($event)"></ion-datetime>
+    </div>
+  </ng-template>
+</ion-modal>

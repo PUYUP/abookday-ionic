@@ -1,8 +1,8 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { CommonModule, DecimalPipe } from '@angular/common';
+import { Component, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { IonicModule, NavController } from '@ionic/angular';
+import { IonicModule, IonModal, NavController } from '@ionic/angular';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { BookListFilter } from 'src/app/models/book.models';
 import { combineLatest, firstValueFrom, map } from 'rxjs';
@@ -27,15 +27,19 @@ import { FloorPipe } from 'src/app/pipes/floor.pipe';
     ReactiveFormsModule,
     MatSelectModule,
     FloorPipe,
+    DecimalPipe,
   ]
 })
 export class ProgressEditorPage implements OnInit {
+
+  @ViewChild('selectDateModal') selectDateModal!: IonModal;
 
   store = inject(Store);
   navCtrl = inject(NavController);
   route = inject(ActivatedRoute);
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
+  selectedDate: string = new Date().toISOString();
 
   form: FormGroup = new FormGroup({
     book: new FormControl<number | null>(null, [Validators.required]),
@@ -96,15 +100,14 @@ export class ProgressEditorPage implements OnInit {
       ? this.form.value.secondsRead * 60
       : this.form.value.secondsRead * 60 * 60;
 
-    const endTime = new Date();
-    const startTime = subSeconds(endTime, secondsRead);
+    const startTime = subSeconds(this.selectedDate, secondsRead);
 
     const payload = {
       book: this.form.value.book,
       fromPage: this.form.value.fromPage,
       toPage: this.form.value.toPage,
       secondsRead: secondsRead,
-      endTime: endTime.toISOString(),
+      endTime: this.selectedDate.toString(),
       startTime: startTime.toISOString(),
     }
 
@@ -112,6 +115,17 @@ export class ProgressEditorPage implements OnInit {
 
     // back to prev page
     this.navCtrl.back();
+  }
+
+  /**
+   * Select date dismissed
+   */
+  onSelectDateDismiss(event: CustomEvent) {
+    console.log(this.selectedDate);
+  }
+
+  selectDateChange(event: CustomEvent) {
+    this.selectedDate = event.detail?.value || new Date().toISOString();
   }
 
 }

@@ -17,12 +17,12 @@
 <ion-content [fullscreen]="true">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     @if (cl$ | async; as cl) {
-    <div class="tw:flex tw:flex-col tw:md:flex-row tw:pt-6 tw:sm:pt-16 tw:gap-6 tw:items-center">
+    <div class="tw:block tw:pt-6 tw:sm:pt-16 tw:gap-6 tw:items-center">
       @if (cl.loadById.loading) {
       <!-- loading -->
       } @else if (cl.book) {
       <div
-        class="tw:relative tw:w-5/12 tw:sm:w-5/12 tw:md:w-5/12 tw:lg:w-5/12 tw:xl:w-4/12 tw:mx-auto tw:flex-none tw:aspect-[1/1.4]">
+        class="tw:relative tw:w-6/12 tw:sm:w-5/12 tw:md:w-5/12 tw:lg:w-5/12 tw:xl:w-4/12 tw:mx-auto tw:flex-none tw:aspect-[1/1.4]">
         @if (cl.book.cover) {
         <div class="tw:flex tw:gap-2 tw:flex-col tw:w-full tw:justify-center tw:items-center">
           <div class=" ">
@@ -37,7 +37,7 @@
         }
       </div>
 
-      <div class="tw:flex tw:flex-col">
+      <div class="tw:flex tw:flex-col tw:mt-5">
         <div class="tw:text-center tw:flex tw:flex-col te:justify-center tw:items-center tw:px-5 tw:gap-1">
           <ion-text class="tw:capitalize tw:font-semibold tw:text-base" color="primary">{{ cl.book.type }}</ion-text>
           <ion-text class="tw:font-black tw:text-2xl">{{ cl.book.title }}</ion-text>
@@ -68,6 +68,59 @@
           </div>
         </div>
       </div>
+
+      <!-- sessions data -->
+      @if (cl.sessions.length > 0) {
+      <!-- draw session chart -->
+      @if (cl.sessions.length > 1) {
+      <div class="tw:block tw:mt-6 tw:mb-6 tw:h-40 tw:relative ion-padding-start ion-padding-end">
+        <canvas #chartCanvas id="chartCanvas"></canvas>
+        @if (!showChart()) {
+        <div
+          class="tw:absolute tw:top-0 tw:right-0 tw:left-0 tw:bottom-0 tw:bg-white tw:z-30 tw:flex tw:items-center tw:justify-center">
+          <ion-spinner></ion-spinner>
+        </div>
+        }
+      </div>
+      }
+
+      <!-- list of sessions -->
+      <div class="tw:px-1" [ngClass]="{'tw:mt-6': cl.sessions.length == 1}">
+        <ion-list>
+          @for (group of cl.sessions; track group.label) {
+          <!-- Header tanggal -->
+          <ion-item-divider lines="none" class="tw:border-none tw:pt-3">
+            <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">{{
+              group.label }}</ion-badge>
+
+            <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
+              +{{ (group.totalSeconds / 60) | number }} min
+            </ion-badge>
+          </ion-item-divider>
+
+          <!-- Items -->
+          @for (session of group.items; track session.id; let last = $last) {
+          <ion-item [lines]="last ? 'none' : 'none'">
+            <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5">
+              <img [src]="session.book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
+            </div>
+
+            <ion-label>
+              <ion-text class="tw:font-semibold">{{ session.book.title }}</ion-text>
+              <p class="tw:!mt-1 tw:flex tw:gap-2">
+                <ion-text>{{ session.fromPage }} to {{ session.toPage }}</ion-text>
+              </p>
+            </ion-label>
+
+            <ion-badge slot="end" color="light" class="tw:font-normal">
+              {{ session.secondsRead / 60 }} min
+            </ion-badge>
+          </ion-item>
+          }
+          }
+        </ion-list>
+      </div>
+      }
       }
     </div>
     }
