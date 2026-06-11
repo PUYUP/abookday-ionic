@@ -28,11 +28,11 @@ export class ArchivePage implements OnInit {
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   calendarEvents: WritableSignal<EventInput[]> = signal([]);
 
-  // ✅ Simpan rentang tanggal aktif dari datesSet
   private currentRangeStart: string = '';
   private currentRangeEnd: string = '';
+  private currentSessions: SessionResponse[] = [];
 
-  readonly PLACEHOLDER_COVER = 'https://ionicframework.com/docs/img/demos/thumbnail.svg'; // 👈 ganti sesuai assetmu
+  readonly PLACEHOLDER_COVER = 'https://ionicframework.com/docs/img/demos/thumbnail.svg';
 
   calendarOptions: WritableSignal<CalendarOptions> = signal({
     initialView: 'dayGridMonth',
@@ -44,22 +44,7 @@ export class ArchivePage implements OnInit {
       const isPlaceholder: boolean = arg.event.extendedProps['isPlaceholder'];
       const count = covers.length;
 
-      const imgsHtml = covers.map((item, i) => {
-        const cover = `
-          <img
-            src="${item.coverUrl}"
-            style="
-              z-index: ${i};
-              width: ${count > 1 ? 'calc(50% - var(--tw-spacing, 0.25rem) * 0.5)' : '100%'};
-              ${isPlaceholder ? 'opacity: 0.25; filter: grayscale(1);' : ''}
-            "
-            class='tw:aspect-[1/1.4] tw:object-cover'
-            onerror="this.style.display='none'"
-            data-action="view-book"
-            data-book-id="${item.bookId}"
-          />
-        `;
-
+      const imgsHtml = covers.slice(0, 4).map((item, i) => {
         if (isPlaceholder) {
           return `
             <ion-button class='add-session-button tw:w-full tw:h-full tw:flex tw:justify-center tw:items-center tw:m-0' color='light' data-action="add-session">
@@ -68,7 +53,19 @@ export class ArchivePage implements OnInit {
           `;
         }
 
-        return cover;
+        return `
+          <img
+            src="${item.coverUrl}"
+            style="
+              z-index: ${i};
+              width: ${count > 1 ? 'calc(50% - var(--tw-spacing, 0.25rem) * 0.5)' : '100%'};
+            "
+            class='tw:aspect-[1/1.4] tw:object-cover tw:cursor-pointer'
+            onerror="this.style.display='none'"
+            data-action="view-book"
+            data-book-id="${item.bookId}"
+          />
+        `;
       }).join('');
 
       return {
@@ -88,7 +85,7 @@ export class ArchivePage implements OnInit {
           e.stopPropagation();
           const bookId = (btn as HTMLElement).dataset['bookId'];
           if (bookId) {
-            this.router.navigate(['/archive/' + bookId], { queryParams: { id: bookId } });
+            this.router.navigate(['/archive/' + bookId]);
           }
         });
       });
@@ -96,12 +93,11 @@ export class ArchivePage implements OnInit {
       if (addSessionBtn) {
         addSessionBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this.router.navigate(['/progress-editor'], { queryParams: { date: info.event.startStr } })
+          this.router.navigate(['/progress-editor'], { queryParams: { date: info.event.startStr } });
         });
       }
     },
     datesSet: (info) => {
-      // ✅ Simpan rentang aktif sebelum dispatch
       this.currentRangeStart = info.view.currentStart.toISOString().substring(0, 10);
       this.currentRangeEnd = info.view.currentEnd.toISOString().substring(0, 10);
 
@@ -116,9 +112,15 @@ export class ArchivePage implements OnInit {
   constructor() {
     this.actions$.pipe(takeUntilDestroyed()).subscribe((action: any) => {
       if (action.type === SessionActions.loadSessionsCalendarSuccess.type) {
-        const sessions: SessionResponse[] = action.result.results ?? [];
-        // ✅ Kirim rentang aktif ke sessionsToEvents
-        const events = this.sessionsToEvents(sessions, this.currentRangeStart, this.currentRangeEnd);
+        this.currentSessions = action.result.results ?? [];
+        const events = this.sessionsToEvents(this.currentSessions, this.currentRangeStart, this.currentRangeEnd);
+        this.calendarOptions.update(opts => ({ ...opts, events }));
+      }
+
+      if (action.type === SessionActions.addSessionSuccess.type) {
+        const newSession: SessionResponse = action.result;
+        this.currentSessions = [...this.currentSessions, newSession];
+        const events = this.sessionsToEvents(this.currentSessions, this.currentRangeStart, this.currentRangeEnd);
         this.calendarOptions.update(opts => ({ ...opts, events }));
       }
     });
@@ -126,7 +128,6 @@ export class ArchivePage implements OnInit {
 
   ngOnInit() { }
 
-  // ✅ Helper: generate semua tanggal dalam rentang [start, end)
   private generateDateRange(startStr: string, endStr: string): string[] {
     const dates: string[] = [];
     const current = new Date(startStr);
@@ -145,7 +146,6 @@ export class ArchivePage implements OnInit {
     rangeStart: string,
     rangeEnd: string
   ): EventInput[] {
-    // Group sessions by date — simpan { coverUrl, bookId }
     const byDate = new Map<string, { coverUrl: string; bookId: string }[]>();
 
     for (const session of sessions) {
@@ -166,7 +166,6 @@ export class ArchivePage implements OnInit {
       }
     }
 
-    // Fill hari kosong dengan placeholder
     if (rangeStart && rangeEnd) {
       const allDates = this.generateDateRange(rangeStart, rangeEnd);
       for (const date of allDates) {

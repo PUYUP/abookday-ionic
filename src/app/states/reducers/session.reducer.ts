@@ -111,6 +111,13 @@ export const sessionReducer = createReducer(
         result,
         loading: false,
         error: null
+      },
+      calendarSessions: {
+        ...state.calendarSessions,
+        result: {
+          ...state.calendarSessions.result,
+          results: [...state.calendarSessions.result.results, result]
+        }
       }
     });
   }),
