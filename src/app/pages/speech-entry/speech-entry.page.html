@@ -1,4 +1,26 @@
-<ion-content class="ion-padding" fullscreen="false">
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="back()">
+        <ion-icon name="arrow-back" slot="icon-only" />
+      </ion-button>
+    </ion-buttons>
+
+    <!-- Language Segment -->
+    <ion-buttons slot="end">
+      <ion-segment [value]="selectedLang()" (ionChange)="onLangChange($any($event).detail.value)" mode="ios"
+        style="min-width: 160px; margin-right: 8px">
+        @for (lang of languages; track lang.code) {
+        <ion-segment-button [value]="lang.code">
+          <ion-label>{{ lang.label }}</ion-label>
+        </ion-segment-button>
+        }
+      </ion-segment>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content fullscreen="true">
   <div class="bg-canvas">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -28,32 +50,78 @@
     <div class="scanline"></div>
   </div>
 
-  <!-- content -->
-  <div class="tw:h-full tw:w-full tw:flex tw:flex-col tw:items-center tw:justify-center tw:text-center">
-    <div class="tw:h-full tw:flex tw:flex-1 tw:items-center tw:justify-center">
-      <ion-text class="tw:text-4xl tw:font-semibold tw:italic tw:text-neutral-800">
-        {{ speechResult() || 'speak now...' }}
-      </ion-text>
-    </div>
-    <div class="tw:mt-auto tw:flex tw:gap-2 tw:w-full tw:justify-between">
-      <ion-button size="large" color="white" shape="round" (click)="back()">
-        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-      </ion-button>
-
-      <div class="tw:flex tw:gap-4">
-        @if (speechResult()) {
-        <ion-button size="large" color="dark" shape="round" (click)="restart()">
-          <ion-icon slot="icon-only" name="refresh-outline" class="tw:text-white"></ion-icon>
-        </ion-button>
-        }
-
-        <ion-button size="large" color="primary" shape="round" (click)="confirm()">
-          <ion-icon slot="icon-only" name="checkmark-outline" class="tw:text-white"></ion-icon>
-        </ion-button>
-      </div>
-    </div>
+  <!-- Status indicator -->
+  <div class="status-row ion-text-center ion-margin-bottom">
+    @if (isListening()) {
+    <ion-chip color="success">
+      <ion-icon name="mic" />
+      <ion-label>Mendengarkan…</ion-label>
+    </ion-chip>
+    } @else if (hasError()) {
+    <ion-chip color="danger">
+      <ion-icon name="alert-circle" />
+      <ion-label>Error</ion-label>
+    </ion-chip>
+    } @else {
+    <ion-chip color="medium">
+      <ion-icon name="mic-off" />
+      <ion-label>Tidak aktif</ion-label>
+    </ion-chip>
+    }
   </div>
+
+  <!-- Error banner -->
+  @if (hasError()) {
+  <ion-card color="danger">
+    <ion-card-content>
+      <ion-icon name="warning-outline" /> {{ errorMessage() }}
+    </ion-card-content>
+  </ion-card>
+  }
+
+  <!-- Transcript display -->
+  <ion-card class="transcript-card">
+    <ion-card-content>
+      @if (speechResult()) {
+      <p class="transcript-text">{{ speechResult() }}</p>
+      } @else {
+      <p class="transcript-placeholder">
+        Tekan tombol mikrofon dan mulai berbicara…
+      </p>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Action buttons -->
+  <div class="action-buttons ion-text-center">
+
+    <ion-button fill="clear" color="medium" (click)="reset()" [disabled]="!hasContent()">
+      <ion-icon name="trash-outline" slot="icon-only" />
+    </ion-button>
+
+    <!-- Main mic button -->
+    <ion-fab-button [color]="isListening() ? 'danger' : 'primary'"
+      (click)="isListening() ? restart() : initializeRecognition()" class="mic-fab">
+      <ion-icon [name]="isListening() ? 'stop' : 'mic'" />
+    </ion-fab-button>
+
+
+
+  </div>
+
 </ion-content>
+
+<ion-footer class="ion-no-border ion-padding">
+  <div class="tw:flex tw:gap-4 tw:justify-center">
+    <ion-button color="success" (click)="restart()" shape="round" size="large" [disabled]="isListening()">
+      <ion-icon name="mic" slot="icon-only" />
+    </ion-button>
+
+    <ion-button (click)="confirm()" shape="round" size="large" [disabled]="!hasContent()">
+      <ion-icon name="checkmark" slot="icon-only" />
+    </ion-button>
+  </div>
+</ion-footer>
 
 <!-- modal for book similarity -->
 <ion-modal #bookSimilarityModal trigger="book-similarity-warning" class="tight-modal">
