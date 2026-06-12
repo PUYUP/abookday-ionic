@@ -1,22 +1,17 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-buttons slot="start">
+    <ion-buttons slot="start" class="button-menu tw:mt-3 tw:ml-3">
       <ion-button (click)="back()">
         <ion-icon name="arrow-back" slot="icon-only" />
       </ion-button>
     </ion-buttons>
 
     <!-- Language Segment -->
-    <ion-buttons slot="end">
-      <ion-segment [value]="selectedLang()" (ionChange)="onLangChange($any($event).detail.value)" mode="ios"
-        style="min-width: 160px; margin-right: 8px">
-        @for (lang of languages; track lang.code) {
-        <ion-segment-button [value]="lang.code">
-          <ion-label>{{ lang.label }}</ion-label>
-        </ion-segment-button>
-        }
-      </ion-segment>
-    </ion-buttons>
+    <ion-button slot="end" class="tw:mt-3" fill="clear" [routerLink]="['/select-language']" size="medium" shape="round"
+      class="tw:mr-3">
+      <ion-icon name="language-outline" slot="start"></ion-icon>
+      <ion-label>{{ selectedLang() }}</ion-label>
+    </ion-button>
   </ion-toolbar>
 </ion-header>
 
@@ -50,65 +45,51 @@
     <div class="scanline"></div>
   </div>
 
-  <!-- Status indicator -->
-  <div class="status-row ion-text-center ion-margin-bottom">
-    @if (isListening()) {
-    <ion-chip color="success">
-      <ion-icon name="mic" />
-      <ion-label>Mendengarkan…</ion-label>
-    </ion-chip>
-    } @else if (hasError()) {
-    <ion-chip color="danger">
-      <ion-icon name="alert-circle" />
-      <ion-label>Error</ion-label>
-    </ion-chip>
-    } @else {
-    <ion-chip color="medium">
-      <ion-icon name="mic-off" />
-      <ion-label>Tidak aktif</ion-label>
-    </ion-chip>
+  <div class="tw:flex tw:flex-col tw:justify-center tw:items-center tw:w-full tw:h-full">
+    <!-- Status indicator -->
+    <div class="status-row ion-text-center ion-margin-bottom">
+      @if (isListening()) {
+      <ion-chip color="success">
+        <ion-icon name="mic" />
+        <ion-label>Listening…</ion-label>
+      </ion-chip>
+      } @else if (hasError()) {
+      <ion-chip color="danger">
+        <ion-icon name="alert-circle" />
+        <ion-label>Error</ion-label>
+      </ion-chip>
+      } @else {
+      <ion-chip color="medium">
+        <ion-icon name="mic-off" />
+        <ion-label>Inactive</ion-label>
+      </ion-chip>
+      }
+
+      <ion-text class="tw:block tw:px-3 tw:pt-2 tw:opacity-50 tw:text-xs">
+        @if (!isListening()) {
+        Press the mic button then start speaking
+        } @else {
+        Speak now about reading session...
+        }
+      </ion-text>
+    </div>
+
+    <!-- Error banner -->
+    @if (hasError()) {
+    <ion-card color="danger">
+      <ion-card-content>
+        <ion-icon name="warning-outline" /> {{ errorMessage() }}
+      </ion-card-content>
+    </ion-card>
+    }
+
+    <!-- Transcript display -->
+    @if (speechResult()) {
+    <div class="tw:flex tw:justify-center tw:px-8">
+      <ion-text class="tw:text-2xl tw:text-center tw:italic tw:font-bold">{{ speechResult() }}</ion-text>
+    </div>
     }
   </div>
-
-  <!-- Error banner -->
-  @if (hasError()) {
-  <ion-card color="danger">
-    <ion-card-content>
-      <ion-icon name="warning-outline" /> {{ errorMessage() }}
-    </ion-card-content>
-  </ion-card>
-  }
-
-  <!-- Transcript display -->
-  <ion-card class="transcript-card">
-    <ion-card-content>
-      @if (speechResult()) {
-      <p class="transcript-text">{{ speechResult() }}</p>
-      } @else {
-      <p class="transcript-placeholder">
-        Tekan tombol mikrofon dan mulai berbicara…
-      </p>
-      }
-    </ion-card-content>
-  </ion-card>
-
-  <!-- Action buttons -->
-  <div class="action-buttons ion-text-center">
-
-    <ion-button fill="clear" color="medium" (click)="reset()" [disabled]="!hasContent()">
-      <ion-icon name="trash-outline" slot="icon-only" />
-    </ion-button>
-
-    <!-- Main mic button -->
-    <ion-fab-button [color]="isListening() ? 'danger' : 'primary'"
-      (click)="isListening() ? restart() : initializeRecognition()" class="mic-fab">
-      <ion-icon [name]="isListening() ? 'stop' : 'mic'" />
-    </ion-fab-button>
-
-
-
-  </div>
-
 </ion-content>
 
 <ion-footer class="ion-no-border ion-padding">

@@ -52,6 +52,10 @@ const routes: Routes = [
   {
     path: 'settings',
     loadComponent: () => import('./pages/settings/settings.page').then(p => p.SettingsPage)
+  },
+  {
+    path: 'select-language',
+    loadComponent: () => import('./pages/select-language/select-language.page').then(p => p.SelectLanguagePage)
   }
 ];
 @NgModule({

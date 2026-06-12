@@ -2,13 +2,13 @@
   <ion-toolbar [style.--background]="showToolbarShadow() 
     ? 'linear-gradient(to bottom, white 30%, transparent)' 
     : 'white'">
-    <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="start">
+    <ion-buttons class="button-menu tw:mt-3 tw:ml-3" slot="start">
       <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
     </ion-buttons>
 
     <ion-title class="ion-text-center">Add Progress</ion-title>
 
-    <ion-buttons class="button-menu tw:mt-1 tw:mr-3" slot="end">
+    <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
       <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid">
         <ion-icon slot="icon-only" name="checkmark-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
@@ -183,13 +183,13 @@
   <ng-template>
     <ion-header class="ion-no-border">
       <ion-toolbar>
-        <ion-buttons class="button-menu tw:mt-1 tw:ml-3" slot="start">
+        <ion-buttons class="button-menu tw:mt-3 tw:ml-3" slot="start">
           <ion-button (click)="selectDateModal.dismiss()">
             <ion-icon slot="icon-only" name="close-outline"></ion-icon>
           </ion-button>
         </ion-buttons>
         <ion-title class="tw:text-center ion-text-center">Select a Date</ion-title>
-        <ion-buttons class="button-menu tw:mt-1 tw:mr-3" slot="end">
+        <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
           <ion-button (click)="selectDateModal.dismiss({ confirmed: true })" color="primary">
             <ion-icon slot="icon-only" name="checkmark-outline"></ion-icon>
           </ion-button>

@@ -11,6 +11,7 @@ import {
 import { RouterModule } from '@angular/router';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { Capacitor } from '@capacitor/core';
+import { Preferences } from '@capacitor/preferences';
 import {
   IonicModule,
   IonModal,
@@ -61,19 +62,29 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   readonly hasContent = computed(() => this.speechResult().trim().length > 0);
 
   /** Supported languages for the toggle */
-  readonly languages = [
-    { code: 'id-ID', label: 'Indonesia' },
-    { code: 'en-US', label: 'English' },
-  ];
   readonly selectedLang: WritableSignal<string> = signal('id-ID');
 
   private _nativeResult: WritableSignal<string> = signal('');
 
+  silenceTimer: ReturnType<typeof setTimeout> | null = null;
+  SILENCE_TIMEOUT_MS = 5000; // 3 detik
+
   constructor() { }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.getConfig();
+  }
+
+  async getConfig() {
+    const language = await Preferences.get({ 'key': 'appLanguage' });
+    if (language.value) {
+      const languageJson = JSON.parse(language.value);
+      this.selectedLang.set(languageJson.code);
+    }
+  }
 
   ionViewDidEnter() {
+    this.getConfig();
     this.initializeRecognition();
   }
 
@@ -141,7 +152,10 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
    * Attach Capacitor listeners exactly once.
    * Subsequent calls are no-ops — prevents listener accumulation on restart.
    */
-  private attachCapacitorListeners() {
+  private async attachCapacitorListeners() {
+    const { listening } = await SpeechRecognition.isListening();
+    this.capacitorListening.set(listening);
+
     if (this.capacitorListenersSet) return;
     this.capacitorListenersSet = true;
 
@@ -150,10 +164,22 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
       if (data.matches?.length) {
         this._nativeResult.set(data.matches[data.matches.length - 1]);
       }
+
+      // Ada suara masuk → reset timer
+      if (this.silenceTimer) clearTimeout(this.silenceTimer);
+      this.silenceTimer = setTimeout(() => {
+        console.log("User diam selama 3 detik, stop...");
+        SpeechRecognition.stop();
+      }, this.SILENCE_TIMEOUT_MS);
     });
 
     SpeechRecognition.addListener('listeningState', (data: any) => {
       this.capacitorListening.set(data.status === 'started');
+
+      if (data.status === "stopped") {
+        if (this.silenceTimer) clearTimeout(this.silenceTimer);
+        console.log("Selesai mendengarkan");
+      }
     });
   }
 
@@ -173,6 +199,12 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
         popup: false,
       });
 
+      // Timer awal — kalau dari awal user langsung diam
+      this.silenceTimer = setTimeout(() => {
+        console.log("Tidak ada suara sama sekali, stop...");
+        this.capacitorListening.set(false);
+      }, this.SILENCE_TIMEOUT_MS);
+
       // Attach once — safe to call on every startCapacitor()
       this.attachCapacitorListeners();
     } catch (error) {
@@ -187,7 +219,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
 
   private async startWeb() {
     if (!WebSpeechService.isSupported()) {
-      await this.showToast('Browser Anda tidak mendukung Speech Recognition.');
+      await this.showToast('Your browser does not support Speech Recognition.');
       this.navCtrl.back();
       return;
     }
