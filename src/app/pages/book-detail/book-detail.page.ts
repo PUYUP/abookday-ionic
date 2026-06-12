@@ -76,7 +76,7 @@ export class BookDetailPage implements OnInit {
           if (action.result.count > 1) {
             this.renderChart(action.result.results);
           }
-        }, 50)
+        }, 250)
       }
     });
   }
@@ -104,6 +104,10 @@ export class BookDetailPage implements OnInit {
   ngOnDestroy() {
     this.showToolbarShadow.set(false);
     this.store.dispatch(SessionActions.clearSessionsByBookId());
+
+    if (this.chart) {
+      this.chart.destroy();
+    }
   }
 
   /**
@@ -140,6 +144,12 @@ export class BookDetailPage implements OnInit {
   }
 
   private renderChart(sessions: SessionResponse[]) {
+    // Destroy existing chart before creating a new one
+    if (this.chart) {
+      this.chart.destroy();
+      this.showChart.set(false);
+    }
+
     const grouped = this.groupByDay(sessions);
     const days = Object.keys(grouped).sort();
     const minuteData = days.map((d) => Math.round(grouped[d] / 60));

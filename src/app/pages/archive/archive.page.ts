@@ -57,11 +57,15 @@ export class ArchivePage implements OnInit {
     offset: 0,
   }
 
+  private today = new Date().toISOString().substring(0, 10);
   readonly PLACEHOLDER_COVER = 'https://ionicframework.com/docs/img/demos/thumbnail.svg';
 
   calendarOptions: WritableSignal<CalendarOptions> = signal({
     initialView: 'dayGridMonth',
     plugins: [dayGridPlugin],
+    validRange: {
+      end: addDays(this.today, 1),
+    },
     height: 'auto',
     timeZone: 'local',
     events: [],
@@ -269,7 +273,7 @@ export class ArchivePage implements OnInit {
 
     // Tanggal tanpa sesi → tampilkan tombol "add"
     if (rangeStart && rangeEnd) {
-      const allDates = this.generateDateRange(rangeStart, rangeEnd);
+      const allDates = this.generateDateRange(rangeStart, this.today);
       for (const date of allDates) {
         if (!byDate.has(date)) {
           byDate.set(date, [{ coverUrl: this.PLACEHOLDER_COVER, bookId: '', title: '', progressBarColor: '' }]);

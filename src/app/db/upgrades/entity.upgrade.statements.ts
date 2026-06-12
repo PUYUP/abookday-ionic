@@ -42,5 +42,19 @@ export class EntityUpgradeStatements {
                 `,
             ]
         },
+        {
+            toVersion: 3,
+            statements: [
+                `
+                CREATE TABLE IF NOT EXISTS configs(
+                    key TEXT PRIMARY KEY,
+                    value TEXT
+                );
+                `,
+                `
+                INSERT INTO configs (key, value) VALUES ('dailyTargetSeconds',  2700);
+                `
+            ]
+        },
     ]
 }

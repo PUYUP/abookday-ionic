@@ -6,7 +6,7 @@
       <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
     </ion-buttons>
 
-    <ion-title class="ion-text-center">Add Progress</ion-title>
+    <ion-title class="ion-text-center tw:mt-3">Add Progress</ion-title>
 
     <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
       <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid">
@@ -197,8 +197,8 @@
       </ion-toolbar>
     </ion-header>
     <div class="tw:block tw:py-5">
-      <ion-datetime [value]="selectedDate" presentation="date" size="cover"
-        (ionChange)="selectDateChange($event)"></ion-datetime>
+      <ion-datetime [value]="selectedDate" presentation="date" size="cover" (ionChange)="selectDateChange($event)"
+        [max]="today"></ion-datetime>
     </div>
   </ng-template>
 </ion-modal>

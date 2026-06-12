@@ -40,4 +40,38 @@ export class AppEffects {
     )
   }, { dispatch: false });
 
+
+  // --------
+  // load configs
+  // --------
+  loadConfigs$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AppActions.loadConfigs),
+      mergeMap(() => {
+        return from(this.appService.loadConfigs()).pipe(
+          map((result) => AppActions.loadConfigsSuccess({ result })),
+          catchError((error) => of(AppActions.loadConfigsFailure({ error })))
+        )
+      })
+    )
+  );
+
+  loadConfigsSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.loadConfigsSuccess),
+      tap((action) => {
+        console.log('Load configs success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadConfigsFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.loadConfigsFailure),
+      tap((action) => {
+        console.log('Load configs failure:', action.error);
+      })
+    )
+  }, { dispatch: false });
+
 }

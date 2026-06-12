@@ -64,9 +64,11 @@ export class BookEditorPage implements OnInit {
           progressBarColor: action.result.progressBarColor,
         });
 
-        const cover = await this.coverService.getCover(action.result.cover);
-        if (cover) {
-          this.coverPreview.set(URL.createObjectURL(cover));
+        if (action.result.cover) {
+          const cover = await this.coverService.getCover(action.result.cover);
+          if (cover) {
+            this.coverPreview.set(URL.createObjectURL(cover));
+          }
         }
       }
     });

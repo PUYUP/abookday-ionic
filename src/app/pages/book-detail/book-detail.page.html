@@ -72,7 +72,6 @@
       <!-- sessions data -->
       @if (cl.sessions.length > 0) {
       <!-- draw session chart -->
-      @if (cl.sessions.length > 1) {
       <div class="tw:block tw:mt-6 tw:mb-6 tw:h-40 tw:relative ion-padding-start ion-padding-end">
         <canvas #chartCanvas id="chartCanvas"></canvas>
         @if (!showChart()) {
@@ -82,7 +81,6 @@
         </div>
         }
       </div>
-      }
 
       <!-- list of sessions -->
       <div class="tw:px-1" [ngClass]="{'tw:mt-6': cl.sessions.length == 1}">

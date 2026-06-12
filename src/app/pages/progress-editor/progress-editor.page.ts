@@ -53,6 +53,7 @@ export class ProgressEditorPage implements OnInit {
     secondsReadUnit: new FormControl<string>('minutes', [Validators.required]),
   }, { validators: this.toPageValidator });
 
+  today = new Date().toISOString().substring(0, 10);
   filter: BookListFilter = {
     limit: 6,
     offset: 0,

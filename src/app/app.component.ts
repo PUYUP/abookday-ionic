@@ -22,6 +22,7 @@ export class AppComponent {
   initializeApp() {
     this.platform.ready().then(async () => {
       this.store.dispatch(AppActions.loadApps());
+      this.store.dispatch(AppActions.loadConfigs());
     });
   }
 

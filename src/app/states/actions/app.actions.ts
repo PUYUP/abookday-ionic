@@ -7,5 +7,9 @@ export const AppActions = createActionGroup({
     'Load Apps': emptyProps(),
     'Load Apps Success': props<{ result: AppResponse }>(),
     'Load Apps Failure': props<{ error: unknown }>(),
+
+    'Load Configs': emptyProps(),
+    'Load Configs Success': props<{ result: any }>(),
+    'Load Configs Failure': props<{ error: unknown }>(),
   }
 });

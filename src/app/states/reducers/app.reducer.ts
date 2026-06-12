@@ -12,10 +12,22 @@ export interface AppState {
     loading: boolean;
     error: unknown;
   }
+
+  configs: {
+    result: any;
+    loading: boolean;
+    error: unknown;
+  }
 }
 
 export const initialState: AppState = {
   app: {
+    result: null,
+    loading: false,
+    error: null
+  },
+
+  configs: {
     result: null,
     loading: false,
     error: null
@@ -32,6 +44,17 @@ export const appReducer = createReducer(
   }),
   on(AppActions.loadAppsFailure, (state, { error }) => {
     return { ...state, app: { ...state.app, error, loading: false } };
+  }),
+
+  // load configs
+  on(AppActions.loadConfigs, (state) => {
+    return { ...state, configs: { ...state.configs, loading: true } };
+  }),
+  on(AppActions.loadConfigsSuccess, (state, { result }) => {
+    return { ...state, configs: { ...state.configs, result, loading: false, error: null } };
+  }),
+  on(AppActions.loadConfigsFailure, (state, { error }) => {
+    return { ...state, configs: { ...state.configs, error, loading: false } };
   }),
 
 

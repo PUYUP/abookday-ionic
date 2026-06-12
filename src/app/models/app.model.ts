@@ -3,4 +3,5 @@ export interface AppResponse {
     totalBooksCompleted: number;
     totalBooksReading: number;
     totalBooksPending: number;
+    todaySecondsRead: number;
 }

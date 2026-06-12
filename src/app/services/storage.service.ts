@@ -51,6 +51,7 @@ export class StorageService {
             this.bookService.getBooks(),
             this.sessionService.getSessions(),
             this.appService.loadAppData(),
+            this.appService.loadConfigs(),
         ]);
     }
 }

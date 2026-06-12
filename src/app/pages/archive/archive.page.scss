@@ -136,6 +136,10 @@
         font-size: 22px;
     }
 
+    .fc-day-disabled {
+        display: none !important;
+    }
+
     ion-button {
         &.add-session-button {
             &::part(native) {

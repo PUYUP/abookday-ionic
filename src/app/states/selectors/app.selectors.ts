@@ -7,3 +7,8 @@ export const selectLoadApps = createSelector(
     selectAppState,
     (state) => state.app
 );
+
+export const selectConfigs = createSelector(
+    selectAppState,
+    (state) => state.configs
+);

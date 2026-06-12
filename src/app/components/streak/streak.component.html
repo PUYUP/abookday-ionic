@@ -1,5 +1,5 @@
 @if (cl$ | async; as cl) {
-@if (cl.app.loading) {
+@if (cl.app.loading || cl.configs.loading) {
 <!-- loading -->
 } @else if (cl.app.result) {
 <div class="ion-padding-start ion-padding-end">
@@ -33,14 +33,17 @@
 
           <div class="tw:block">
             <ion-text class="tw:text-sm tw:text-neutral-500">
-              <strong class="tw:!text-neutral-800">14</strong> of 45 min
+              <strong class="tw:!text-neutral-800">{{ (cl.app.result.todaySecondsRead / 60) | number }}</strong> of {{
+              cl.configs.result.dailyTargetSeconds / 60 }} min
             </ion-text>
           </div>
         </div>
 
         <div class="tw:flex tw:justify-between">
           <div class="tw:flex-1 tw:w-full tw:bg-neutral-100 tw:h-4 tw:rounded-3xl tw:overflow-hidden tw:shadow-sm">
-            <div class="tw:h-full tw:bg-[#f49a13ff] tw:rounded-3xl" [ngStyle]="{'width': '39%'}">
+            <div class="tw:h-full tw:rounded-3xl"
+              [ngClass]="{'tw:bg-[#f49a13ff]': percentage() > 0, 'tw:bg-green-400': percentage() >= 100}"
+              [ngStyle]="{'width': percentage() + '%'}">
               <!-- <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:px-2">
               <ion-text class="tw:text-sm tw:line-clamp-1">14 min</ion-text>
             </div> -->

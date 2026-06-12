@@ -1,5 +1,5 @@
 import { AsyncPipe, CommonModule, DecimalPipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { StreakDay } from 'src/app/models/book.models';
 import * as ProgressBar from 'progressbar.js';
@@ -7,7 +7,8 @@ import { format } from 'date-fns';
 import { RouterModule } from '@angular/router';
 import { combineLatest, map } from 'rxjs';
 import { select, Store } from '@ngrx/store';
-import { selectLoadApps } from 'src/app/states/selectors/app.selectors';
+import { selectConfigs, selectLoadApps } from 'src/app/states/selectors/app.selectors';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-streak',
@@ -38,11 +39,27 @@ export class StreakComponent implements OnInit {
 
   cl$ = combineLatest({
     app: this.store.pipe(select(selectLoadApps)),
+    configs: this.store.pipe(select(selectConfigs)),
   }).pipe(
-    map(({ app }) => ({ app }))
-  )
+    map(({ app, configs }) => ({ app, configs }))
+  );
 
-  constructor() { }
+  // signals
+  todaySecondsRead = signal(0);
+  dailyTargetSeconds = signal(0);
+
+  percentage = computed(() => {
+    const _perc = this.todaySecondsRead() / this.dailyTargetSeconds() * 100;
+    return _perc > 100 ? 100 : _perc;
+  });
+
+  constructor() {
+    this.cl$.pipe(takeUntilDestroyed()).subscribe((action: any) => {
+      this.dailyTargetSeconds
+        .set(action.configs?.result?.dailyTargetSeconds || 0);
+      this.todaySecondsRead.set(action.app?.result?.todaySecondsRead || 0);
+    });
+  }
 
   ngOnInit() {
     const week = this.getWeekOfYear();
