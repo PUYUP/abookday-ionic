@@ -1,60 +1,62 @@
 <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
-  @if (cl$ | async; as cl) {
-  @if (cl.loadAll.loading) {
-  <!-- loading -->
-  <div class="tw:flex tw:p-10 tw:justify-center">
-    <ion-spinner name="crescent"></ion-spinner>
-  </div>
-  } @else {
-  <ion-list lines="none">
-    @for (group of cl.sessions; track group.label) {
-    <!-- Header tanggal -->
-    <ion-item-divider lines="none" class="tw:border-none tw:pt-3">
-      <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">{{
-        group.label }}</ion-badge>
+  <div class="tw:sm:-ml-[8px] tw:sm:-mr-[8px]">
+    @if (cl$ | async; as cl) {
+    @if (cl.loadAll.loading) {
+    <!-- loading -->
+    <div class="tw:flex tw:p-10 tw:justify-center">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+    } @else {
+    <ion-list lines="none">
+      @for (group of cl.sessions; track group.label) {
+      <!-- Header tanggal -->
+      <ion-item-divider lines="none" class="tw:border-none tw:pt-3">
+        <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">{{
+          group.label }}</ion-badge>
 
-      <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
-        +{{ (group.totalSeconds / 60) | number }} min
-      </ion-badge>
-    </ion-item-divider>
+        <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
+          +{{ (group.totalSeconds / 60) | number }} min
+        </ion-badge>
+      </ion-item-divider>
 
-    <!-- Items -->
-    @for (session of group.items; track session.id; let last = $last) {
-    <ion-item [lines]="last ? 'none' : 'none'" [button]="true" [routerLink]="['/archive', session.book.id]">
-      <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5 tw:aspect-[1/1.4]"
-        [style.background-color]="session.book.progressBarColor">
-        @if(session.book.cover) {
-        <img [src]="session.book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
-        } @else {
-        <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
-          [style.color]="session.book.progressBarColor | getTextColor">
-          {{ getInitial(session.book.title) }}
+      <!-- Items -->
+      @for (session of group.items; track session.id; let last = $last) {
+      <ion-item [lines]="last ? 'none' : 'none'" [button]="true" [routerLink]="['/archive', session.book.id]">
+        <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5 tw:aspect-[1/1.4]"
+          [style.background-color]="session.book.progressBarColor">
+          @if(session.book.cover) {
+          <img [src]="session.book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
+          } @else {
+          <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
+            [style.color]="session.book.progressBarColor | getTextColor">
+            {{ getInitial(session.book.title) }}
+          </div>
+          }
         </div>
-        }
-      </div>
 
-      <ion-label>
-        <ion-text class="tw:font-semibold">{{ session.book.title }}</ion-text>
-        <p class="tw:!mt-1 tw:flex tw:gap-2">
-          <ion-text>{{ session.fromPage }} to {{ session.toPage }}</ion-text>
-        </p>
-      </ion-label>
+        <ion-label>
+          <ion-text class="tw:font-semibold">{{ session.book.title }}</ion-text>
+          <p class="tw:!mt-1 tw:flex tw:gap-2">
+            <ion-text>{{ session.fromPage }} to {{ session.toPage }}</ion-text>
+          </p>
+        </ion-label>
 
-      <ion-badge slot="end" color="light" class="tw:font-normal">
-        {{ session.secondsRead / 60 }} min
-      </ion-badge>
-    </ion-item>
+        <ion-badge slot="end" color="light" class="tw:font-normal">
+          {{ session.secondsRead / 60 }} min
+        </ion-badge>
+      </ion-item>
+      }
+      }
+    </ion-list>
+
+    @if (cl.loadAll.result.hasMore) {
+    <div class="tw:flex tw:justify-center">
+      <ion-button shape="round" color="white">
+        <ion-text color="dark">View more</ion-text>
+      </ion-button>
+    </div>
     }
     }
-  </ion-list>
-
-  @if (cl.loadAll.result.hasMore) {
-  <div class="tw:flex tw:justify-center">
-    <ion-button shape="round" color="white">
-      <ion-text color="dark">View more</ion-text>
-    </ion-button>
+    }
   </div>
-  }
-  }
-  }
 </div>

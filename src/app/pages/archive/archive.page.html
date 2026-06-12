@@ -28,21 +28,23 @@
       <ion-spinner></ion-spinner>
     </div>
     } @else {
-    <ion-list>
-      <ion-item-divider lines="none" class="tw:border-none tw:pb-2 tw:pt-4">
-        <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
-          Reading List
-        </ion-badge>
+    <div class="tw:sm:-ml-[8px] tw:sm:-mr-[8px]">
+      <ion-list>
+        <ion-item-divider lines="none" class="tw:border-none tw:pb-2 tw:pt-4">
+          <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
+            Reading List
+          </ion-badge>
 
-        <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
-          {{ cl.books.result.count }} books
-        </ion-badge>
-      </ion-item-divider>
+          <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
+            {{ cl.books.result.count }} books
+          </ion-badge>
+        </ion-item-divider>
 
-      @for (book of cl.books.result.results; track book.id; let last = $last) {
-      <app-book-item [book]="book" [last]="last"></app-book-item>
-      }
-    </ion-list>
+        @for (book of cl.books.result.results; track book.id; let last = $last) {
+        <app-book-item [book]="book" [last]="last"></app-book-item>
+        }
+      </ion-list>
+    </div>
     }
     }
   </div>

@@ -106,6 +106,8 @@ export class ArchivePage implements OnInit {
         />`;
 
         const fakeCover = `<div
+          data-action="view-book"
+          data-book-id="${item.bookId}"
           style="
             z-index: ${i};
             width: ${count > 1 ? 'calc(50% - var(--tw-spacing, 0.25rem) * 0.5)' : '100%'};
