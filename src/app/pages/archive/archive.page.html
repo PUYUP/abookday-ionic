@@ -19,7 +19,31 @@
 <ion-content [fullscreen]="true">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <div class="tw:px-2 tw:pt-6">
-      <full-calendar [options]="calendarOptions()"></full-calendar>
+      <full-calendar #fullCalendar [options]="calendarOptions()"></full-calendar>
     </div>
+
+    @if (cl$ | async; as cl) {
+    @if (cl.books.loading) {
+    <div class="tw:flex tw:justify-center tw:items-center tw:p-10">
+      <ion-spinner></ion-spinner>
+    </div>
+    } @else {
+    <ion-list>
+      <ion-item-divider lines="none" class="tw:border-none tw:pb-2 tw:pt-4">
+        <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
+          Reading List
+        </ion-badge>
+
+        <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
+          {{ cl.books.result.count }} books
+        </ion-badge>
+      </ion-item-divider>
+
+      @for (book of cl.books.result.results; track book.id; let last = $last) {
+      <app-book-item [book]="book" [last]="last"></app-book-item>
+      }
+    </ion-list>
+    }
+    }
   </div>
 </ion-content>

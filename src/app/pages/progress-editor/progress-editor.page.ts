@@ -1,6 +1,6 @@
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { IonicModule, IonModal, NavController } from '@ionic/angular';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
@@ -11,8 +11,10 @@ import { selectBooksGraph } from 'src/app/states/selectors/book.selectors';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { Book } from 'src/app/db/models/book.model';
 import { SessionActions } from 'src/app/states/actions/session.actions';
-import { subSeconds } from 'date-fns';
+import { add, addHours, subSeconds } from 'date-fns';
 import { FloorPipe } from 'src/app/pipes/floor.pipe';
+import { getInitials } from 'src/app/utils/helpers';
+import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 
 @Component({
   selector: 'app-progress-editor',
@@ -28,6 +30,7 @@ import { FloorPipe } from 'src/app/pipes/floor.pipe';
     MatSelectModule,
     FloorPipe,
     DecimalPipe,
+    GetTextColorPipe,
   ]
 })
 export class ProgressEditorPage implements OnInit {
@@ -38,6 +41,7 @@ export class ProgressEditorPage implements OnInit {
   navCtrl = inject(NavController);
   route = inject(ActivatedRoute);
 
+  getInitial = getInitials;
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   selectedDate: string = new Date().toISOString();
 
@@ -47,7 +51,7 @@ export class ProgressEditorPage implements OnInit {
     toPage: new FormControl<number | null>(null, [Validators.required]),
     secondsRead: new FormControl<number | null>(null, [Validators.required]),
     secondsReadUnit: new FormControl<string>('minutes', [Validators.required]),
-  });
+  }, { validators: this.toPageValidator });
 
   filter: BookListFilter = {
     limit: 6,
@@ -70,6 +74,9 @@ export class ProgressEditorPage implements OnInit {
     if (dateComing) {
       this.selectedDate = dateComing;
     }
+
+    this.form.get('fromPage')?.valueChanges.subscribe(() => this.validateToPage());
+    this.form.get('toPage')?.valueChanges.subscribe(() => this.validateToPage());
   }
 
   ionViewDidEnter() {
@@ -106,6 +113,17 @@ export class ProgressEditorPage implements OnInit {
       ? this.form.value.secondsRead * 60
       : this.form.value.secondsRead * 60 * 60;
 
+    const hasTime = /T\d{2}:\d{2}:\d{2}/.test(this.selectedDate);
+
+    // add time to date
+    if (!hasTime) {
+      const now = new Date();
+      this.selectedDate = add(new Date(this.selectedDate), {
+        hours: now.getHours(),
+        minutes: now.getMinutes(),
+      }).toISOString();
+    }
+
     const startTime = subSeconds(this.selectedDate, secondsRead);
 
     const payload = {
@@ -132,6 +150,41 @@ export class ProgressEditorPage implements OnInit {
 
   selectDateChange(event: CustomEvent) {
     this.selectedDate = event.detail?.value || new Date().toISOString();
+
+    if (event.target) {
+      // @ts-ignore
+      const classList = event.target.classList;
+
+      if (classList.contains('show-month-and-year') || classList.contains('month-year-picker-open')) {
+        return;
+      }
+    }
+
+    this.selectDateModal.dismiss();
+  }
+
+  validateToPage() {
+    const fromPage = this.form.get('fromPage')?.value;
+    const toPage = this.form.get('toPage')?.value;
+    const toPageCtrl = this.form.get('toPage');
+
+    if (fromPage !== null && toPage !== null && toPage < fromPage) {
+      toPageCtrl?.setErrors({ toPageLessThanFromPage: true });
+    } else {
+      const errors = { ...toPageCtrl?.errors };
+      delete errors['toPageLessThanFromPage'];
+      toPageCtrl?.setErrors(Object.keys(errors).length ? errors : null);
+    }
+  }
+
+  toPageValidator(group: AbstractControl): ValidationErrors | null {
+    const fromPage = group.get('fromPage')?.value;
+    const toPage = group.get('toPage')?.value;
+
+    if (fromPage !== null && toPage !== null && toPage < fromPage) {
+      return { toPageLessThanFromPage: true };
+    }
+    return null;
   }
 
 }

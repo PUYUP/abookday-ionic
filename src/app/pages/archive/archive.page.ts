@@ -1,36 +1,61 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { AsyncPipe, CommonModule } from '@angular/common';
+import { Component, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { IonicModule, NavController } from '@ionic/angular';
-import { FullCalendarModule } from '@fullcalendar/angular';
+import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import { CalendarOptions, EventInput } from '@fullcalendar/core';
-import { Store } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import { SessionActions } from 'src/app/states/actions/session.actions';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Actions } from '@ngrx/effects';
 import { SessionResponse } from 'src/app/models/session.model';
 import { Router, RouterModule } from '@angular/router';
+import { BookListFilter } from 'src/app/models/book.models';
+import { BookActions } from 'src/app/states/actions/book.actions';
+import { addDays, subDays } from 'date-fns';
+import { combineLatest, map } from 'rxjs';
+import { selectLoadAll } from 'src/app/states/selectors/book.selectors';
+import { selectSessionsCalendar } from 'src/app/states/selectors/session.selectors';
+import { getInitials } from 'src/app/utils/helpers';
+import { getTextColor } from 'src/app/utils/color-luminance';
+import { BookItemComponent } from 'src/app/components/book-item/book-item.component';
+import { Gesture, GestureController } from '@ionic/angular';
 
 @Component({
   selector: 'app-archive',
   templateUrl: './archive.page.html',
   styleUrls: ['./archive.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, FullCalendarModule, RouterModule],
+  imports: [
+    CommonModule,
+    IonicModule,
+    FullCalendarModule,
+    RouterModule,
+    AsyncPipe,
+    BookItemComponent,
+  ],
 })
 export class ArchivePage implements OnInit {
+
+  @ViewChild('fullCalendar') fullCalendar!: FullCalendarComponent;
 
   store = inject(Store);
   actions$ = inject(Actions);
   navCtrl = inject(NavController);
   router = inject(Router);
+  gestureCtrl = inject(GestureController);
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   calendarEvents: WritableSignal<EventInput[]> = signal([]);
 
+  private startX: number = 0;
   private currentRangeStart: string = '';
   private currentRangeEnd: string = '';
   private currentSessions: SessionResponse[] = [];
+  private filter: BookListFilter = {
+    limit: 25,
+    offset: 0,
+  }
 
   readonly PLACEHOLDER_COVER = 'https://ionicframework.com/docs/img/demos/thumbnail.svg';
 
@@ -38,11 +63,22 @@ export class ArchivePage implements OnInit {
     initialView: 'dayGridMonth',
     plugins: [dayGridPlugin],
     height: 'auto',
+    timeZone: 'local',
     events: [],
     eventContent: (arg) => {
-      const covers: { coverUrl: string; bookId: string }[] = arg.event.extendedProps['covers'];
+      const covers: { coverUrl: string; bookId: string; title: string; progressBarColor: string }[] = arg.event.extendedProps['covers'];
       const isPlaceholder: boolean = arg.event.extendedProps['isPlaceholder'];
+      const isSkeleton: boolean = arg.event.extendedProps['isSkeleton'];
       const count = covers.length;
+
+      // Tampilkan skeleton shimmer selama data loading
+      if (isSkeleton) {
+        return {
+          html: `
+            <div class="tw:w-full tw:aspect-[1/1.4] skeleton-shimmer"></div>
+          `
+        };
+      }
 
       const imgsHtml = covers.slice(0, 4).map((item, i) => {
         if (isPlaceholder) {
@@ -53,18 +89,33 @@ export class ArchivePage implements OnInit {
           `;
         }
 
+        const coverImg = `<img
+          src="${item.coverUrl}"
+          style="
+            z-index: ${i};
+            width: ${count > 1 ? 'calc(50% - var(--tw-spacing, 0.25rem) * 0.5)' : '100%'};
+          "
+          class='tw:aspect-[1/1.4] tw:object-cover tw:cursor-pointer'
+          onerror="this.style.display='none'"
+          data-action="view-book"
+          data-book-id="${item.bookId}"
+        />`;
+
+        const fakeCover = `<div
+          style="
+            z-index: ${i};
+            width: ${count > 1 ? 'calc(50% - var(--tw-spacing, 0.25rem) * 0.5)' : '100%'};
+            background-color: ${item.progressBarColor};
+            color: ${getTextColor(item.progressBarColor)};
+            font-size: ${count > 1 ? '10px' : '16px'};
+          "
+          class="tw:aspect-[1/1.4] tw:object-cover tw:cursor-pointer tw:flex tw:items-center tw:justify-center tw:font-bold"
+        >
+          ${getInitials(item.title)}
+        </div>`;
+
         return `
-          <img
-            src="${item.coverUrl}"
-            style="
-              z-index: ${i};
-              width: ${count > 1 ? 'calc(50% - var(--tw-spacing, 0.25rem) * 0.5)' : '100%'};
-            "
-            class='tw:aspect-[1/1.4] tw:object-cover tw:cursor-pointer'
-            onerror="this.style.display='none'"
-            data-action="view-book"
-            data-book-id="${item.bookId}"
-          />
+          ${item.coverUrl ? coverImg : fakeCover}
         `;
       }).join('');
 
@@ -98,35 +149,62 @@ export class ArchivePage implements OnInit {
       }
     },
     datesSet: (info) => {
-      this.currentRangeStart = info.view.currentStart.toISOString().substring(0, 10);
-      this.currentRangeEnd = info.view.currentEnd.toISOString().substring(0, 10);
+      this.currentRangeStart = subDays(info.view.currentStart, 1).toISOString().substring(0, 10);
+      this.currentRangeEnd = addDays(info.view.currentEnd, 1).toISOString().substring(0, 10);
+
+      // Langsung tampilkan skeleton di semua cell sebelum fetch data
+      const skeletonEvents = this.generateSkeletonEvents(
+        this.currentRangeStart,
+        this.currentRangeEnd
+      );
+      this.calendarOptions.update(opts => ({ ...opts, events: skeletonEvents }));
 
       const year = info.view.currentStart.getFullYear();
       const month = info.view.currentStart.getMonth() + 1;
       this.store.dispatch(SessionActions.loadSessionsCalendar({
         params: { limit: 100, offset: 0, month, year }
       }));
+
+      setTimeout(() => this.hideOtherMonthRows(), 0);
     }
   });
+
+  cl$ = combineLatest({
+    books: this.store.pipe(select(selectLoadAll)),
+    sessions: this.store.pipe(select(selectSessionsCalendar)),
+  }).pipe(
+    takeUntilDestroyed(),
+    map(({ books, sessions }) => ({ books, sessions }))
+  );
 
   constructor() {
     this.actions$.pipe(takeUntilDestroyed()).subscribe((action: any) => {
       if (action.type === SessionActions.loadSessionsCalendarSuccess.type) {
         this.currentSessions = action.result.results ?? [];
-        const events = this.sessionsToEvents(this.currentSessions, this.currentRangeStart, this.currentRangeEnd);
+        const events = this.sessionsToEvents(
+          this.currentSessions,
+          this.currentRangeStart,
+          this.currentRangeEnd
+        );
         this.calendarOptions.update(opts => ({ ...opts, events }));
       }
 
       if (action.type === SessionActions.addSessionSuccess.type) {
         const newSession: SessionResponse = action.result;
         this.currentSessions = [...this.currentSessions, newSession];
-        const events = this.sessionsToEvents(this.currentSessions, this.currentRangeStart, this.currentRangeEnd);
+        const events = this.sessionsToEvents(
+          this.currentSessions,
+          this.currentRangeStart,
+          this.currentRangeEnd
+        );
         this.calendarOptions.update(opts => ({ ...opts, events }));
       }
     });
   }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.store.dispatch(BookActions.loadBooks({ params: this.filter }));
+  }
 
   private generateDateRange(startStr: string, endStr: string): string[] {
     const dates: string[] = [];
@@ -141,12 +219,33 @@ export class ArchivePage implements OnInit {
     return dates;
   }
 
+  // Generate skeleton placeholder untuk semua cell saat loading
+  private generateSkeletonEvents(rangeStart: string, rangeEnd: string): EventInput[] {
+    if (!rangeStart || !rangeEnd) return [];
+
+    const allDates = this.generateDateRange(rangeStart, rangeEnd);
+
+    return allDates.map(date => ({
+      start: date,
+      allDay: true,
+      title: '',
+      extendedProps: {
+        covers: [],
+        isPlaceholder: false,
+        isSkeleton: true,
+      },
+      display: 'block',
+      backgroundColor: 'transparent',
+      borderColor: 'transparent',
+    }));
+  }
+
   private sessionsToEvents(
     sessions: SessionResponse[],
     rangeStart: string,
     rangeEnd: string
   ): EventInput[] {
-    const byDate = new Map<string, { coverUrl: string; bookId: string }[]>();
+    const byDate = new Map<string, { coverUrl: string; bookId: string; title: string; progressBarColor: string }[]>();
 
     for (const session of sessions) {
       const date = session.startTime.substring(0, 10);
@@ -162,15 +261,18 @@ export class ArchivePage implements OnInit {
         covers.push({
           coverUrl: session.book.coverUrl as string,
           bookId: String(session.book.id),
+          title: session.book.title,
+          progressBarColor: session.book.progressBarColor,
         });
       }
     }
 
+    // Tanggal tanpa sesi → tampilkan tombol "add"
     if (rangeStart && rangeEnd) {
       const allDates = this.generateDateRange(rangeStart, rangeEnd);
       for (const date of allDates) {
         if (!byDate.has(date)) {
-          byDate.set(date, [{ coverUrl: this.PLACEHOLDER_COVER, bookId: '' }]);
+          byDate.set(date, [{ coverUrl: this.PLACEHOLDER_COVER, bookId: '', title: '', progressBarColor: '' }]);
         }
       }
     }
@@ -182,7 +284,7 @@ export class ArchivePage implements OnInit {
         start: date,
         allDay: true,
         title: '',
-        extendedProps: { covers, isPlaceholder },
+        extendedProps: { covers, isPlaceholder, isSkeleton: false },
         display: 'block',
         backgroundColor: 'transparent',
         borderColor: 'transparent',
@@ -192,9 +294,54 @@ export class ArchivePage implements OnInit {
 
   ionViewDidEnter() {
     this.showToolbarShadow.set(true);
+    this.hideOtherMonthRows();
+
+    if (this.fullCalendar) {
+      const gesture: Gesture = this.gestureCtrl.create({
+        // @ts-ignore
+        el: this.fullCalendar.element.nativeElement,
+        gestureName: 'calendar-swipe',
+        threshold: 0,
+        onStart: (ev) => {
+          this.startX = ev.currentX;
+        },
+        onEnd: (ev) => {
+          const deltaX = ev.currentX - this.startX;
+          const calendarApi = this.fullCalendar.getApi();
+
+          if (deltaX < -50) {
+            calendarApi.next();
+          } else if (deltaX > 50) {
+            calendarApi.prev();
+          }
+        }
+      }, true);
+
+      gesture.enable();
+    }
   }
 
   ngOnDestroy() {
     this.showToolbarShadow.set(false);
+  }
+
+  private hideOtherMonthRows() {
+    const table = document.querySelector('.fc-scrollgrid-sync-table');
+    if (!table) return;
+
+    const rows = table.querySelectorAll('tbody tr[role="row"]');
+
+    rows.forEach((row) => {
+      const cells = row.querySelectorAll('td[role="gridcell"]');
+      if (cells.length === 0) return;
+
+      const allOther = Array.from(cells).every(cell =>
+        cell.classList.contains('fc-day-other')
+      );
+
+      if (allOther) {
+        (row as HTMLElement).style.display = 'none';
+      }
+    });
   }
 }

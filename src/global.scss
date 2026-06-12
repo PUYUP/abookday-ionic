@@ -131,8 +131,12 @@ ion-header {
     }
 }
 
-ion-input {
-    .label-text {
-        font-weight: 600;
+ion-input,
+ion-select,
+ion-textarea {
+
+    .label-text,
+    &::part(label) {
+        font-weight: 700;
     }
 }

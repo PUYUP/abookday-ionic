@@ -13,7 +13,8 @@ import { Actions } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SessionActions } from 'src/app/states/actions/session.actions';
 import { selectAllSessionsByBookId } from 'src/app/states/selectors/session.selectors';
-import groupByDate from 'src/app/utils/helpers';
+import groupByDate, { getInitials } from 'src/app/utils/helpers';
+import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 
 Chart.register(...registerables);
 
@@ -27,6 +28,7 @@ Chart.register(...registerables);
     IonicModule,
     RouterModule,
     FloorPipe,
+    GetTextColorPipe,
   ]
 })
 export class BookDetailPage implements OnInit {
@@ -51,7 +53,9 @@ export class BookDetailPage implements OnInit {
   }).pipe(
     map(({ book, loadById, sessions }) => ({ book, loadById, sessions: groupByDate(sessions.result.results) })),
     takeUntilDestroyed(this.destroyRef)
-  )
+  );
+
+  getInitial = getInitials;
 
   constructor() {
     this.sessions$ = this.store.pipe(

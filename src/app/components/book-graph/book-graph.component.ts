@@ -10,6 +10,7 @@ import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { BookState } from 'src/app/states/reducers/book.reducer';
 import { selectBooksGraph } from 'src/app/states/selectors/book.selectors';
+import { getInitials } from 'src/app/utils/helpers';
 
 @Component({
   selector: 'app-book-graph',
@@ -30,6 +31,7 @@ export class BookGraphComponent implements OnInit {
   @Input() wrapperHeight: number = 144;
 
   store = inject(Store<BookState>);
+  getInitial = getInitials;
 
   placeholdersLength: number = 0;
   filter: BookListFilter = {

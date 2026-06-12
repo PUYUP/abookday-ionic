@@ -53,9 +53,9 @@
           <div class="tw:w-0.5 tw:border-r tw:border-neutral-100"></div>
 
           <div class="tw:block tw:py-2">
-            <ion-text class="tw:block ion-text-center tw:text-xl tw:font-semibold tw:leading-6">{{ cl.book.progress |
-              floor:1 |
-              number:'1.1-1' }}%</ion-text>
+            <ion-text class="tw:block ion-text-center tw:text-xl tw:font-semibold tw:leading-6">
+              {{ cl.book.progress | floor:1 | number:'1.1-1' }}%
+            </ion-text>
             <ion-text class="tw:block ion-text-center tw:text-neutral-600">Progress</ion-text>
           </div>
 
@@ -101,8 +101,16 @@
           <!-- Items -->
           @for (session of group.items; track session.id; let last = $last) {
           <ion-item [lines]="last ? 'none' : 'none'">
-            <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5">
+            <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5 tw:aspect-[1/1.4]"
+              [style.background-color]="session.book.progressBarColor">
+              @if(session.book.cover) {
               <img [src]="session.book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
+              } @else {
+              <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
+                [style.color]="session.book.progressBarColor | getTextColor">
+                {{ getInitial(session.book.title) }}
+              </div>
+              }
             </div>
 
             <ion-label>

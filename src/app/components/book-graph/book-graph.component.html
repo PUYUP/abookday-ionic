@@ -38,10 +38,16 @@
     <div class="tw:flex tw:gap-2 tw:justify-between">
       @for(book of cl.graph.result.results; track book.id) {
       <div class="tw:flex tw:flex-col tw:items-center tw:w-12" [routerLink]="['/archive', book.id]">
-        <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full tw:shadow-sm"
-          [style.background-color]="book.progressBarColor">
+        <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full" [style.background-color]="book.progressBarColor">
           <div class="tw:mt-auto tw:w-full tw:flex-none tw:aspect-[1/1.4]">
+            @if (book.cover) {
             <ion-img [src]="book.coverUrl" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
+            } @else {
+            <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
+              [style.color]="book.progressBarColor | getTextColor">
+              {{ getInitial(book.title) }}
+            </div>
+            }
           </div>
         </div>
       </div>

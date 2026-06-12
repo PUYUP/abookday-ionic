@@ -8,10 +8,11 @@ import { combineLatest, map, Observable } from 'rxjs';
 import { Book } from 'src/app/db/models/book.model';
 import { SessionDetail } from 'src/app/models/book.models';
 import { SessionListFilter, SessionResponse } from 'src/app/models/session.model';
+import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { SessionActions } from 'src/app/states/actions/session.actions';
 import { selectLoadAll } from 'src/app/states/selectors/book.selectors';
 import { selectAllSessions } from 'src/app/states/selectors/session.selectors';
-import groupByDate from 'src/app/utils/helpers';
+import groupByDate, { getInitials } from 'src/app/utils/helpers';
 
 @Component({
   selector: 'app-session-list',
@@ -24,6 +25,7 @@ import groupByDate from 'src/app/utils/helpers';
     AsyncPipe,
     DecimalPipe,
     RouterModule,
+    GetTextColorPipe,
   ]
 })
 export class SessionListComponent implements OnInit {
@@ -43,7 +45,9 @@ export class SessionListComponent implements OnInit {
     loadAll: this.store.pipe(select(selectLoadAll)),
   }).pipe(
     map(({ sessions, loadAll }) => ({ sessions: groupByDate(sessions), loadAll }))
-  )
+  );
+
+  getInitial = getInitials;
 
   constructor() {
     this.sessions$ = this.store.pipe(select(selectAllSessions));

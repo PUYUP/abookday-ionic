@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { getTextColor } from 'src/app/utils/color-luminance';
 import { Actions } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { getInitials } from 'src/app/utils/helpers';
 
 @Component({
   selector: 'app-book-editor',
@@ -43,11 +44,12 @@ export class BookEditorPage implements OnInit {
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   form: FormGroup = new FormGroup({
     title: new FormControl<string>('', [Validators.required]),
-    type: new FormControl<string>('', [Validators.required]),
+    type: new FormControl<string>('fiction', [Validators.required]),
     pages: new FormControl<number | null>(null, [Validators.required]),
     progressBarColor: new FormControl<string>('', []),
   });
 
+  getInitial = getInitials;
   public compactControl = new ColorPickerControl();
   bookId: string | null = this.route.snapshot.paramMap.get('bookId');
 
