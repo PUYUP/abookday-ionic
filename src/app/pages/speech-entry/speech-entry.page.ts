@@ -1,4 +1,4 @@
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, DecimalPipe } from '@angular/common';
 import {
   Component,
   OnDestroy,
@@ -14,6 +14,7 @@ import { RouterModule } from '@angular/router';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
+import { Device } from '@capacitor/device';
 import {
   IonicModule,
   IonModal,
@@ -25,17 +26,29 @@ import { Actions } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { subSeconds } from 'date-fns';
 import { combineLatest, map } from 'rxjs';
+import { Book } from 'src/app/db/models/book.model';
+import { FloorPipe } from 'src/app/pipes/floor.pipe';
+import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { SpeechConfig, WebSpeechService } from 'src/app/services/web-speech.service';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { SessionActions } from 'src/app/states/actions/session.actions';
+import { selectFindBookByTitle } from 'src/app/states/selectors/book.selectors';
 import { selectGPTBookInfo } from 'src/app/states/selectors/session.selectors';
+import { getInitials } from 'src/app/utils/helpers';
 
 @Component({
   selector: 'app-speech-entry',
   templateUrl: './speech-entry.page.html',
   styleUrls: ['./speech-entry.page.scss'],
   standalone: true,
-  imports: [IonicModule, RouterModule, AsyncPipe],
+  imports: [
+    IonicModule,
+    RouterModule,
+    AsyncPipe,
+    DecimalPipe,
+    FloorPipe,
+    GetTextColorPipe,
+  ],
 })
 export class SpeechEntryPage implements OnInit, OnDestroy {
   @ViewChild('bookSimilarityModal') bookSimilarityModal!: IonModal;
@@ -90,11 +103,14 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
     book: 0,
   }
 
+  getInitial = getInitials;
+
   // ngx listener
   cl$ = combineLatest({
     gptInfo: this.store.pipe(select(selectGPTBookInfo)),
+    similarBooks: this.store.pipe(select(selectFindBookByTitle)),
   }).pipe(
-    map(({ gptInfo }) => ({ gptInfo }))
+    map(({ gptInfo, similarBooks }) => ({ gptInfo, similarBooks }))
   );
 
   constructor() {
@@ -135,6 +151,10 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
           }
 
           this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
+
+          setTimeout(() => {
+            this.navCtrl.back();
+          }, 250);
         }
       }
     });
@@ -143,9 +163,9 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   ngOnInit() {
     this.getConfig();
 
-    this.store.dispatch(SessionActions.getGPTBookInfo({
-      content: 'malam terlihat terang halaman 10 sampai 11 20 menit',
-    }));
+    // this.store.dispatch(SessionActions.getGPTBookInfo({
+    //   content: 'malam terlihat terang halaman 11 sampai 15 2 jam',
+    // }));
   }
 
   async getConfig() {
@@ -153,6 +173,11 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
     if (language.value) {
       const languageJson = JSON.parse(language.value);
       this.selectedLang.set(languageJson.code);
+    } else {
+      const { value } = await Device.getLanguageTag();
+      if (value) {
+        this.selectedLang.set(value);
+      }
     }
   }
 
@@ -449,6 +474,24 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   ) {
     const toast = await this.toastCtrl.create({ message, color, duration, position: 'bottom' });
     await toast.present();
+  }
+
+  /**
+   * Choose book for session creation
+   */
+  chooseBook(book: Book) {
+    const endTime = new Date();
+    const startTime = subSeconds(endTime, this.sessionPayload.secondsRead);
+    this.sessionPayload = {
+      ...this.sessionPayload,
+      book: book.id,
+      endTime: endTime.toISOString(),
+      startTime: startTime.toISOString(),
+    }
+
+    this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
+    this.bookSimilarityModal.dismiss();
+    this.navCtrl.back();
   }
 
   ngOnDestroy() {

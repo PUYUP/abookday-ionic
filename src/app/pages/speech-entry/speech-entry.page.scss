@@ -218,3 +218,31 @@
         opacity: 0;
     }
 }
+
+ion-modal {
+    &.gpt-loading {
+        --height: 50%;
+        --border-radius: 16px;
+        --box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+        &::part(backdrop) {
+            background: rgba(209, 213, 219);
+            opacity: 1;
+        }
+
+        &::part(handle) {
+            display: none;
+        }
+
+        &::part(content) {
+            background: transparent;
+        }
+
+        ion-item {
+            &::part(native) {
+                border-radius: 16px;
+                -webkit-border-radius: 16px;
+            }
+        }
+    }
+}
