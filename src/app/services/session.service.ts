@@ -166,12 +166,6 @@ export class SessionService {
         if (sessions.results.length > 0) {
             const session = sessions.results[0];
 
-            for (const session of sessions.results) {
-                if (fromPage < session.toPage && toPage > session.fromPage) {
-                    throw new Error(`Session pages overlap with session ${session.id}`);
-                }
-            }
-
             // from page must be smaller than to page
             if (fromPage >= toPage) {
                 throw new Error('From page must be smaller than to page');
@@ -180,12 +174,6 @@ export class SessionService {
             // to page must not exceed book total pages
             if (toPage > bookData.pages) {
                 throw new Error('To page must not exceed book total pages');
-            }
-
-            // Check overlap with existing session
-            // Two ranges overlap if: fromPage < session.toPage AND toPage > session.fromPage
-            if (fromPage < session.toPage && toPage > session.fromPage) {
-                throw new Error('Session pages overlap with an existing session');
             }
         }
 
