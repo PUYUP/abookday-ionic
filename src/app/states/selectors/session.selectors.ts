@@ -22,3 +22,8 @@ export const selectLoadAll = createSelector(
     selectSessionState,
     (state) => state.loadAll
 );
+
+export const selectGPTBookInfo = createSelector(
+    selectSessionState,
+    (state) => state.gptBookInfo
+);

@@ -5,12 +5,15 @@ import { SessionService } from 'src/app/services/session.service';
 import { SessionActions } from '../actions/session.actions';
 import { Session } from 'src/app/db/models/book.model';
 import { SessionResponse } from 'src/app/models/session.model';
+import { AbdGptService } from 'src/app/services/abd-gpt.service';
+import { Toast } from '@capacitor/toast';
 
 @Injectable()
 export class SessionEffects {
 
   private actions$ = inject(Actions);
   private sessionService = inject(SessionService);
+  private gptService = inject(AbdGptService);
 
   // --------
   // add session
@@ -39,8 +42,13 @@ export class SessionEffects {
   addSessionFailure$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SessionActions.addSessionFailure),
-      tap((action) => {
-        console.log('Add session failure:', { error: action.error });
+      tap(async ({ error }) => {
+        console.log('Add session failure:', { error });
+        await Toast.show({
+          text: error.message,
+          duration: 'short',
+          position: 'bottom',
+        });
       })
     )
   }, { dispatch: false });
@@ -143,6 +151,40 @@ export class SessionEffects {
       ofType(SessionActions.loadSessionsCalendarFailure),
       tap((action) => {
         console.log('Load sessions calendar failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // ---------
+  // gpt book info
+  // ---------
+  getGPTBookInfo$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.getGPTBookInfo),
+      mergeMap((action) => {
+        return from(this.gptService.getGptBookInfo(action.content)).pipe(
+          map((res) => SessionActions.getGPTBookInfoSuccess({ result: res })),
+          catchError((error) => of(SessionActions.getGPTBookInfoFailure({ error })))
+        )
+      })
+    )
+  });
+
+  getGPTBookInfoSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.getGPTBookInfoSuccess),
+      tap((action) => {
+        console.log('Get GPT book info success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  getGPTBookInfoFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.getGPTBookInfoFailure),
+      tap((action) => {
+        console.log('Get GPT book info failure:', { error: action.error });
       })
     )
   }, { dispatch: false });

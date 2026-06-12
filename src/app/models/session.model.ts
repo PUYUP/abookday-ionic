@@ -16,4 +16,6 @@ export interface SessionListFilter {
     book?: number;
     month?: number;
     year?: number;
+    orderBy?: 'startTime' | 'endTime' | 'secondsRead' | 'id';
+    orderDir?: 'ASC' | 'DESC' | 'asc' | 'desc';
 }

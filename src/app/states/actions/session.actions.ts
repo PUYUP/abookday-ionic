@@ -1,5 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { Session } from 'src/app/db/models/book.model';
+import { BookGPTResponse } from 'src/app/models/book.models';
 import { SessionListFilter, SessionListResponse, SessionResponse } from 'src/app/models/session.model';
 
 export const SessionActions = createActionGroup({
@@ -21,6 +22,10 @@ export const SessionActions = createActionGroup({
 
     'Add Session': props<{ payload: Session }>(),
     'Add Session Success': props<{ result: SessionResponse }>(),
-    'Add Session Failure': props<{ error: unknown }>(),
+    'Add Session Failure': props<{ error: Error }>(),
+
+    'Get GPT Book Info': props<{ content: string }>(),
+    'Get GPT Book Info Success': props<{ result: BookGPTResponse }>(),
+    'Get GPT Book Info Failure': props<{ error: unknown }>(),
   }
 });

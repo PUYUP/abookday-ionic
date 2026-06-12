@@ -38,3 +38,10 @@ export interface BookListFilter {
     limit?: number;
     offset?: number;
 }
+
+export interface BookGPTResponse {
+    title: string;
+    reading_time_minutes: number;
+    from_page: number;
+    to_page: number;
+}

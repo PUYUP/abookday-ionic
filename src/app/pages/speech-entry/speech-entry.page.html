@@ -65,7 +65,7 @@
       </ion-chip>
       }
 
-      <ion-text class="tw:block tw:px-3 tw:pt-2 tw:opacity-50 tw:text-xs">
+      <ion-text class="tw:block tw:px-3 tw:pt-2 tw:opacity-50 tw:text-sm">
         @if (!isListening()) {
         Press the mic button then start speaking
         } @else {
@@ -98,9 +98,15 @@
       <ion-icon name="mic" slot="icon-only" />
     </ion-button>
 
-    <ion-button (click)="confirm()" shape="round" size="large" [disabled]="!hasContent()">
+    @if (cl$ | async; as cl) {
+    <ion-button (click)="confirm()" shape="round" size="large" [disabled]="!hasContent() || cl.gptInfo.loading">
+      @if (cl.gptInfo.loading) {
+      <ion-spinner name="circular" slot="icon-only"></ion-spinner>
+      } @else {
       <ion-icon name="checkmark" slot="icon-only" />
+      }
     </ion-button>
+    }
   </div>
 </ion-footer>
 

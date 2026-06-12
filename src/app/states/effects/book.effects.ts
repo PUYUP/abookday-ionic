@@ -181,4 +181,38 @@ export class BookEffects {
   }, { dispatch: false });
 
 
+  // ---------
+  // find books by title
+  // ---------
+  findBooksByTitle$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.findBooksByTitle),
+      mergeMap((action) => {
+        return from(this.bookService.findBooksByTitle(action.title)).pipe(
+          map((res) => BookActions.findBooksByTitleSuccess({ result: res })),
+          catchError((error) => of(BookActions.findBooksByTitleFailure({ error })))
+        )
+      })
+    )
+  });
+
+  findBooksByTitleSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.findBooksByTitleSuccess),
+      tap((action) => {
+        console.log('Find books by title success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  findBooksByTitleFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.findBooksByTitleFailure),
+      tap((action) => {
+        console.log('Find books by title failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
 }

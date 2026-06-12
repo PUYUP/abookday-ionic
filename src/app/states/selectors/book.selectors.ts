@@ -39,3 +39,8 @@ export const selectCurrentBook = (bookId: string | number) => createSelector(
         return bookEntities[bookId] || null;
     }
 );
+
+export const selectFindBookByTitle = createSelector(
+    selectBookState,
+    (state) => state.findBooksByTitle
+);

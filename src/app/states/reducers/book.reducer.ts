@@ -66,6 +66,12 @@ export interface BookState extends EntityState<Book> {
     error: unknown;
   }
 
+  findBooksByTitle: {
+    result: BookListResponse;
+    loading: boolean;
+    error: unknown;
+  }
+
 }
 
 export const initialState: BookState = adapter.getInitialState({
@@ -105,7 +111,14 @@ export const initialState: BookState = adapter.getInitialState({
     result: null,
     loading: false,
     error: null
+  },
+
+  findBooksByTitle: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+    loading: false,
+    error: null
   }
+
 });
 
 export const bookReducer = createReducer(
@@ -311,6 +324,40 @@ export const bookReducer = createReducer(
     }
   }),
 
+
+  // -------
+  // find book by title
+  // -------
+  on(BookActions.findBooksByTitle, (state) => {
+    return {
+      ...state,
+      findBooksByTitle: {
+        ...state.findBooksByTitle,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.findBooksByTitleSuccess, (state, { result }) => {
+    return {
+      ...state,
+      findBooksByTitle: {
+        ...state.findBooksByTitle,
+        loading: false,
+        result: result,
+      }
+    }
+  }),
+  on(BookActions.findBooksByTitleFailure, (state, { error }) => {
+    return {
+      ...state,
+      findBooksByTitle: {
+        ...state.findBooksByTitle,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
 
   // -------
   // add session listener

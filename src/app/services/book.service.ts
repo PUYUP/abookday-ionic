@@ -62,6 +62,64 @@ export class BookService {
     }
 
     /**
+     * Find book by title
+     * 
+     * @param title string
+     * @returns Promise<Book | null>
+     */
+    async findBooksByTitle(title: string): Promise<BookListResponse> {
+        const words = title.trim().split(/\s+/).filter(w => w.length > 2);
+
+        if (words.length === 0) {
+            return {
+                results: [],
+                limit: 0,
+                offset: 0,
+                count: 0,
+                hasMore: false,
+            };
+        };
+
+        const conditions = words.map(() => 'title LIKE ?').join(' OR ');
+        const params = words.map(w => `%${w}%`);
+
+        const bookResult = await this.db.query(
+            `SELECT *, 
+            (${words.map(() => 'CASE WHEN title LIKE ? THEN 1 ELSE 0 END').join(' + ')}) AS match_score
+            FROM books 
+            WHERE ${conditions}
+            ORDER BY match_score DESC`,
+            [...params, ...params] // params duplikat: 1x WHERE, 1x match_score
+        );
+
+        const books = bookResult.values ? bookResult.values : [];
+
+        const coverPromises = books.map(async (book) => {
+            if (book.cover) {
+                const cover = await this.coverService.getCover(book.cover);
+                if (cover) {
+                    return {
+                        ...book,
+                        coverUrl: URL.createObjectURL(cover),
+                        progressBarColor: book.progressBarColor ?? '#dbeafe'
+                    };
+                }
+            }
+            return book;
+        });
+
+        const bookResults = (await Promise.all(coverPromises)) as Book[];
+
+        return {
+            results: bookResults,
+            limit: 0,
+            offset: 0,
+            count: bookResults.length,
+            hasMore: false,
+        };
+    }
+
+    /**
      * Get books with filter params
      * 
      * @param params BookList Filter

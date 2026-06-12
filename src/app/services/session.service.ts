@@ -67,7 +67,15 @@ export class SessionService {
      * @returns Promise<SessionListResponse>
      */
     async loadSessions(params?: SessionListFilter): Promise<SessionListResponse> {
-        const { limit = 10, offset = 0, year, month, ...filters } = params || {};
+        const {
+            limit = 10,
+            offset = 0,
+            year,
+            month,
+            orderBy = 'startTime',
+            orderDir = 'DESC',
+            ...filters
+        } = params || {};
 
         // Build dynamic WHERE clause for regular fields
         const filterFields = Object.keys(filters) as (keyof typeof filters)[];
@@ -87,8 +95,23 @@ export class SessionService {
 
         const whereSQL = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
+        // Whitelist columns to prevent SQL injection
+        const ALLOWED_ORDER_COLUMNS = ['startTime', 'endTime', 'duration', 'createdAt'] as const;
+        const ALLOWED_ORDER_DIRS = ['ASC', 'DESC'] as const;
+        type OrderColumn = typeof ALLOWED_ORDER_COLUMNS[number];
+        type OrderDir = typeof ALLOWED_ORDER_DIRS[number];
+
+        const safeOrderBy: OrderColumn = ALLOWED_ORDER_COLUMNS.includes(orderBy as OrderColumn)
+            ? (orderBy as OrderColumn)
+            : 'startTime';
+        const safeOrderDir: OrderDir = ALLOWED_ORDER_DIRS.includes(orderDir?.toUpperCase() as OrderDir)
+            ? (orderDir.toUpperCase() as OrderDir)
+            : 'DESC';
+
+        const orderSQL = `ORDER BY ${safeOrderBy} ${safeOrderDir}`;
+
         const result = await this.db.query(
-            `SELECT * FROM sessions ${whereSQL} ORDER BY startTime DESC LIMIT ? OFFSET ?;`,
+            `SELECT * FROM sessions ${whereSQL} ${orderSQL} LIMIT ? OFFSET ?;`,
             [...whereValues, limit, offset]
         );
 
@@ -126,21 +149,57 @@ export class SessionService {
     async addSession(data: Session): Promise<SessionResponse | null> {
         const { book, fromPage, toPage, secondsRead, startTime, endTime } = data;
 
+        // getting book 
+        const bookData = await this.bookService.getBookById(book);
+        if (!bookData) return null;
+
+        // sessions validation
+        const filter: SessionListFilter = {
+            book: bookData.id,
+            limit: 1,
+            offset: 0,
+            orderBy: 'id',
+            orderDir: 'DESC',
+        }
+
+        const sessions = await this.loadSessions(filter);
+        if (sessions.results.length > 0) {
+            const session = sessions.results[0];
+
+            for (const session of sessions.results) {
+                if (fromPage < session.toPage && toPage > session.fromPage) {
+                    throw new Error(`Session pages overlap with session ${session.id}`);
+                }
+            }
+
+            // from page must be smaller than to page
+            if (fromPage >= toPage) {
+                throw new Error('From page must be smaller than to page');
+            }
+
+            // to page must not exceed book total pages
+            if (toPage > bookData.pages) {
+                throw new Error('To page must not exceed book total pages');
+            }
+
+            // Check overlap with existing session
+            // Two ranges overlap if: fromPage < session.toPage AND toPage > session.fromPage
+            if (fromPage < session.toPage && toPage > session.fromPage) {
+                throw new Error('Session pages overlap with an existing session');
+            }
+        }
+
         const sql = `INSERT INTO sessions (book, fromPage, toPage, secondsRead, startTime, endTime) VALUES (?, ?, ?, ?, ?, ?);`;
-        const result = await this.db.run(sql, [book, fromPage, toPage, secondsRead, startTime, endTime]);
+        const result = await this.db.run(sql, [bookData.id, fromPage, toPage, secondsRead, startTime, endTime]);
         let session = await this.getSessionById(Number(result.changes?.lastId));
 
         if (session) {
-            // getting book 
-            const book = await this.bookService.getBookById(session.book.id);
-            if (book) {
-                session = {
-                    ...session,
-                    book: book,
-                } as SessionResponse;
-            }
+            session = {
+                ...session,
+                book: bookData,
+            } as SessionResponse;
 
-            const totalPages = book?.pages || 0;
+            const totalPages = bookData?.pages || 0;
             const progress = (session.toPage / totalPages) * 100;
 
             // update book
@@ -150,7 +209,7 @@ export class SessionService {
                 lastReadDate: new Date().toISOString(),
                 lastSessionId: session.id,
                 progress: progress,
-                secondsRead: (book?.secondsRead ?? 0) + secondsRead,
+                secondsRead: (bookData?.secondsRead ?? 0) + secondsRead,
             });
 
             return {

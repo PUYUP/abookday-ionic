@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import {
   Component,
   OnDestroy,
@@ -8,6 +9,7 @@ import {
   computed,
   WritableSignal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { Capacitor } from '@capacitor/core';
@@ -19,14 +21,21 @@ import {
   NavController,
   ToastController,
 } from '@ionic/angular';
+import { Actions } from '@ngrx/effects';
+import { select, Store } from '@ngrx/store';
+import { subSeconds } from 'date-fns';
+import { combineLatest, map } from 'rxjs';
 import { SpeechConfig, WebSpeechService } from 'src/app/services/web-speech.service';
+import { BookActions } from 'src/app/states/actions/book.actions';
+import { SessionActions } from 'src/app/states/actions/session.actions';
+import { selectGPTBookInfo } from 'src/app/states/selectors/session.selectors';
 
 @Component({
   selector: 'app-speech-entry',
   templateUrl: './speech-entry.page.html',
   styleUrls: ['./speech-entry.page.scss'],
   standalone: true,
-  imports: [IonicModule, RouterModule],
+  imports: [IonicModule, RouterModule, AsyncPipe],
 })
 export class SpeechEntryPage implements OnInit, OnDestroy {
   @ViewChild('bookSimilarityModal') bookSimilarityModal!: IonModal;
@@ -35,6 +44,8 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   modalCtrl = inject(ModalController);
   toastCtrl = inject(ToastController);
   webSpeech = inject(WebSpeechService);
+  store = inject(Store);
+  actions$ = inject(Actions);
 
   // ── Capacitor-only state ─────────────────────────────────────────────
   private isNative = Capacitor.isNativePlatform();
@@ -62,17 +73,79 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   readonly hasContent = computed(() => this.speechResult().trim().length > 0);
 
   /** Supported languages for the toggle */
-  readonly selectedLang: WritableSignal<string> = signal('id-ID');
+  readonly selectedLang: WritableSignal<string> = signal('id');
 
   private _nativeResult: WritableSignal<string> = signal('');
 
   silenceTimer: ReturnType<typeof setTimeout> | null = null;
   SILENCE_TIMEOUT_MS = 5000; // 3 detik
 
-  constructor() { }
+  // preare session
+  sessionPayload = {
+    startTime: '',
+    endTime: '',
+    secondsRead: 0,
+    fromPage: 0,
+    toPage: 0,
+    book: 0,
+  }
+
+  // ngx listener
+  cl$ = combineLatest({
+    gptInfo: this.store.pipe(select(selectGPTBookInfo)),
+  }).pipe(
+    map(({ gptInfo }) => ({ gptInfo }))
+  );
+
+  constructor() {
+    this.actions$.pipe(takeUntilDestroyed()).subscribe((action: any) => {
+      if (action.type === SessionActions.getGPTBookInfoSuccess.type) {
+        // getting book info from gpt
+        const title = action.result.title;
+        const minutes = action.result.reading_time_minutes;
+        const fromPage = action.result.from_page;
+        const toPage = action.result.to_page;
+
+        if (title && minutes && fromPage && toPage) {
+          this.store.dispatch(BookActions.findBooksByTitle({ title }));
+          this.sessionPayload = {
+            ...this.sessionPayload,
+            secondsRead: minutes * 60,
+            fromPage: fromPage,
+            toPage: toPage,
+          }
+        }
+      }
+
+      if (action.type === BookActions.findBooksByTitleSuccess.type) {
+        // getting book info from gpt
+        const books = action.result.results;
+
+        if (books.length > 1) {
+          this.bookSimilarityModal.present();
+        } else if (books.length === 1) {
+          // submit session
+          const endTime = new Date();
+          const startTime = subSeconds(endTime, this.sessionPayload.secondsRead);
+          this.sessionPayload = {
+            ...this.sessionPayload,
+            book: Number(books[0].id),
+            endTime: endTime.toISOString(),
+            startTime: startTime.toISOString(),
+          }
+
+          this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
+        }
+      }
+    });
+  }
 
   ngOnInit() {
     this.getConfig();
+
+    this.store.dispatch(SessionActions.getGPTBookInfo({
+      content: 'malam terlihat terang halaman 10 sampai 11 20 menit',
+    }));
   }
 
   async getConfig() {
@@ -295,7 +368,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
       this.webSpeech.pause();
     }
 
-    this.bookSimilarityModal.present();
+    this.store.dispatch(SessionActions.getGPTBookInfo({ content: this.speechResult() }));
   }
 
   onModalDismiss() {
