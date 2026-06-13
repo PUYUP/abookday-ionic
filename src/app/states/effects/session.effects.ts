@@ -138,7 +138,7 @@ export class SessionEffects {
       ofType(SessionActions.deleteSession),
       mergeMap((action) => {
         return from(this.sessionService.deleteSessionById(action.id)).pipe(
-          map((res) => SessionActions.deleteSessionSuccess({ id: action.id, secondsRead: action.secondsRead })),
+          map((res) => SessionActions.deleteSessionSuccess({ ...action })),
           catchError((error) => of(SessionActions.deleteSessionFailure({ error })))
         )
       })

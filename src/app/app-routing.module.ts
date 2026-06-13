@@ -54,6 +54,10 @@ const routes: Routes = [
     loadComponent: () => import('./pages/settings/settings.page').then(p => p.SettingsPage)
   },
   {
+    path: 'backup',
+    loadComponent: () => import('./pages/backup/backup.page').then(p => p.BackupPage),
+  },
+  {
     path: 'select-language',
     loadComponent: () => import('./pages/select-language/select-language.page').then(p => p.SelectLanguagePage)
   }

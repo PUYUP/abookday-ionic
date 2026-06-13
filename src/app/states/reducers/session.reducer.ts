@@ -154,9 +154,10 @@ export const sessionReducer = createReducer(
         .map((day) => {
           const match = day.date === date;
           if (match) {
+            const percentage = Math.min((result.secondsRead / result.targetSeconds) * 100, 100);
             return {
               ...day,
-              percentage: Math.min((result.secondsRead / day.targetSeconds) * 100, 100),
+              percentage: percentage,
               secondsRead: result.secondsRead,
             }
           }
@@ -219,9 +220,10 @@ export const sessionReducer = createReducer(
         .map((day) => {
           const match = day.date === date;
           if (match) {
+            const percentage = Math.min((result.secondsRead / result.targetSeconds) * 100, 100);
             return {
               ...day,
-              percentage: Math.min((result.secondsRead / day.targetSeconds) * 100, 100),
+              percentage: percentage,
               secondsRead: result.secondsRead,
             }
           }
@@ -317,9 +319,23 @@ export const sessionReducer = createReducer(
     }
   })),
 
-  on(SessionActions.deleteSessionSuccess, (state, { id }) => {
+  on(SessionActions.deleteSessionSuccess, (state, { id, date }) => {
     const bookSessions = state.bookSessions.result.results.filter((session) => session.id !== id);
     const calendarSessions = state.calendarSessions.result.results.filter((session) => session.id !== id);
+    const streakDays = state.streaks.result
+      ? (state.streaks.result.days ?? [])
+        .map((day) => {
+          const match = day.date === date;
+          if (match) {
+            return {
+              ...day,
+              percentage: 0,
+              secondsRead: 0,
+            }
+          }
+          return day;
+        })
+      : [];
 
     return adapter.removeOne(String(id), {
       ...state,
@@ -341,6 +357,15 @@ export const sessionReducer = createReducer(
           ...state.calendarSessions.result,
           results: calendarSessions
         }
+      },
+      streaks: {
+        ...state.streaks,
+        result: state.streaks.result
+          ? {
+            ...state.streaks.result,
+            days: streakDays,
+          }
+          : initialState.streaks.result
       }
     })
   }),

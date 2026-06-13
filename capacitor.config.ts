@@ -8,6 +8,15 @@ const config: CapacitorConfig = {
     androidScheme: "http"
   },
   plugins: {
+    SocialLogin: {
+      providers: {
+        google: true,      // true = enabled (bundled), false = disabled (not bundled)
+        facebook: false,
+        apple: false,
+        twitter: false,
+      },
+      logLevel: 1 // Warnings and errors only
+    },
     CapacitorSQLite: {
       iosDatabaseLocation: 'Library/CapacitorDatabase',
       iosIsEncryption: false,

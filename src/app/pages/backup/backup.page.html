@@ -1,0 +1,22 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar [style.--background]="showToolbarShadow() 
+    ? 'linear-gradient(to bottom, white 30%, transparent)' 
+    : 'white'">
+    <ion-buttons class="button-menu tw:mt-3 tw:ml-3" slot="start">
+      <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title class="ion-text-center tw:mt-3">Backup</ion-title>
+
+    <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
+      <ion-button color="primary">
+        <ion-icon slot="icon-only" name="checkmark-outline" class="tw:!text-3xl"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+  </div>
+</ion-content>

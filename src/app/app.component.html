@@ -1,4 +1,4 @@
-<ion-split-pane contentId="main-content">
+<ion-split-pane contentId="main-content" when="true">
   <ion-menu contentId="main-content" type="overlay">
     <ion-content class="tw:flex tw:h-full">
       <div class="tw:flex tw:h-full tw:w-full tw:items-end">
@@ -11,7 +11,7 @@
           </ion-menu-toggle>
 
           <ion-menu-toggle auto-hide="true">
-            <ion-item>
+            <ion-item button="true" detail="true" routerLink="/backup">
               <ion-icon slot="start" name="file-tray-stacked-outline"></ion-icon>
               <ion-label>Backup</ion-label>
             </ion-item>

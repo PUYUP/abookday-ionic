@@ -15,6 +15,7 @@ import { SessionActions } from 'src/app/states/actions/session.actions';
 import { selectAllSessionsByBookId } from 'src/app/states/selectors/session.selectors';
 import groupByDate, { getInitials } from 'src/app/utils/helpers';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
+import { format } from 'date-fns';
 
 Chart.register(...registerables);
 
@@ -97,6 +98,7 @@ export class BookDetailPage implements OnInit {
                   this.store.dispatch(SessionActions.deleteSession({
                     id: Number(this.selectedSession.id),
                     secondsRead: this.selectedSession.secondsRead,
+                    date: format(this.selectedSession.startTime, 'yyyy-MM-dd'),
                   }));
                   this.selectedSession = null;
                 }
