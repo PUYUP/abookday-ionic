@@ -2,18 +2,18 @@
 @if (cl.app.loading || cl.configs.loading) {
 <!-- loading -->
 } @else if (cl.app.result) {
-<div class="ion-padding-start ion-padding-end" [routerLink]="['/archive']">
+<div class="ion-padding-start ion-padding-end">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <!-- progress bar -->
     <div class="tw:mb-6">
-      <div class="tw:block">
+      <div class="tw:block" [routerLink]="['/progress-editor']">
         <div class="tw:mb-0 tw:flex tw:gap-3">
           <ion-text class="tw:text-sm tw:text-neutral-500">
             Minutes / {{ cl.app.result.totalBooksCompleted + cl.app.result.totalBooksReading +
             cl.app.result.totalBooksPending }} Books
           </ion-text>
         </div>
-        <div class="tw:flex tw:gap-2" [routerLink]="['/progress-editor']">
+        <div class="tw:flex tw:gap-2">
           <div class="tw:flex tw:items-center">
             <ion-button shape="round" size="small" color="warning">
               <ion-icon slot="icon-only" name="add-outline"></ion-icon>
@@ -25,7 +25,7 @@
         </div>
       </div>
 
-      <div class="tw:block tw:flex-1 tw:mt-4">
+      <div class="tw:block tw:flex-1 tw:mt-4" [routerLink]="['/archive']">
         <div class="tw:flex tw:justify-between tw:mb-2">
           <div class="tw:block">
             <ion-text class="tw:text-sm tw:text-neutral-500">Today's</ion-text>
@@ -54,7 +54,7 @@
     </div>
 
     <!-- streak days -->
-    <div class="tw:flex tw:gap-2 tw:sm:gap-4 tw:justify-between">
+    <div class="tw:flex tw:gap-2 tw:sm:gap-4 tw:justify-between" [routerLink]="['/archive']">
       @for (streak of cl.streaks.result.days; track streak.date) {
       <div class="tw:flex tw:justify-center">
         <app-streak-progress [streak]="streak"></app-streak-progress>

@@ -1,17 +1,17 @@
-import { CommonModule, DecimalPipe, JsonPipe } from '@angular/common';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { IonicModule, IonModal, NavController } from '@ionic/angular';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { BookListFilter } from 'src/app/models/book.models';
-import { combineLatest, firstValueFrom, map, take } from 'rxjs';
+import { combineLatest, firstValueFrom, map } from 'rxjs';
 import { select, Store } from '@ngrx/store';
 import { selectBooksGraph } from 'src/app/states/selectors/book.selectors';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { Book } from 'src/app/db/models/book.model';
 import { SessionActions } from 'src/app/states/actions/session.actions';
-import { add, addHours, subSeconds } from 'date-fns';
+import { add, subSeconds } from 'date-fns';
 import { FloorPipe } from 'src/app/pipes/floor.pipe';
 import { getInitials } from 'src/app/utils/helpers';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
@@ -35,7 +35,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     FloorPipe,
     DecimalPipe,
     GetTextColorPipe,
-    JsonPipe,
   ]
 })
 export class ProgressEditorPage implements OnInit {
