@@ -2,7 +2,7 @@
 @if (cl.app.loading || cl.configs.loading) {
 <!-- loading -->
 } @else if (cl.app.result) {
-<div class="ion-padding-start ion-padding-end">
+<div class="ion-padding-start ion-padding-end" [routerLink]="['/archive']">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <!-- progress bar -->
     <div class="tw:mb-6">
@@ -55,35 +55,9 @@
 
     <!-- streak days -->
     <div class="tw:flex tw:gap-2 tw:sm:gap-4 tw:justify-between">
-      @for (streak of streaks; track streak.date) {
+      @for (streak of cl.streaks.result.days; track streak.date) {
       <div class="tw:flex tw:justify-center">
-        <div
-          class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:bg-neutral-100 tw:h-16 tw:w-10 tw:rounded-xl tw:shadow-sm"
-          [ngClass]="{
-            'tw:!bg-orange-100': streak.progress > 0 && !streak.completed,
-            'tw:!bg-green-100': streak.completed,
-          }">
-          @if (streak.progress > 0) {
-          <div class="tw:w-[30px] tw:h-[30px] tw:flex tw:items-center tw:justify-center">
-            @if (streak.completed) {
-            @if (streak.progress >= 100) {
-            <ion-icon name="checkmark-circle" color="success" class="tw:text-4xl"></ion-icon>
-            } @else {
-            <div [id]="'circle-progress-' + streak.day" class="tw:w-[28px] tw:h-[28px] failed"></div>
-            }
-            } @else {
-            <div [id]="'circle-progress-' + streak.day" class="tw:w-[28px] tw:h-[28px] on-progress"></div>
-            }
-          </div>
-          } @else {
-          <div class="tw:w-[30px] tw:h-[30px] tw:flex tw:items-center tw:justify-center">
-            <div class="tw:bg-white tw:h-[28px] tw:w-[28px] tw:rounded-full tw:flex tw:items-center tw:justify-center">
-              <ion-text class="tw:font-black tw:text-neutral-500 tw:text-sm">z<sup class="tw:ml-0.5">Z</sup></ion-text>
-            </div>
-          </div>
-          }
-          <div class="tw:text-xs tw:text-neutral-700 tw:mt-1">{{ streak.dayName }}</div>
-        </div>
+        <app-streak-progress [streak]="streak"></app-streak-progress>
       </div>
       }
     </div>

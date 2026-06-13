@@ -83,6 +83,8 @@ export class ProgressEditorPage implements OnInit {
           secondsRead: action.result.secondsRead / 60,
           book: action.result.book.id,
         });
+
+        this.selectedDate = action.result.startTime;
       }
     });
   }
@@ -123,6 +125,8 @@ export class ProgressEditorPage implements OnInit {
         secondsRead: session.secondsRead / 60,
         book: session.book.id,
       });
+
+      this.selectedDate = session.startTime;
     }
   }
 

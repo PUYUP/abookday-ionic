@@ -27,4 +27,5 @@ export interface Session {
     startTime: string;
     endTime: string;
     secondsRead: number;
+    targetSeconds: number;
 }

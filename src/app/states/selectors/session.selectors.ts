@@ -46,3 +46,8 @@ export const selectCurrentSession = (sessionId: string | number) => createSelect
         return sessionEntities[sessionId] || state.bookSessions.result.results.find((session: SessionResponse) => session.id == sessionId) || null;
     }
 );
+
+export const selectStreaks = createSelector(
+    selectSessionState,
+    (state: fromSession.SessionState) => state.streaks
+);

@@ -147,7 +147,7 @@ export class SessionService {
      * @returns Promise<Session | null>
      */
     async addSession(data: Session): Promise<SessionResponse | null> {
-        const { book, fromPage, toPage, secondsRead, startTime, endTime } = data;
+        const { book, fromPage, toPage, secondsRead, targetSeconds, startTime, endTime } = data;
 
         // getting book 
         const bookData = await this.bookService.getBookById(book);
@@ -164,8 +164,6 @@ export class SessionService {
 
         const sessions = await this.loadSessions(filter);
         if (sessions.results.length > 0) {
-            const session = sessions.results[0];
-
             // from page must be smaller than to page
             if (fromPage >= toPage) {
                 throw new Error('From page must be smaller than to page');
@@ -177,8 +175,8 @@ export class SessionService {
             }
         }
 
-        const sql = `INSERT INTO sessions (book, fromPage, toPage, secondsRead, startTime, endTime) VALUES (?, ?, ?, ?, ?, ?);`;
-        const result = await this.db.run(sql, [bookData.id, fromPage, toPage, secondsRead, startTime, endTime]);
+        const sql = `INSERT INTO sessions (book, fromPage, toPage, secondsRead, targetSeconds, startTime, endTime) VALUES (?, ?, ?, ?, ?, ?, ?);`;
+        const result = await this.db.run(sql, [bookData.id, fromPage, toPage, secondsRead, targetSeconds, startTime, endTime]);
         let session = await this.getSessionById(Number(result.changes?.lastId));
 
         if (session) {

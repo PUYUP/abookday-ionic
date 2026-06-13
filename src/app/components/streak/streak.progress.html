@@ -1,0 +1,26 @@
+<div class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:bg-neutral-100 tw:h-16 tw:w-10 tw:rounded-xl tw:shadow-sm"
+    [ngClass]="{
+            'tw:!bg-orange-100': streak.percentage > 0 && !streak.achieved,
+            'tw:!bg-green-100': streak.achieved,
+          }">
+    @if (streak.percentage > 0) {
+    <div class="tw:w-[30px] tw:h-[30px] tw:flex tw:items-center tw:justify-center">
+        @if (streak.achieved) {
+        @if (streak.percentage >= 100) {
+        <ion-icon name="checkmark-circle" color="success" class="tw:text-4xl"></ion-icon>
+        } @else {
+        <div [id]="'circle-progress-' + streak.date" class="tw:w-[28px] tw:h-[28px] failed"></div>
+        }
+        } @else {
+        <div [id]="'circle-progress-' + streak.date" class="tw:w-[28px] tw:h-[28px] on-progress"></div>
+        }
+    </div>
+    } @else {
+    <div class="tw:w-[30px] tw:h-[30px] tw:flex tw:items-center tw:justify-center">
+        <div class="tw:bg-white tw:h-[28px] tw:w-[28px] tw:rounded-full tw:flex tw:items-center tw:justify-center">
+            <ion-text class="tw:font-black tw:text-neutral-500 tw:text-sm">z<sup class="tw:ml-0.5">Z</sup></ion-text>
+        </div>
+    </div>
+    }
+    <div class="tw:text-xs tw:text-neutral-700 tw:mt-1">{{ streak.dayName }}</div>
+</div>

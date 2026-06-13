@@ -8,6 +8,7 @@ import { SessionResponse } from 'src/app/models/session.model';
 import { AbdGptService } from 'src/app/services/abd-gpt.service';
 import { Toast } from '@capacitor/toast';
 import { BookActions } from '../actions/book.actions';
+import { AppService } from 'src/app/services/app.service';
 
 @Injectable()
 export class SessionEffects {
@@ -15,6 +16,7 @@ export class SessionEffects {
   private actions$ = inject(Actions);
   private sessionService = inject(SessionService);
   private gptService = inject(AbdGptService);
+  private appService = inject(AppService);
 
   // --------
   // add session
@@ -293,6 +295,40 @@ export class SessionEffects {
       ofType(SessionActions.getGPTBookInfoFailure),
       tap((action) => {
         console.log('Get GPT book info failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // ----------
+  // load streaks
+  // ----------
+  loadStreaks$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadStreaks),
+      mergeMap((action) => {
+        return from(this.appService.loadStreaks(action.startDate, action.endDate)).pipe(
+          map((res) => SessionActions.loadStreaksSuccess({ result: res })),
+          catchError((error) => of(SessionActions.loadStreaksFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadStreaksSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadStreaksSuccess),
+      tap((action) => {
+        console.log('Load streaks success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadStreaksFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadStreaksFailure),
+      tap((action) => {
+        console.log('Load streaks failure:', { error: action.error });
       })
     )
   }, { dispatch: false });

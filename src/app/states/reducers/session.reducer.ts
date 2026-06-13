@@ -1,8 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
 import { SessionActions } from '../actions/session.actions';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
-import { SessionListResponse, SessionResponse } from 'src/app/models/session.model';
+import { SessionListResponse, SessionResponse, StreakResult } from 'src/app/models/session.model';
 import { BookGPTResponse } from 'src/app/models/book.models';
+import { format } from 'date-fns';
 
 export const sessionFeatureKey = 'session';
 
@@ -66,6 +67,12 @@ export interface SessionState extends EntityState<SessionResponse> {
     error: unknown;
   }
 
+  streaks: {
+    result: StreakResult;
+    loading: boolean;
+    error: unknown;
+  }
+
 }
 
 export const initialState: SessionState = adapter.getInitialState({
@@ -109,6 +116,17 @@ export const initialState: SessionState = adapter.getInitialState({
 
   gptBookInfo: {
     result: null,
+    loading: false,
+    error: null
+  },
+
+  streaks: {
+    result: {
+      longestStreak: 0,
+      currentStreak: 0,
+      totalAchieved: 0,
+      days: [],
+    },
     loading: false,
     error: null
   }
@@ -170,6 +188,22 @@ export const sessionReducer = createReducer(
   })),
 
   on(SessionActions.updateSessionSuccess, (state, { result }) => {
+    const date = format(result.startTime, 'yyyy-MM-dd');
+    const streakDays = state.streaks.result
+      ? (state.streaks.result.days ?? [])
+        .map((day) => {
+          const match = day.date === date;
+          if (match) {
+            return {
+              ...day,
+              percentage: Math.min((result.secondsRead / day.targetSeconds) * 100, 100),
+              secondsRead: result.secondsRead,
+            }
+          }
+          return day;
+        })
+      : [];
+
     return adapter.updateOne({ id: String(result.id), changes: result }, {
       ...state,
       update: {
@@ -190,6 +224,15 @@ export const sessionReducer = createReducer(
           ...state.calendarSessions.result,
           results: state.calendarSessions.result.results.map((session) => session.id === result.id ? result : session)
         }
+      },
+      streaks: {
+        ...state.streaks,
+        result: state.streaks.result
+          ? {
+            ...state.streaks.result,
+            days: streakDays,
+          }
+          : initialState.streaks.result
       }
     });
   }),
@@ -430,6 +473,37 @@ export const sessionReducer = createReducer(
     }
   })),
 
+
+  // ---------
+  // load streaks
+  // ---------
+
+  on(SessionActions.loadStreaks, (state) => ({
+    ...state,
+    streaks: {
+      result: initialState.streaks.result,
+      loading: true,
+      error: null
+    }
+  })),
+
+  on(SessionActions.loadStreaksSuccess, (state, { result }) => ({
+    ...state,
+    streaks: {
+      result,
+      loading: false,
+      error: null
+    }
+  })),
+
+  on(SessionActions.loadStreaksFailure, (state, { error }) => ({
+    ...state,
+    streaks: {
+      result: initialState.streaks.result,
+      loading: false,
+      error
+    }
+  })),
 
 );
 

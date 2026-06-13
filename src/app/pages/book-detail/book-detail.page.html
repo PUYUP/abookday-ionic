@@ -102,24 +102,12 @@
 
             <!-- Items -->
             @for (session of group.items; track session.id; let last = $last) {
-            <ion-item [lines]="last ? 'none' : 'none'" [button]="true" (click)="sessionAction(session)">
-              <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5 tw:aspect-[1/1.4]"
-                [style.background-color]="session.book.progressBarColor">
-                @if(session.book.cover) {
-                <img [src]="session.book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
-                } @else {
-                <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
-                  [style.color]="session.book.progressBarColor | getTextColor">
-                  {{ getInitial(session.book.title) }}
-                </div>
-                }
-              </div>
-
+            <ion-item [lines]="last ? 'none' : 'full'" [button]="true" (click)="sessionAction(session)">
+              <ion-icon slot="start" name="ellipse" color="success" class="tw:mr-3 tw:text-lg"></ion-icon>
               <ion-label>
-                <ion-text class="tw:font-semibold">{{ session.book.title }}</ion-text>
-                <p class="tw:!mt-1 tw:flex tw:gap-2">
-                  <ion-text>{{ session.fromPage }} to {{ session.toPage }}</ion-text>
-                </p>
+                <ion-text class="tw:font-semibold tw:text-base">
+                  Page {{ session.fromPage }} to {{ session.toPage }}
+                </ion-text>
               </ion-label>
 
               <ion-badge slot="end" color="light" class="tw:font-normal">

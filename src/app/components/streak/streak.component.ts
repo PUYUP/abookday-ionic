@@ -1,14 +1,18 @@
 import { AsyncPipe, CommonModule, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
-import { StreakDay } from 'src/app/models/book.models';
 import * as ProgressBar from 'progressbar.js';
-import { format } from 'date-fns';
+import { endOfWeek, format, startOfWeek } from 'date-fns';
 import { RouterModule } from '@angular/router';
 import { combineLatest, map } from 'rxjs';
 import { select, Store } from '@ngrx/store';
 import { selectConfigs, selectLoadApps } from 'src/app/states/selectors/app.selectors';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { selectStreaks } from 'src/app/states/selectors/session.selectors';
+import { SessionActions } from 'src/app/states/actions/session.actions';
+import { Actions } from '@ngrx/effects';
+import { DayStreak } from 'src/app/models/session.model';
+import { StreakProgressComponent } from './straek.progress';
 
 @Component({
   selector: 'app-streak',
@@ -21,9 +25,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     RouterModule,
     AsyncPipe,
     DecimalPipe,
+    StreakProgressComponent,
   ]
 })
 export class StreakComponent implements OnInit {
+
+  store = inject(Store);
+  actions$ = inject(Actions);
 
   readonly SLOT_H = 68;   // tinggi satu digit-cell (px) — harus sama dengan CSS
   readonly DURATION = 440;  // durasi animasi (ms)
@@ -31,17 +39,19 @@ export class StreakComponent implements OnInit {
 
   currentValue = 500;
   isAnimating = false;
+  today: string = new Date().toISOString();
+  weekStart: string = startOfWeek(this.today, { weekStartsOn: 1 }).toISOString();
+  weekEnd: string = endOfWeek(this.today, { weekStartsOn: 1 }).toISOString();
 
-  streaks: StreakDay[] = [];
+  streaks: DayStreak[] = [];
   placeholdersLength: number = 0;
-
-  store = inject(Store);
 
   cl$ = combineLatest({
     app: this.store.pipe(select(selectLoadApps)),
     configs: this.store.pipe(select(selectConfigs)),
+    streaks: this.store.pipe(select(selectStreaks)),
   }).pipe(
-    map(({ app, configs }) => ({ app, configs }))
+    map(({ app, configs, streaks }) => ({ app, configs, streaks }))
   );
 
   // signals
@@ -55,53 +65,17 @@ export class StreakComponent implements OnInit {
 
   constructor() {
     this.cl$.pipe(takeUntilDestroyed()).subscribe((action: any) => {
-      this.dailyTargetSeconds
-        .set(action.configs?.result?.dailyTargetSeconds || 0);
+      this.dailyTargetSeconds.set(action.configs?.result?.dailyTargetSeconds || 0);
       this.todaySecondsRead.set(action.app?.result?.todaySecondsRead || 0);
     });
   }
 
   ngOnInit() {
-    const week = this.getWeekOfYear();
-    this.streaks = this.simulateApiData(week);
-    console.log(this.streaks)
+    this.loadStreaks();
   }
 
-  ngAfterViewInit() {
-    // Gunakan setTimeout agar Angular selesai render DOM terlebih dahulu
-    setTimeout(() => {
-      this.streaks.forEach(streak => {
-        const el = document.querySelector(`#circle-progress-${streak.day}`) as HTMLElement;
-        if (!el) return; // skip jika elemen tidak ada
-
-        const isFailed = el.classList.contains('failed');
-
-        const bar = new ProgressBar.Circle(el, {
-          color: isFailed ? '#e72121ff' : '#f49a13ff',
-          strokeWidth: 6,
-          trailWidth: 6,
-          trailColor: isFailed ? '#f86a6aff' : '#f9cd8cff',
-          easing: 'easeInOut',
-          duration: 800,
-          text: {
-            value: `${streak.progress}`,
-            style: {
-              color: '#333',
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              padding: 0,
-              margin: 0,
-              transform: 'translate(-50%, -50%)',
-              fontSize: '12px',
-            }
-          },
-        });
-
-        // WAJIB: set atau animate value-nya (0.0 - 1.0)
-        bar.animate(streak.progress / 100);
-      });
-    }, 0); // 0ms cukup — tunggu satu render cycle Angular
+  loadStreaks() {
+    this.store.dispatch(SessionActions.loadStreaks({ startDate: this.weekStart, endDate: this.weekEnd }));
   }
 
   /* ----------- UTILS ---- */
@@ -109,9 +83,9 @@ export class StreakComponent implements OnInit {
    * Get week of year
    * 
    * @param date Date
-   * @returns StreakDay[]
+   * @returns DayStreak[]
    */
-  getWeekOfYear(date: Date = new Date()): StreakDay[] {
+  getWeekOfYear(date: Date = new Date()): DayStreak[] {
     const startOfWeek = new Date(date);
     const day = startOfWeek.getDay(); // 0 (Sun) - 6 (Sat)
     const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1); // Adjust to Monday
@@ -125,73 +99,13 @@ export class StreakComponent implements OnInit {
       current.setDate(startOfWeek.getDate() + i);
 
       return {
-        date: current,
-        day: format(current, 'yyyy-MM-dd'),
+        date: current.toDateString(),
         dayName: dayNames[i],
-        progress: 0,
-        completed: false,
+        percentage: 0,
+        achieved: false,
         secondsRead: 0,
-      } satisfies StreakDay;
-    });
-  }
-
-  /**
-   * Simulations
-   */
-  simulateApiData(days: StreakDay[]): StreakDay[] {
-    const today = new Date();
-
-    // Gunakan UTC methods agar konsisten
-    const todayMidnight = Date.UTC(
-      today.getUTCFullYear(),
-      today.getUTCMonth(),
-      today.getUTCDate()
-    );
-
-    const normalize = (d: Date) => Date.UTC(
-      d.getUTCFullYear(),
-      d.getUTCMonth(),
-      d.getUTCDate()
-    );
-
-    const pastDays = days.filter(day => normalize(day.date) < todayMidnight);
-    const futureDays = days.filter(day => normalize(day.date) > todayMidnight);
-
-    const shuffled = [...pastDays].sort(() => Math.random() - 0.5);
-    const statusMap = new Map<number, { progress: number; completed: boolean }>();
-
-    // 2 completed
-    shuffled.slice(0, 2).forEach(day => {
-      statusMap.set(normalize(day.date), { progress: 100, completed: true });
-    });
-
-    // 1 failed
-    shuffled.slice(2, 3).forEach(day => {
-      const progress = Math.floor(Math.random() * 60) + 10; // 10 - 69
-      statusMap.set(normalize(day.date), { progress, completed: false });
-    });
-
-    // Remaining past days
-    shuffled.slice(3).forEach(day => {
-      statusMap.set(normalize(day.date), { progress: 0, completed: false });
-    });
-
-    return days.map(day => {
-      const dayTime = normalize(day.date);
-      const isToday = dayTime === todayMidnight;
-      const isFuture = futureDays.some(f => normalize(f.date) === dayTime);
-
-      if (isToday) {
-        const progress = Math.floor(Math.random() * 40) + 30; // 30 - 69
-        return { ...day, progress, completed: false };
-      }
-
-      if (isFuture) {
-        return { ...day, progress: 0, completed: false };
-      }
-
-      const status = statusMap.get(dayTime);
-      return { ...day, ...(status ?? { progress: 0, completed: false }) };
+        targetSeconds: 0,
+      } satisfies DayStreak;
     });
   }
 

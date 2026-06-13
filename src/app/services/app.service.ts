@@ -1,7 +1,8 @@
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { Injectable } from '@angular/core';
 import { AppResponse } from '../models/app.model';
-
+import { DayStreak, StreakResult } from '../models/session.model';
+import { format } from 'date-fns';
 
 @Injectable()
 export class AppService {
@@ -87,4 +88,112 @@ export class AppService {
         return configs;
     }
 
+    /**
+     * Get streak data within a date range.
+     *
+     * Setiap hari dalam rentang dihitung berdasarkan agregasi sesi:
+     *   - secondsRead   : total detik baca pada hari itu
+     *   - targetSeconds : target detik pertama yang ditemukan untuk hari itu
+     *                     (gunakan kolom targetSeconds di tabel sessions)
+     *   - percentage    : (secondsRead / targetSeconds) * 100, capped di 100
+     *   - achieved      : true jika percentage >= 100
+     *
+     * currentStreak dihitung mundur dari hari ini (atau hari terakhir dalam
+     * rentang jika endDate < hari ini) selama hari-hari berturut-turut achieved.
+     *
+     * @param startDate  'YYYY-MM-DD'
+     * @param endDate    'YYYY-MM-DD'
+     * @returns Promise<StreakResult>
+     */
+    async loadStreaks(startDate: string, endDate: string): Promise<StreakResult> {
+        const result = await this.db.query(`
+            SELECT
+                DATE(startTime)                        AS date,
+                COALESCE(SUM(secondsRead), 0)          AS secondsRead,
+                COALESCE(MAX(targetSeconds), 0)        AS targetSeconds
+            FROM sessions
+            WHERE DATE(startTime) BETWEEN ? AND ?
+            GROUP BY DATE(startTime)
+            ORDER BY date ASC
+        `, [startDate, endDate]);
+
+        // Buat map dari hasil query agar pencarian O(1)
+        const sessionMap = new Map<string, { secondsRead: number; targetSeconds: number }>();
+        for (const row of (result.values ?? [])) {
+            sessionMap.set(row.date, {
+                secondsRead: row.secondsRead,
+                targetSeconds: row.targetSeconds,
+            });
+        }
+
+        // Iterasi setiap hari dalam rentang dan bangun array DayStreak
+        const days: DayStreak[] = [];
+        const current = new Date(startDate);
+        const end = new Date(endDate);
+
+        while (current <= end) {
+            const dateStr = this.toDateString(current);
+            const session = sessionMap.get(dateStr);
+
+            const secondsRead = session?.secondsRead ?? 0;
+            const targetSeconds = session?.targetSeconds ?? 0;
+
+            const percentage = targetSeconds > 0
+                ? Math.min(Math.round((secondsRead / targetSeconds) * 100), 100)
+                : 0;
+
+            days.push({
+                date: dateStr,
+                dayName: format(dateStr, 'eee'),
+                secondsRead,
+                targetSeconds,
+                percentage,
+                achieved: percentage >= 100,
+            });
+
+            current.setDate(current.getDate() + 1);
+        }
+
+        // --- Hitung currentStreak ---
+        // Mulai dari hari terakhir dalam rentang, mundur selama achieved
+        let currentStreak = 0;
+        for (let i = days.length - 1; i >= 0; i--) {
+            if (days[i].achieved) {
+                currentStreak++;
+            } else {
+                break;
+            }
+        }
+
+        // --- Hitung longestStreak dalam rentang ---
+        let longestStreak = 0;
+        let runningStreak = 0;
+        for (const day of days) {
+            if (day.achieved) {
+                runningStreak++;
+                if (runningStreak > longestStreak) {
+                    longestStreak = runningStreak;
+                }
+            } else {
+                runningStreak = 0;
+            }
+        }
+
+        // --- Total hari achieved ---
+        const totalAchieved = days.filter(d => d.achieved).length;
+
+        return { days, currentStreak, longestStreak, totalAchieved };
+    }
+
+    // ---------------------------------------------------------------------------
+    // Helper
+    // ---------------------------------------------------------------------------
+
+    /** Format Date ke 'YYYY-MM-DD' tanpa ketergantungan library eksternal */
+    private toDateString(date: Date): string {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
 }
