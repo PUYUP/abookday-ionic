@@ -11,5 +11,9 @@ export const AppActions = createActionGroup({
     'Load Configs': emptyProps(),
     'Load Configs Success': props<{ result: any }>(),
     'Load Configs Failure': props<{ error: unknown }>(),
+
+    'Update Configs': props<{ updates: Record<string, any> }>(),
+    'Update Configs Success': props<{ result: any }>(),
+    'Update Configs Failure': props<{ error: unknown }>(),
   }
 });

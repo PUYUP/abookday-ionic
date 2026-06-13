@@ -1,6 +1,6 @@
 import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, importProvidersFrom, NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { RouteReuseStrategy } from '@angular/router';
+import { RouteReuseStrategy, RouterModule } from '@angular/router';
 
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 
@@ -84,6 +84,7 @@ export function initializeFactory(init: InitializeAppService) {
     AppService,
     DbnameVersionService,
     importProvidersFrom(ColorPickerModule),
+    RouterModule,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: APP_INITIALIZER, useFactory: initializeFactory, deps: [InitializeAppService], multi: true }
   ],

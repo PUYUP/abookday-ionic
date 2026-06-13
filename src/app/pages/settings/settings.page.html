@@ -9,7 +9,7 @@
     <ion-title class="ion-text-center tw:mt-3">Settings</ion-title>
 
     <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
-      <ion-button color="primary">
+      <ion-button form="formSubmit" type="submit" color="primary" [disabled]="form.invalid">
         <ion-icon slot="icon-only" name="checkmark-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -17,4 +17,12 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+    <div class="tw:px-6 tw:pt-8">
+      <form id="formSubmit" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <ion-input type="tel" formControlName="dailyTargetSeconds" label="Daily Target (in minutes)"
+          label-placement="floating" fill="outline"></ion-input>
+      </form>
+    </div>
+  </div>
 </ion-content>

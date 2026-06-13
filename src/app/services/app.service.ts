@@ -65,10 +65,7 @@ export class AppService {
      * Get configs
      */
     async loadConfigs(): Promise<any> {
-        const result = await this.db.query(`
-        SELECT * FROM configs
-    `);
-
+        const result = await this.db.query(`SELECT * FROM configs`);
         const configs: any = {};
 
         result.values?.forEach((row: any) => {
@@ -86,6 +83,35 @@ export class AppService {
         });
 
         return configs;
+    }
+
+    /**
+ * Update configs
+ */
+    async updateConfigs(updates: Record<string, any>): Promise<any> {
+        const { type, ...conf } = updates;
+        const entries = Object.entries(conf);
+
+        if (entries.length === 0) return;
+
+        const statements = entries.map(([key, value]) => {
+            const serialized =
+                typeof value === 'object' && value !== null
+                    ? JSON.stringify(value)
+                    : String(value);
+
+            return {
+                statement: `
+                INSERT INTO configs (key, value)
+                VALUES (?, ?)
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            `,
+                values: [key, serialized],
+            };
+        });
+
+        await this.db.executeSet(statements);
+        return conf;
     }
 
     /**

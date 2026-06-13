@@ -1,4 +1,25 @@
-<ion-app>
-  <ion-router-outlet></ion-router-outlet>
-  <jeep-sqlite></jeep-sqlite>
-</ion-app>
+<ion-split-pane contentId="main-content">
+  <ion-menu contentId="main-content" type="overlay">
+    <ion-content class="tw:flex tw:h-full">
+      <ion-list id="inbox-list">
+        <ion-menu-toggle auto-hide="true">
+          <ion-item button="true" detail="true" routerLink="/settings">
+            <ion-icon slot="start" name="settings-outline"></ion-icon>
+            <ion-label>Settings</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-item lines="none">
+          <ion-icon slot="start" name="information-circle-outline"></ion-icon>
+          <ion-label>About</ion-label>
+        </ion-item>
+
+      </ion-list>
+    </ion-content>
+  </ion-menu>
+
+  <ion-app>
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+    <jeep-sqlite></jeep-sqlite>
+  </ion-app>
+</ion-split-pane>

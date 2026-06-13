@@ -58,6 +58,27 @@ export const appReducer = createReducer(
   }),
 
 
+  // update configs
+  on(AppActions.updateConfigs, (state) => {
+    return { ...state, configs: { ...state.configs, loading: true } };
+  }),
+  on(AppActions.updateConfigsSuccess, (state, { result }) => {
+    console.log(result);
+    return {
+      ...state,
+      configs: {
+        ...state.configs,
+        result: { ...state.configs.result, ...result },
+        loading: false,
+        error: null
+      }
+    };
+  }),
+  on(AppActions.updateConfigsFailure, (state, { error }) => {
+    return { ...state, configs: { ...state.configs, error, loading: false } };
+  }),
+
+
   // listen add session
   on(SessionActions.addSessionSuccess, (state, { result }) => {
     return {

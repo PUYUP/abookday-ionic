@@ -74,4 +74,38 @@ export class AppEffects {
     )
   }, { dispatch: false });
 
+
+  // -----------
+  // update configs
+  // -----------
+  updateConfigs$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AppActions.updateConfigs),
+      mergeMap((action) => {
+        return from(this.appService.updateConfigs(action.updates)).pipe(
+          map((result) => AppActions.updateConfigsSuccess({ result })),
+          catchError((error) => of(AppActions.updateConfigsFailure({ error })))
+        )
+      })
+    )
+  );
+
+  updateConfigsSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.updateConfigsSuccess),
+      tap((action) => {
+        console.log('Update configs success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  updateConfigsFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.updateConfigsFailure),
+      tap((action) => {
+        console.log('Update configs failure:', action.error);
+      })
+    )
+  }, { dispatch: false });
+
 }
