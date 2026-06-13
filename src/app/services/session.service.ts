@@ -228,7 +228,7 @@ export class SessionService {
      * @param id string
      * @returns Promise<void>
      */
-    async deleteSessionById(id: string): Promise<void> {
+    async deleteSessionById(id: number): Promise<void> {
         const sql = `DELETE FROM sessions WHERE id = ?`;
         await this.db.run(sql, [id]);
         await this.getSessions();

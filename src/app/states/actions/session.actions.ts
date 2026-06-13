@@ -24,6 +24,10 @@ export const SessionActions = createActionGroup({
     'Add Session Success': props<{ result: SessionResponse }>(),
     'Add Session Failure': props<{ error: Error }>(),
 
+    'Delete Session': props<{ id: number, secondsRead: number }>(),
+    'Delete Session Success': props<{ id: number, secondsRead: number }>(),
+    'Delete Session Failure': props<{ error: unknown }>(),
+
     'Get GPT Book Info': props<{ content: string }>(),
     'Get GPT Book Info Success': props<{ result: BookGPTResponse }>(),
     'Get GPT Book Info Failure': props<{ error: unknown }>(),

@@ -31,9 +31,11 @@
           </div>
         </div>
         } @else {
-        <ion-button color="light" class="book-add ion-no-margin tw:flex tw:items-center tw:justify-center tw:h-full">
-          <ion-icon name="ban-outline" class="tw:text-4xl tw:md:text-5xl tw:text-neutral-600"></ion-icon>
-        </ion-button>
+        <div
+          class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black tw:rounded-2xl tw:shadow-lg"
+          [style.color]="cl.book.progressBarColor | getTextColor" [style.background-color]="cl.book.progressBarColor">
+          {{ getInitial(cl.book.title) }}
+        </div>
         }
       </div>
 
@@ -100,7 +102,7 @@
 
             <!-- Items -->
             @for (session of group.items; track session.id; let last = $last) {
-            <ion-item [lines]="last ? 'none' : 'none'" [button]="true">
+            <ion-item [lines]="last ? 'none' : 'none'" [button]="true" (click)="sessionAction(session)">
               <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5 tw:aspect-[1/1.4]"
                 [style.background-color]="session.book.progressBarColor">
                 @if(session.book.cover) {
@@ -135,3 +137,5 @@
     }
   </div>
 </ion-content>
+
+<ion-action-sheet #sessionActionSheet header="Session Actions" [buttons]="actionSheetButtons"></ion-action-sheet>

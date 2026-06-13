@@ -66,12 +66,27 @@ export const appReducer = createReducer(
         ...state.app,
         result: {
           ...state.app?.result!,
-          todaySecondsRead: state.app?.result!.todaySecondsRead + result.secondsRead
+          todaySecondsRead: state.app?.result!.todaySecondsRead + result.secondsRead,
+          totalSecondsRead: state.app?.result!.totalSecondsRead + result.secondsRead,
         }
       }
     };
   }),
 
+  // listen delete session
+  on(SessionActions.deleteSessionSuccess, (state, { id, secondsRead }) => {
+    return {
+      ...state,
+      app: {
+        ...state.app,
+        result: {
+          ...state.app?.result!,
+          todaySecondsRead: state.app?.result!.todaySecondsRead - secondsRead,
+          totalSecondsRead: state.app?.result!.totalSecondsRead - secondsRead,
+        }
+      }
+    };
+  }),
 
   // listen add book
   on(BookActions.addBookSuccess, (state, { result }) => {

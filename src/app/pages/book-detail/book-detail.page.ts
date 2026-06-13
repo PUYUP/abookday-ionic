@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, ElementRef, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { IonicModule, NavController } from '@ionic/angular';
+import { AlertController, IonActionSheet, IonicModule, NavController } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
 import { combineLatest, map, Observable } from 'rxjs';
 import { FloorPipe } from 'src/app/pipes/floor.pipe';
@@ -34,6 +34,7 @@ Chart.register(...registerables);
 export class BookDetailPage implements OnInit {
 
   @ViewChild('chartCanvas') chartCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('sessionActionSheet') sessionActionSheet!: IonActionSheet;
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   route = inject(ActivatedRoute);
@@ -41,6 +42,7 @@ export class BookDetailPage implements OnInit {
   actions$ = inject(Actions);
   destroyRef = inject(DestroyRef);
   navCtrl = inject(NavController);
+  alertCtrl = inject(AlertController);
 
   bookId: string | null = this.route.snapshot.paramMap.get('bookId');
   showChart: WritableSignal<boolean> = signal(false);
@@ -57,6 +59,50 @@ export class BookDetailPage implements OnInit {
   );
 
   getInitial = getInitials;
+
+  // session actions
+  selectedSession: SessionResponse | null = null;
+  public actionSheetButtons = [
+    {
+      icon: 'pencil-outline',
+      text: 'Edit',
+    },
+    {
+      icon: 'trash-outline',
+      text: 'Delete',
+      role: 'destructive',
+      handler: async () => {
+        const alert = await this.alertCtrl.create({
+          header: 'Delete Session',
+          message: 'Are you sure you want to delete this session?',
+          buttons: [
+            {
+              text: 'Cancel',
+              role: 'cancel',
+            },
+            {
+              text: 'Delete',
+              handler: () => {
+                if (this.selectedSession) {
+                  this.store.dispatch(SessionActions.deleteSession({
+                    id: Number(this.selectedSession.id),
+                    secondsRead: this.selectedSession.secondsRead,
+                  }));
+                  this.selectedSession = null;
+                }
+              }
+            }
+          ]
+        });
+        await alert.present();
+      }
+    },
+    {
+      icon: 'close-outline',
+      text: 'Cancel',
+      role: 'cancel',
+    },
+  ];
 
   constructor() {
     this.sessions$ = this.store.pipe(
@@ -226,6 +272,14 @@ export class BookDetailPage implements OnInit {
         },
       },
     });
+  }
+
+  /**
+   * Session actions tools
+   */
+  async sessionAction(session: SessionResponse) {
+    this.selectedSession = session;
+    await this.sessionActionSheet.present();
   }
 
 }

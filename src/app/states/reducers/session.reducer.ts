@@ -146,6 +146,56 @@ export const sessionReducer = createReducer(
 
 
   // ------------
+  // delete session
+  // ------------
+  on(SessionActions.deleteSession, (state) => ({
+    ...state,
+    delete: {
+      result: null,
+      loading: true,
+      error: null
+    }
+  })),
+
+  on(SessionActions.deleteSessionSuccess, (state, { id }) => {
+    const bookSessions = state.bookSessions.result.results.filter((session) => session.id !== id);
+    const calendarSessions = state.calendarSessions.result.results.filter((session) => session.id !== id);
+
+    return adapter.removeOne(String(id), {
+      ...state,
+      delete: {
+        result: null,
+        loading: false,
+        error: null
+      },
+      bookSessions: {
+        ...state.bookSessions,
+        result: {
+          ...state.bookSessions.result,
+          results: bookSessions
+        }
+      },
+      calendarSessions: {
+        ...state.calendarSessions,
+        result: {
+          ...state.calendarSessions.result,
+          results: calendarSessions
+        }
+      }
+    })
+  }),
+
+  on(SessionActions.deleteSessionFailure, (state, { error }) => ({
+    ...state,
+    delete: {
+      result: null,
+      loading: false,
+      error
+    }
+  })),
+
+
+  // ------------
   // load all sessions
   // ------------
   on(SessionActions.loadSessions, (state, { params }) => ({

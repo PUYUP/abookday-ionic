@@ -7,6 +7,7 @@ import { Session } from 'src/app/db/models/book.model';
 import { SessionResponse } from 'src/app/models/session.model';
 import { AbdGptService } from 'src/app/services/abd-gpt.service';
 import { Toast } from '@capacitor/toast';
+import { BookActions } from '../actions/book.actions';
 
 @Injectable()
 export class SessionEffects {
@@ -49,6 +50,40 @@ export class SessionEffects {
           duration: 'short',
           position: 'bottom',
         });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // --------
+  // delete session
+  // --------
+  deleteSession$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.deleteSession),
+      mergeMap((action) => {
+        return from(this.sessionService.deleteSessionById(action.id)).pipe(
+          map((res) => SessionActions.deleteSessionSuccess({ id: action.id, secondsRead: action.secondsRead })),
+          catchError((error) => of(SessionActions.deleteSessionFailure({ error })))
+        )
+      })
+    )
+  });
+
+  deleteSessionSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.deleteSessionSuccess),
+      tap((action) => {
+        console.log('Delete session success:', action.id);
+      })
+    )
+  }, { dispatch: false });
+
+  deleteSessionFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.deleteSessionFailure),
+      tap((action) => {
+        console.log('Delete session failure:', { error: action.error });
       })
     )
   }, { dispatch: false });
