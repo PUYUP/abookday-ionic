@@ -148,6 +148,22 @@ export const sessionReducer = createReducer(
   })),
 
   on(SessionActions.addSessionSuccess, (state, { result }) => {
+    const date = format(result.startTime, 'yyyy-MM-dd');
+    const streakDays = state.streaks.result
+      ? (state.streaks.result.days ?? [])
+        .map((day) => {
+          const match = day.date === date;
+          if (match) {
+            return {
+              ...day,
+              percentage: Math.min((result.secondsRead / day.targetSeconds) * 100, 100),
+              secondsRead: result.secondsRead,
+            }
+          }
+          return day;
+        })
+      : [];
+
     return adapter.addOne(result, {
       ...state,
       add: {
@@ -161,6 +177,15 @@ export const sessionReducer = createReducer(
           ...state.calendarSessions.result,
           results: [...state.calendarSessions.result.results, result]
         }
+      },
+      streaks: {
+        ...state.streaks,
+        result: state.streaks.result
+          ? {
+            ...state.streaks.result,
+            days: streakDays,
+          }
+          : initialState.streaks.result
       }
     });
   }),

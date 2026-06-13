@@ -1,18 +1,15 @@
 <div class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:bg-neutral-100 tw:h-16 tw:w-10 tw:rounded-xl tw:shadow-sm"
     [ngClass]="{
-            'tw:!bg-orange-100': streak.percentage > 0 && !streak.achieved,
+            'tw:!bg-orange-100': streak.percentage > 0 && !streak.achieved && !isFailed,
+            'tw:!bg-rose-100': streak.percentage > 0 && !streak.achieved && isFailed,
             'tw:!bg-green-100': streak.achieved,
           }">
     @if (streak.percentage > 0) {
     <div class="tw:w-[30px] tw:h-[30px] tw:flex tw:items-center tw:justify-center">
-        @if (streak.achieved) {
         @if (streak.percentage >= 100) {
         <ion-icon name="checkmark-circle" color="success" class="tw:text-4xl"></ion-icon>
         } @else {
-        <div [id]="'circle-progress-' + streak.date" class="tw:w-[28px] tw:h-[28px] failed"></div>
-        }
-        } @else {
-        <div [id]="'circle-progress-' + streak.date" class="tw:w-[28px] tw:h-[28px] on-progress"></div>
+        <div #circleRef [id]="'circle-progress-' + streak.date" class="tw:w-[28px] tw:h-[28px]"></div>
         }
     </div>
     } @else {
