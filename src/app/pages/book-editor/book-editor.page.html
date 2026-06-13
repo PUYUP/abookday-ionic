@@ -66,12 +66,12 @@
 
           <ion-item lines="none">
             <ion-icon slot="start" name="color-palette-outline"></ion-icon>
-            <ion-input formControlName="progressBarColor" label-placement="stacked" label="Progress Bar Color"
+            <ion-input formControlName="progress_bar_color" label-placement="stacked" label="Progress Bar Color"
               placeholder="Hex code (e.g. #F09a7)"></ion-input>
 
             <ion-button slot="end" strong="true" (click)="colorPickerModal.present()" color="light" shape="round"
               [style.--ion-color-contrast]="textColor() + ' !important'"
-              [style.--ion-color-base]="form.value.progressBarColor + ' !important'">Pick</ion-button>
+              [style.--ion-color-base]="form.value.progress_bar_color + ' !important'">Pick</ion-button>
           </ion-item>
         </div>
       </div>
@@ -105,7 +105,7 @@
     </ion-header>
     <div class="tw:block">
       <div class="tw:mb-4">
-        <compact-picker [color]="form.value.progressBarColor ? form.value.progressBarColor : '#cF09a7'"
+        <compact-picker [color]="form.value.progress_bar_color ? form.value.progress_bar_color : '#cF09a7'"
           [control]="compactControl" class="tw:!shadow-none"></compact-picker>
       </div>
 

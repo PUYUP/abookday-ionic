@@ -75,7 +75,7 @@ export class StreakComponent implements OnInit {
   }
 
   loadStreaks() {
-    this.store.dispatch(SessionActions.loadStreaks({ startDate: this.weekStart, endDate: this.weekEnd }));
+    this.store.dispatch(SessionActions.loadStreaks({ start_date: this.weekStart, end_date: this.weekEnd }));
   }
 
   /* ----------- UTILS ---- */
@@ -103,8 +103,8 @@ export class StreakComponent implements OnInit {
         dayName: dayNames[i],
         percentage: 0,
         achieved: false,
-        secondsRead: 0,
-        targetSeconds: 0,
+        seconds_read: 0,
+        target_seconds: 0,
       } satisfies DayStreak;
     });
   }

@@ -87,23 +87,23 @@ export const appReducer = createReducer(
         ...state.app,
         result: {
           ...state.app?.result!,
-          todaySecondsRead: state.app?.result!.todaySecondsRead + result.secondsRead,
-          totalSecondsRead: state.app?.result!.totalSecondsRead + result.secondsRead,
+          todaySecondsRead: state.app?.result!.todaySecondsRead + result.seconds_read,
+          totalSecondsRead: state.app?.result!.totalSecondsRead + result.seconds_read,
         }
       }
     };
   }),
 
   // listen delete session
-  on(SessionActions.deleteSessionSuccess, (state, { id, secondsRead }) => {
+  on(SessionActions.deleteSessionSuccess, (state, { id, seconds_read }) => {
     return {
       ...state,
       app: {
         ...state.app,
         result: {
           ...state.app?.result!,
-          todaySecondsRead: state.app?.result!.todaySecondsRead - secondsRead,
-          totalSecondsRead: state.app?.result!.totalSecondsRead - secondsRead,
+          todaySecondsRead: state.app?.result!.todaySecondsRead - seconds_read,
+          totalSecondsRead: state.app?.result!.totalSecondsRead - seconds_read,
         }
       }
     };
@@ -117,8 +117,8 @@ export const appReducer = createReducer(
         ...state.app,
         result: {
           ...state.app?.result!,
-          todaySecondsRead: state.app?.result!.todaySecondsRead - current.secondsRead + result.secondsRead,
-          totalSecondsRead: state.app?.result!.totalSecondsRead - current.secondsRead + result.secondsRead,
+          todaySecondsRead: state.app?.result!.todaySecondsRead - current.seconds_read + result.seconds_read,
+          totalSecondsRead: state.app?.result!.totalSecondsRead - current.seconds_read + result.seconds_read,
         }
       }
     };

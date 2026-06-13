@@ -41,14 +41,14 @@ export class AppService {
             ) AS totalBooksPending,
 
             (
-                SELECT COALESCE(SUM(secondsRead), 0)
+                SELECT COALESCE(SUM(seconds_read), 0)
                 FROM sessions
             ) AS totalSecondsRead,
 
             (
-                SELECT COALESCE(SUM(secondsRead), 0)
+                SELECT COALESCE(SUM(seconds_read), 0)
                 FROM sessions
-                WHERE DATE(startTime) = DATE('now')
+                WHERE DATE(start_time) = DATE('now')
             ) AS todaySecondsRead
     `);
 
@@ -86,8 +86,8 @@ export class AppService {
     }
 
     /**
- * Update configs
- */
+     * Update configs
+     */
     async updateConfigs(updates: Record<string, any>): Promise<any> {
         const { type, ...conf } = updates;
         const entries = Object.entries(conf);
@@ -118,61 +118,61 @@ export class AppService {
      * Get streak data within a date range.
      *
      * Setiap hari dalam rentang dihitung berdasarkan agregasi sesi:
-     *   - secondsRead   : total detik baca pada hari itu
-     *   - targetSeconds : target detik pertama yang ditemukan untuk hari itu
-     *                     (gunakan kolom targetSeconds di tabel sessions)
-     *   - percentage    : (secondsRead / targetSeconds) * 100, capped di 100
+     *   - seconds_read   : total detik baca pada hari itu
+     *   - target_seconds : target detik pertama yang ditemukan untuk hari itu
+     *                     (gunakan kolom target_seconds di tabel sessions)
+     *   - percentage    : (seconds_read / target_seconds) * 100, capped di 100
      *   - achieved      : true jika percentage >= 100
      *
      * currentStreak dihitung mundur dari hari ini (atau hari terakhir dalam
-     * rentang jika endDate < hari ini) selama hari-hari berturut-turut achieved.
+     * rentang jika end_date < hari ini) selama hari-hari berturut-turut achieved.
      *
-     * @param startDate  'YYYY-MM-DD'
-     * @param endDate    'YYYY-MM-DD'
+     * @param start_date  'YYYY-MM-DD'
+     * @param end_date    'YYYY-MM-DD'
      * @returns Promise<StreakResult>
      */
-    async loadStreaks(startDate: string, endDate: string): Promise<StreakResult> {
+    async loadStreaks(start_date: string, end_date: string): Promise<StreakResult> {
         const result = await this.db.query(`
             SELECT
-                DATE(startTime)                        AS date,
-                COALESCE(SUM(secondsRead), 0)          AS secondsRead,
-                COALESCE(MAX(targetSeconds), 0)        AS targetSeconds
+                DATE(start_time)                        AS date,
+                COALESCE(SUM(seconds_read), 0)          AS seconds_read,
+                COALESCE(MAX(target_seconds), 0)        AS target_seconds
             FROM sessions
-            WHERE DATE(startTime) BETWEEN ? AND ?
-            GROUP BY DATE(startTime)
+            WHERE DATE(start_time) BETWEEN ? AND ?
+            GROUP BY DATE(start_time)
             ORDER BY date ASC
-        `, [startDate, endDate]);
+        `, [start_date, end_date]);
 
         // Buat map dari hasil query agar pencarian O(1)
-        const sessionMap = new Map<string, { secondsRead: number; targetSeconds: number }>();
+        const sessionMap = new Map<string, { seconds_read: number; target_seconds: number }>();
         for (const row of (result.values ?? [])) {
             sessionMap.set(row.date, {
-                secondsRead: row.secondsRead,
-                targetSeconds: row.targetSeconds,
+                seconds_read: row.seconds_read,
+                target_seconds: row.target_seconds,
             });
         }
 
         // Iterasi setiap hari dalam rentang dan bangun array DayStreak
         const days: DayStreak[] = [];
-        const current = new Date(startDate);
-        const end = new Date(endDate);
+        const current = new Date(start_date);
+        const end = new Date(end_date);
 
         while (current <= end) {
             const dateStr = this.toDateString(current);
             const session = sessionMap.get(dateStr);
 
-            const secondsRead = session?.secondsRead ?? 0;
-            const targetSeconds = session?.targetSeconds ?? 0;
+            const seconds_read = session?.seconds_read ?? 0;
+            const target_seconds = session?.target_seconds ?? 0;
 
-            const percentage = targetSeconds > 0
-                ? Math.min(Math.round((secondsRead / targetSeconds) * 100), 100)
+            const percentage = target_seconds > 0
+                ? Math.min(Math.round((seconds_read / target_seconds) * 100), 100)
                 : 0;
 
             days.push({
                 date: dateStr,
                 dayName: format(dateStr, 'eee'),
-                secondsRead,
-                targetSeconds,
+                seconds_read,
+                target_seconds,
                 percentage,
                 achieved: percentage >= 100,
             });

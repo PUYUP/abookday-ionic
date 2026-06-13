@@ -72,7 +72,7 @@ export class SessionService {
             offset = 0,
             year,
             month,
-            orderBy = 'startTime',
+            orderBy = 'start_time',
             orderDir = 'DESC',
             ...filters
         } = params || {};
@@ -82,28 +82,28 @@ export class SessionService {
         const whereClauses = filterFields.map(field => `${field} = ?`);
         const whereValues: unknown[] = filterFields.map(field => filters[field]);
 
-        // Handle year/month filter via strftime on startTime
+        // Handle year/month filter via strftime on start_time
         if (year !== undefined) {
-            whereClauses.push(`strftime('%Y', startTime) = ?`);
+            whereClauses.push(`strftime('%Y', start_time) = ?`);
             whereValues.push(String(year).padStart(4, '0'));
         }
 
         if (month !== undefined) {
-            whereClauses.push(`strftime('%m', startTime) = ?`);
+            whereClauses.push(`strftime('%m', start_time) = ?`);
             whereValues.push(String(month).padStart(2, '0'));
         }
 
         const whereSQL = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
         // Whitelist columns to prevent SQL injection
-        const ALLOWED_ORDER_COLUMNS = ['startTime', 'endTime', 'duration', 'createdAt'] as const;
+        const ALLOWED_ORDER_COLUMNS = ['start_time', 'end_time', 'duration', 'createdAt'] as const;
         const ALLOWED_ORDER_DIRS = ['ASC', 'DESC'] as const;
         type OrderColumn = typeof ALLOWED_ORDER_COLUMNS[number];
         type OrderDir = typeof ALLOWED_ORDER_DIRS[number];
 
         const safeOrderBy: OrderColumn = ALLOWED_ORDER_COLUMNS.includes(orderBy as OrderColumn)
             ? (orderBy as OrderColumn)
-            : 'startTime';
+            : 'start_time';
         const safeOrderDir: OrderDir = ALLOWED_ORDER_DIRS.includes(orderDir?.toUpperCase() as OrderDir)
             ? (orderDir.toUpperCase() as OrderDir)
             : 'DESC';
@@ -147,7 +147,7 @@ export class SessionService {
      * @returns Promise<Session | null>
      */
     async addSession(data: Session): Promise<SessionResponse | null> {
-        const { book, fromPage, toPage, secondsRead, targetSeconds, startTime, endTime } = data;
+        const { book, from_page, to_page, seconds_read, target_seconds, start_time, end_time } = data;
 
         // getting book 
         const bookData = await this.bookService.getBookById(book);
@@ -165,18 +165,18 @@ export class SessionService {
         const sessions = await this.loadSessions(filter);
         if (sessions.results.length > 0) {
             // from page must be smaller than to page
-            if (fromPage >= toPage) {
+            if (from_page >= to_page) {
                 throw new Error('From page must be smaller than to page');
             }
 
             // to page must not exceed book total pages
-            if (toPage > bookData.pages) {
+            if (to_page > bookData.pages) {
                 throw new Error('To page must not exceed book total pages');
             }
         }
 
-        const sql = `INSERT INTO sessions (book, fromPage, toPage, secondsRead, targetSeconds, startTime, endTime) VALUES (?, ?, ?, ?, ?, ?, ?);`;
-        const result = await this.db.run(sql, [bookData.id, fromPage, toPage, secondsRead, targetSeconds, startTime, endTime]);
+        const sql = `INSERT INTO sessions (book, from_page, to_page, seconds_read, target_seconds, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?, ?);`;
+        const result = await this.db.run(sql, [bookData.id, from_page, to_page, seconds_read, target_seconds, start_time, end_time]);
         let session = await this.getSessionById(Number(result.changes?.lastId));
 
         if (session) {
@@ -186,16 +186,16 @@ export class SessionService {
             } as SessionResponse;
 
             const totalPages = bookData?.pages || 0;
-            const progress = (session.toPage / totalPages) * 100;
+            const progress = (session.to_page / totalPages) * 100;
 
             // update book
             const bookUpdated = await this.bookService.updateBookById(session.book.id, {
-                lastReadPage: session.toPage,
+                last_read_page: session.to_page,
                 status: 'reading',
-                lastReadDate: new Date().toISOString(),
-                lastSessionId: session.id,
+                last_read_date: new Date().toISOString(),
+                last_session_id: session.id,
                 progress: progress,
-                secondsRead: (bookData?.secondsRead ?? 0) + secondsRead,
+                seconds_read: (bookData?.seconds_read ?? 0) + seconds_read,
             });
 
             return {
@@ -216,12 +216,12 @@ export class SessionService {
      */
     async updateSessionById(id: number, updates: {
         book?: number;
-        fromPage?: number;
-        toPage?: number;
-        startTime?: string;
-        endTime?: string;
-        secondsRead?: number;
-        targetSeconds?: number;
+        from_page?: number;
+        to_page?: number;
+        start_time?: string;
+        end_time?: string;
+        seconds_read?: number;
+        target_seconds?: number;
     }): Promise<SessionResponse | null> {
         const fields = Object.keys(updates).filter(key => updates[key as keyof typeof updates] !== undefined);
 

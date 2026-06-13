@@ -6,17 +6,119 @@
       <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
     </ion-buttons>
 
-    <ion-title class="ion-text-center tw:mt-3">Backup</ion-title>
+    <ion-title class="ion-text-center tw:mt-0 tw:absolute tw:left-0 tw:right-0 tw:w-full">Backup</ion-title>
 
-    <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
+    <!-- <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
       <ion-button color="primary">
         <ion-icon slot="icon-only" name="checkmark-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
-    </ion-buttons>
+    </ion-buttons> -->
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+    <div class="tw:p-8 tw:pt-12">
+      @if (loginLoading()) {
+      <div class="tw:flex tw:justify-center tw:mt-6">
+        <ion-spinner name="lines"></ion-spinner>
+      </div>
+      } @else if (!isLoggedIn()) {
+      <div class="tw:block tw:text-center">
+        <ion-text class="ion-text-center tw:text-base">
+          Sign in with Google to securely save your books, reading progress, and stats.
+        </ion-text>
+      </div>
+
+      <div class="tw:flex tw:justify-center tw:mt-6">
+        <ion-button shape="round" (click)="login()">
+          <ion-icon slot="start" name="logo-google"></ion-icon>
+          <ion-text>Continue with Google</ion-text>
+        </ion-button>
+      </div>
+      } @else if (isLoggedIn()) {
+      <!-- Semua sudah dibackup -->
+      @if (totalUnsynced === 0 && !isSyncing() && !hasError) {
+      <div class="tw:text-center tw:mt-8">
+        <ion-icon name="cloud-done-outline" color="success" class="tw:text-5xl">
+        </ion-icon>
+
+        <div class="tw:mt-3 tw:font-semibold tw:text-lg">
+          Everything is backed up
+        </div>
+
+        <ion-note color="medium" class="tw:block tw:mt-1">
+          Your books, reading progress, and stats are securely saved to the cloud.
+        </ion-note>
+      </div>
+      } @else {
+      <!-- Summary chips -->
+      <div class="tw:flex tw:justify-center">
+        <ion-chip class="tw:font-bold">Total: {{ totalUnsynced }}</ion-chip>
+        <ion-chip color="success" class="tw:font-bold">Backed up: {{ totalSynced }}</ion-chip>
+      </div>
+
+
+      <!-- Progress per tabel -->
+      @for (t of tables(); track t.table) {
+      <ion-card mode="ios" class="tw:mx-0">
+        <ion-card-content>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;align-items:center;gap:8px">
+              <ion-icon [name]="t.icon"></ion-icon>
+              <b>{{ t.label }}</b>
+            </div>
+
+            <!-- Status badge -->
+            @switch (t.status) {
+            @case ('idle') { <ion-badge color="medium">Waiting</ion-badge> }
+            @case ('running') { <ion-badge color="primary">Syncing...</ion-badge> }
+            @case ('done') { <ion-badge color="success">Done</ion-badge> }
+            @case ('error') { <ion-badge color="danger">Error</ion-badge> }
+            }
+          </div>
+
+          <!-- Progress bar -->
+          <ion-progress-bar [value]="pct(t) / 100"
+            [color]="t.status === 'error' ? 'danger' : t.status === 'done' ? 'success' : 'primary'"
+            [type]="t.status === 'running' && t.synced === 0 ? 'indeterminate' : 'determinate'"
+            style="margin-top:10px"></ion-progress-bar>
+
+          <div
+            style="display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--ion-color-medium)">
+            <span>{{ t.synced }} / {{ t.total }} rows</span>
+            <span>{{ pct(t) }}%</span>
+          </div>
+
+          @if (t.status === 'error' && t.errorMsg) {
+          <p style="color:var(--ion-color-danger);font-size:12px;margin-top:6px">
+            {{ t.errorMsg }}
+          </p>
+          }
+        </ion-card-content>
+      </ion-card>
+      }
+
+      <!-- Tombol -->
+      <ion-button expand="block" shape="round" [disabled]="isSyncing() || (totalUnsynced === 0 && !hasError)"
+        (click)="sync()" class="tw:mt-10">
+        @if (isSyncing()) {
+        <ion-spinner slot="start" name="crescent"></ion-spinner>
+        Syncing...
+        } @else if (hasError) {
+        Try again the failed ones
+        } @else {
+        Sync Now ({{ totalUnsynced }})
+        }
+      </ion-button>
+
+      @if (hasError) {
+      <div class="tw:flex tw:justify-center tw:mt-3">
+        <ion-note color="danger">There are some error</ion-note>
+      </div>
+      }
+      }
+      }
+    </div>
   </div>
 </ion-content>

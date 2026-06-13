@@ -65,7 +65,7 @@ export class WebSpeechService implements OnDestroy {
     private recognition: any = null;
     private config: Required<SpeechConfig> = { ...DEFAULT_CONFIG };
     private restartCount = 0;
-    private restartTimer: any = null;
+    private restart_timer: any = null;
     private intentionallyStopped = false;
     private isStarting = false;
 
@@ -157,7 +157,7 @@ export class WebSpeechService implements OnDestroy {
      */
     stop(): Promise<void> {
         this.intentionallyStopped = true;
-        this.clearRestartTimer();
+        this.clearRestart_timer();
         this.interimTranscript.set('');
         this.updateDisplay();
 
@@ -381,7 +381,7 @@ export class WebSpeechService implements OnDestroy {
             ) {
                 this.restartCount++;
                 const delay = Math.min(300 * this.restartCount, 2000);
-                this.restartTimer = setTimeout(() => this.startInternal(), delay);
+                this.restart_timer = setTimeout(() => this.startInternal(), delay);
             } else if (this.restartCount >= this.config.maxRestartAttempts) {
                 this.setError('network', 'Connection is unstable. Please try again.');
                 this.status.set('error');
@@ -420,10 +420,10 @@ export class WebSpeechService implements OnDestroy {
         this.errorMessage.set(message);
     }
 
-    private clearRestartTimer() {
-        if (this.restartTimer) {
-            clearTimeout(this.restartTimer);
-            this.restartTimer = null;
+    private clearRestart_timer() {
+        if (this.restart_timer) {
+            clearTimeout(this.restart_timer);
+            this.restart_timer = null;
         }
     }
 
@@ -459,7 +459,7 @@ export class WebSpeechService implements OnDestroy {
     }
 
     ngOnDestroy() {
-        this.clearRestartTimer();
+        this.clearRestart_timer();
         this.detachHandlers();
         this.onFinalResult$.complete();
     }

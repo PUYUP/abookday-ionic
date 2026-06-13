@@ -17,7 +17,7 @@ export function selectBookId(b: Book): string {
 }
 
 export function sortByStartDate(a: Book, b: Book): number {
-  return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
+  return new Date(b.start_date).getTime() - new Date(a.start_date).getTime();
 }
 
 export const adapter: EntityAdapter<Book> = createEntityAdapter<Book>(

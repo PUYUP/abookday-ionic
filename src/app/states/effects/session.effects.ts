@@ -307,7 +307,7 @@ export class SessionEffects {
     return this.actions$.pipe(
       ofType(SessionActions.loadStreaks),
       mergeMap((action) => {
-        return from(this.appService.loadStreaks(action.startDate, action.endDate)).pipe(
+        return from(this.appService.loadStreaks(action.start_date, action.end_date)).pipe(
           map((res) => SessionActions.loadStreaksSuccess({ result: res })),
           catchError((error) => of(SessionActions.loadStreaksFailure({ error })))
         )

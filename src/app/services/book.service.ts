@@ -51,7 +51,7 @@ export class BookService {
                     return {
                         ...book,
                         coverUrl: URL.createObjectURL(cover),
-                        progressBarColor: book.progressBarColor ?? '#dbeafe'
+                        progress_bar_color: book.progress_bar_color ?? '#dbeafe'
                     };
                 }
             }
@@ -101,7 +101,7 @@ export class BookService {
                     return {
                         ...book,
                         coverUrl: URL.createObjectURL(cover),
-                        progressBarColor: book.progressBarColor ?? '#dbeafe'
+                        progress_bar_color: book.progress_bar_color ?? '#dbeafe'
                     };
                 }
             }
@@ -129,7 +129,7 @@ export class BookService {
         const { limit = 10, offset = 0 } = params || {};
 
         const result = await this.db.query(
-            'SELECT * FROM books ORDER BY startDate DESC LIMIT ? OFFSET ?;',
+            'SELECT * FROM books ORDER BY start_date DESC LIMIT ? OFFSET ?;',
             [limit, offset]
         );
 
@@ -148,7 +148,7 @@ export class BookService {
                     return {
                         ...book,
                         coverUrl: URL.createObjectURL(cover),
-                        progressBarColor: book.progressBarColor ?? '#dbeafe'
+                        progress_bar_color: book.progress_bar_color ?? '#dbeafe'
                     };
                 }
             }
@@ -173,9 +173,9 @@ export class BookService {
      * @returns Promise<Book | null>
      */
     async addBook(data: Book): Promise<Book | null> {
-        const { title, cover, type, pages, status, startDate, endDate, active, progressBarColor } = data;
-        const sql = `INSERT INTO books (title, cover, type, pages, status, startDate, endDate, active, progressBarColor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`;
-        const result = await this.db.run(sql, [title, cover, type, pages, status, startDate, endDate, active, progressBarColor]);
+        const { title, cover, type, pages, status, start_date, end_date, active, progress_bar_color } = data;
+        const sql = `INSERT INTO books (title, cover, type, pages, status, start_date, end_date, active, progress_bar_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+        const result = await this.db.run(sql, [title, cover, type, pages, status, start_date, end_date, active, progress_bar_color]);
         const book = await this.getBookById(Number(result.changes?.lastId));
 
         return book;

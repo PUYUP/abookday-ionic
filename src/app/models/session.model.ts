@@ -16,15 +16,15 @@ export interface SessionListFilter {
     book?: number;
     month?: number;
     year?: number;
-    orderBy?: 'startTime' | 'endTime' | 'secondsRead' | 'id';
+    orderBy?: 'start_time' | 'end_time' | 'seconds_read' | 'id';
     orderDir?: 'ASC' | 'DESC' | 'asc' | 'desc';
 }
 
 export interface DayStreak {
     date: string;           // 'YYYY-MM-DD'
     dayName: string;        // 'eee'
-    secondsRead: number;
-    targetSeconds: number;
+    seconds_read: number;
+    target_seconds: number;
     percentage: number;     // 0–100
     achieved: boolean;      // true jika percentage >= 100
 }

@@ -10,11 +10,11 @@ export interface BookStats {
 export interface SessionDetail extends BookStats {
     title: string;
     author?: string;
-    startTime: Date;
-    endTime: Date;
-    secondsRead: number; // always in seconds
-    fromPage: number;
-    toPage: number;
+    start_time: Date;
+    end_time: Date;
+    seconds_read: number; // always in seconds
+    from_page: number;
+    to_page: number;
 }
 
 export interface StreakDay {
@@ -23,7 +23,7 @@ export interface StreakDay {
     dayName: string;
     progress: number;
     completed: boolean;
-    secondsRead: number;
+    seconds_read: number;
 }
 
 export interface BookListResponse {

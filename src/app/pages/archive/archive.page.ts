@@ -70,7 +70,7 @@ export class ArchivePage implements OnInit {
     timeZone: 'local',
     events: [],
     eventContent: (arg) => {
-      const covers: { coverUrl: string; bookId: string; title: string; progressBarColor: string }[] = arg.event.extendedProps['covers'];
+      const covers: { coverUrl: string; bookId: string; title: string; progress_bar_color: string }[] = arg.event.extendedProps['covers'];
       const isPlaceholder: boolean = arg.event.extendedProps['isPlaceholder'];
       const isSkeleton: boolean = arg.event.extendedProps['isSkeleton'];
       const count = covers.length;
@@ -111,8 +111,8 @@ export class ArchivePage implements OnInit {
           style="
             z-index: ${i};
             width: ${count > 1 ? 'calc(50% - var(--tw-spacing, 0.25rem) * 0.5)' : '100%'};
-            background-color: ${item.progressBarColor};
-            color: ${getTextColor(item.progressBarColor)};
+            background-color: ${item.progress_bar_color};
+            color: ${getTextColor(item.progress_bar_color)};
             font-size: ${count > 1 ? '10px' : '16px'};
           "
           class="tw:aspect-[1/1.4] tw:object-cover tw:cursor-pointer tw:flex tw:items-center tw:justify-center tw:font-bold"
@@ -251,10 +251,10 @@ export class ArchivePage implements OnInit {
     rangeStart: string,
     rangeEnd: string
   ): EventInput[] {
-    const byDate = new Map<string, { coverUrl: string; bookId: string; title: string; progressBarColor: string }[]>();
+    const byDate = new Map<string, { coverUrl: string; bookId: string; title: string; progress_bar_color: string }[]>();
 
     for (const session of sessions) {
-      const date = session.startTime.substring(0, 10);
+      const date = session.start_time.substring(0, 10);
 
       if (!byDate.has(date)) {
         byDate.set(date, []);
@@ -268,7 +268,7 @@ export class ArchivePage implements OnInit {
           coverUrl: session.book.coverUrl as string,
           bookId: String(session.book.id),
           title: session.book.title,
-          progressBarColor: session.book.progressBarColor,
+          progress_bar_color: session.book.progress_bar_color,
         });
       }
     }
@@ -278,7 +278,7 @@ export class ArchivePage implements OnInit {
       const allDates = this.generateDateRange(rangeStart, addDays(this.today, 1).toDateString());
       for (const date of allDates) {
         if (!byDate.has(date)) {
-          byDate.set(date, [{ coverUrl: this.PLACEHOLDER_COVER, bookId: '', title: '', progressBarColor: '' }]);
+          byDate.set(date, [{ coverUrl: this.PLACEHOLDER_COVER, bookId: '', title: '', progress_bar_color: '' }]);
         }
       }
     }

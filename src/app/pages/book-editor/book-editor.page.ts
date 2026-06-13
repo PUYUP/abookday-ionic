@@ -47,7 +47,7 @@ export class BookEditorPage implements OnInit {
     title: new FormControl<string>('', [Validators.required]),
     type: new FormControl<string>('fiction', [Validators.required]),
     pages: new FormControl<number | null>(null, [Validators.required]),
-    progressBarColor: new FormControl<string>('', []),
+    progress_bar_color: new FormControl<string>('', []),
   });
 
   getInitial = getInitials;
@@ -62,7 +62,7 @@ export class BookEditorPage implements OnInit {
           title: action.result.title,
           type: action.result.type,
           pages: action.result.pages,
-          progressBarColor: action.result.progressBarColor,
+          progress_bar_color: action.result.progress_bar_color,
         });
 
         if (action.result.cover) {
@@ -108,10 +108,10 @@ export class BookEditorPage implements OnInit {
     }
 
     // determine progress bar color
-    if (!this.form.value.progressBarColor || this.form.value.progressBarColor == '') {
+    if (!this.form.value.progress_bar_color || this.form.value.progress_bar_color == '') {
       payload = {
         ...payload,
-        progressBarColor: '#a7e6ff'
+        progress_bar_color: '#a7e6ff'
       }
     }
 
@@ -125,8 +125,8 @@ export class BookEditorPage implements OnInit {
       // add
       payload = {
         ...payload,
-        startDate: new Date().toISOString(),
-        endDate: null,
+        start_date: new Date().toISOString(),
+        end_date: null,
         status: 'pending',
         active: true,
       }
@@ -167,7 +167,7 @@ export class BookEditorPage implements OnInit {
       this.textColor.set(textColor);
 
       this.form.patchValue({
-        progressBarColor: hexColor,
+        progress_bar_color: hexColor,
       });
     }
   }

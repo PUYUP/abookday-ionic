@@ -52,11 +52,11 @@ export class ProgressEditorPage implements OnInit {
 
   form: FormGroup = new FormGroup({
     book: new FormControl<number | null>(null, [Validators.required]),
-    fromPage: new FormControl<number | null>(null, [Validators.required]),
-    toPage: new FormControl<number | null>(null, [Validators.required]),
-    secondsRead: new FormControl<number | null>(null, [Validators.required]),
-    secondsReadUnit: new FormControl<string>('minutes', [Validators.required]),
-  }, { validators: this.toPageValidator });
+    from_page: new FormControl<number | null>(null, [Validators.required]),
+    to_page: new FormControl<number | null>(null, [Validators.required]),
+    seconds_read: new FormControl<number | null>(null, [Validators.required]),
+    seconds_readUnit: new FormControl<string>('minutes', [Validators.required]),
+  }, { validators: this.to_pageValidator });
 
   sessionId: string | null = this.route.snapshot.paramMap.get('sessionId');
   today = new Date().toISOString().substring(0, 10);
@@ -77,13 +77,13 @@ export class ProgressEditorPage implements OnInit {
     this.actions$.pipe(takeUntilDestroyed()).subscribe(action => {
       if (action.type === SessionActions.loadSessionByIdSuccess.type) {
         this.form.patchValue({
-          fromPage: action.result.fromPage,
-          toPage: action.result.toPage,
-          secondsRead: action.result.secondsRead / 60,
+          from_page: action.result.from_page,
+          to_page: action.result.to_page,
+          seconds_read: action.result.seconds_read / 60,
           book: action.result.book.id,
         });
 
-        this.selectedDate = action.result.startTime;
+        this.selectedDate = action.result.start_time;
       }
     });
   }
@@ -97,8 +97,8 @@ export class ProgressEditorPage implements OnInit {
       this.selectedDate = dateComing;
     }
 
-    this.form.get('fromPage')?.valueChanges.subscribe(() => this.validateToPage());
-    this.form.get('toPage')?.valueChanges.subscribe(() => this.validateToPage());
+    this.form.get('from_page')?.valueChanges.subscribe(() => this.validateToPage());
+    this.form.get('to_page')?.valueChanges.subscribe(() => this.validateToPage());
 
     if (this.sessionId) {
       this.setFormValue();
@@ -119,13 +119,13 @@ export class ProgressEditorPage implements OnInit {
       this.store.dispatch(SessionActions.loadSessionById({ id: Number(this.sessionId) }));
     } else {
       this.form.patchValue({
-        fromPage: session.fromPage,
-        toPage: session.toPage,
-        secondsRead: session.secondsRead / 60,
+        from_page: session.from_page,
+        to_page: session.to_page,
+        seconds_read: session.seconds_read / 60,
         book: session.book.id,
       });
 
-      this.selectedDate = session.startTime;
+      this.selectedDate = session.start_time;
     }
   }
 
@@ -141,11 +141,11 @@ export class ProgressEditorPage implements OnInit {
     const selectedBook = this.getSelectedBook(books);
 
     if (selectedBook) {
-      const lastReadPage = selectedBook.lastReadPage;
-      if (lastReadPage > 0) {
-        this.form.patchValue({ fromPage: lastReadPage + 1 });
+      const last_read_page = selectedBook.last_read_page;
+      if (last_read_page > 0) {
+        this.form.patchValue({ from_page: last_read_page + 1 });
       } else {
-        this.form.patchValue({ fromPage: 1 });
+        this.form.patchValue({ from_page: 1 });
       }
     }
   }
@@ -154,9 +154,9 @@ export class ProgressEditorPage implements OnInit {
     const { configs, session } = await firstValueFrom(this.cl$);
     const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
 
-    const secondsRead = (this.form.value.secondsReadUnit == 'minutes')
-      ? this.form.value.secondsRead * 60
-      : this.form.value.secondsRead * 60 * 60;
+    const seconds_read = (this.form.value.seconds_readUnit == 'minutes')
+      ? this.form.value.seconds_read * 60
+      : this.form.value.seconds_read * 60 * 60;
 
     const hasTime = /T\d{2}:\d{2}:\d{2}/.test(this.selectedDate);
 
@@ -169,16 +169,16 @@ export class ProgressEditorPage implements OnInit {
       }).toISOString();
     }
 
-    const startTime = subSeconds(this.selectedDate, secondsRead);
+    const start_time = subSeconds(this.selectedDate, seconds_read);
 
     if (this.sessionId) {
       // update
       const payload = {
-        fromPage: this.form.value.fromPage,
-        toPage: this.form.value.toPage,
-        secondsRead: secondsRead,
-        endTime: this.selectedDate.toString(),
-        startTime: startTime.toISOString(),
+        from_page: this.form.value.from_page,
+        to_page: this.form.value.to_page,
+        seconds_read: seconds_read,
+        end_time: this.selectedDate.toString(),
+        start_time: start_time.toISOString(),
       }
 
       this.store.dispatch(SessionActions.updateSession({
@@ -190,12 +190,12 @@ export class ProgressEditorPage implements OnInit {
       // create
       const payload = {
         book: this.form.value.book,
-        fromPage: this.form.value.fromPage,
-        toPage: this.form.value.toPage,
-        secondsRead: secondsRead,
-        endTime: this.selectedDate.toString(),
-        startTime: startTime.toISOString(),
-        targetSeconds: dailyTargetSeconds,
+        from_page: this.form.value.from_page,
+        to_page: this.form.value.to_page,
+        seconds_read: seconds_read,
+        end_time: this.selectedDate.toString(),
+        start_time: start_time.toISOString(),
+        target_seconds: dailyTargetSeconds,
       }
 
       this.store.dispatch(SessionActions.addSession({ payload: payload }));
@@ -228,25 +228,25 @@ export class ProgressEditorPage implements OnInit {
   }
 
   validateToPage() {
-    const fromPage = this.form.get('fromPage')?.value;
-    const toPage = this.form.get('toPage')?.value;
-    const toPageCtrl = this.form.get('toPage');
+    const from_page = this.form.get('from_page')?.value;
+    const to_page = this.form.get('to_page')?.value;
+    const to_pageCtrl = this.form.get('to_page');
 
-    if (fromPage !== null && toPage !== null && toPage < fromPage) {
-      toPageCtrl?.setErrors({ toPageLessThanFromPage: true });
+    if (from_page !== null && to_page !== null && to_page < from_page) {
+      to_pageCtrl?.setErrors({ to_pageLessThanFromPage: true });
     } else {
-      const errors = { ...toPageCtrl?.errors };
-      delete errors['toPageLessThanFromPage'];
-      toPageCtrl?.setErrors(Object.keys(errors).length ? errors : null);
+      const errors = { ...to_pageCtrl?.errors };
+      delete errors['to_pageLessThanFromPage'];
+      to_pageCtrl?.setErrors(Object.keys(errors).length ? errors : null);
     }
   }
 
-  toPageValidator(group: AbstractControl): ValidationErrors | null {
-    const fromPage = group.get('fromPage')?.value;
-    const toPage = group.get('toPage')?.value;
+  to_pageValidator(group: AbstractControl): ValidationErrors | null {
+    const from_page = group.get('from_page')?.value;
+    const to_page = group.get('to_page')?.value;
 
-    if (fromPage !== null && toPage !== null && toPage < fromPage) {
-      return { toPageLessThanFromPage: true };
+    if (from_page !== null && to_page !== null && to_page < from_page) {
+      return { to_pageLessThanFromPage: true };
     }
     return null;
   }

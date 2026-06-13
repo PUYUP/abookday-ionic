@@ -12,14 +12,14 @@ export class EntityUpgradeStatements {
                     type TEXT NOT NULL,
                     pages INTEGER NOT NULL,
                     status TEXT NOT NULL,
-                    startDate TEXT NOT NULL,
-                    endDate TEXT,
-                    lastReadPage INTEGER DEFAULT 0,
-                    lastReadDate DATETIME,
-                    lastSessionId INTEGER,
+                    start_date TEXT NOT NULL,
+                    end_date TEXT,
+                    last_read_page INTEGER DEFAULT 0,
+                    last_read_date DATETIME,
+                    last_session_id INTEGER,
                     progress INTEGER DEFAULT 0,
-                    progressBarColor TEXT,
-                    secondsRead INTEGER DEFAULT 0,
+                    progress_bar_color TEXT,
+                    seconds_read INTEGER DEFAULT 0,
                     active INTEGER DEFAULT 1
                 );
                 `,
@@ -32,12 +32,12 @@ export class EntityUpgradeStatements {
                 CREATE TABLE IF NOT EXISTS sessions(
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     book INTEGER NOT NULL,
-                    fromPage INTEGER NOT NULL,
-                    toPage INTEGER NOT NULL,
-                    startTime DATETIME,
-                    endTime DATETIME,
-                    secondsRead INTEGER,
-                    targetSeconds INTEGER DEFAULT 0
+                    from_page INTEGER NOT NULL,
+                    to_page INTEGER NOT NULL,
+                    start_time DATETIME,
+                    end_time DATETIME,
+                    seconds_read INTEGER,
+                    target_seconds INTEGER DEFAULT 0
                 );
                 `,
             ]
@@ -54,6 +54,15 @@ export class EntityUpgradeStatements {
                 `
                 INSERT INTO configs (key, value) VALUES ('dailyTargetSeconds',  2700);
                 `
+            ]
+        },
+        // ─── v4: tambah kolom synced_at ke semua tabel ─────────────────────────
+        {
+            toVersion: 4,
+            statements: [
+                `ALTER TABLE books    ADD COLUMN synced_at DATETIME DEFAULT NULL;`,
+                `ALTER TABLE sessions ADD COLUMN synced_at DATETIME DEFAULT NULL;`,
+                `ALTER TABLE configs  ADD COLUMN synced_at DATETIME DEFAULT NULL;`,
             ]
         },
     ]

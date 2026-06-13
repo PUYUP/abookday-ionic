@@ -1,7 +1,7 @@
 <ion-split-pane contentId="main-content" when="true">
   <ion-menu contentId="main-content" type="overlay">
     <ion-content class="tw:flex tw:h-full">
-      <div class="tw:flex tw:h-full tw:w-full tw:items-end">
+      <div class="tw:flex tw:h-full tw:w-full tw:justify-between tw:flex-col">
         <ion-list id="inbox-list" class="tw:w-full">
           <ion-menu-toggle auto-hide="true">
             <ion-item button="true" detail="true" routerLink="/settings">
@@ -17,6 +17,15 @@
             </ion-item>
           </ion-menu-toggle>
 
+          <ion-menu-toggle auto-hide="true">
+            <ion-item lines="none" button="true" detail="true" routerLink="/profile">
+              <ion-icon slot="start" name="person-outline"></ion-icon>
+              <ion-label>Profile</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+
+        <ion-list id="inbox-list" class="tw:w-full">
           <ion-menu-toggle auto-hide="true">
             <ion-item lines="none">
               <ion-icon slot="start" name="information-circle-outline"></ion-icon>

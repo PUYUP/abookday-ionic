@@ -5,6 +5,7 @@ import { EntityUpgradeStatements } from '../db/upgrades/entity.upgrade.statement
 import { BookService } from './book.service';
 import { SessionService } from './session.service';
 import { AppService } from './app.service';
+import { BackupService } from './backup.service';
 
 @Injectable()
 export class StorageService {
@@ -18,6 +19,7 @@ export class StorageService {
         private dbVerService: DbnameVersionService,
         private bookService: BookService,
         private sessionService: SessionService,
+        private backupService: BackupService,
         private appService: AppService,
     ) {
         this.versionUpgrades = this.entityUpdStmts.userUpgrades;
@@ -45,11 +47,13 @@ export class StorageService {
         // Serahkan koneksi DB ke BookService
         this.bookService.setDatabase(db);
         this.sessionService.setDatabase(db);
+        this.backupService.setDatabase(db);
         this.appService.setDatabase(db);
 
         await Promise.all([
             this.bookService.getBooks(),
             this.sessionService.getSessions(),
+            this.backupService.getUnsyncedCounts(),
             this.appService.loadAppData(),
             this.appService.loadConfigs(),
         ]);

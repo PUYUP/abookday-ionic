@@ -12,10 +12,11 @@
             class="tw:absolute tw:top-0 tw:bottom-0 tw:left-0 tw:right-0 tw:border-1 tw:border-dashed tw:border-neutral-300 tw:-mt-[32px] tw:rounded-t-2xl"
             [ngStyle]="{'height': 'calc(100% + 32px)'}"></div>
 
-          <div class="tw:w-full tw:rounded-t-2xl tw:relative" [style.background-color]="book.progressBarColor"
+          <div class="tw:w-full tw:rounded-t-2xl tw:relative" [style.background-color]="book.progress_bar_color"
             [ngStyle]="{'height': 'calc(' + book.progress + '% + 32px)'}">
             <div class="tw:text-xs tw:text-center tw:pt-2 tw:font-bold"
-              [style.color]="book.progressBarColor | getTextColor">{{ book.progress | floor:1 | number:'1.1-1' }}%</div>
+              [style.color]="book.progress_bar_color | getTextColor">{{ book.progress | floor:1 | number:'1.1-1' }}%
+            </div>
           </div>
         </div>
       </div>
@@ -38,13 +39,13 @@
     <div class="tw:flex tw:gap-2 tw:justify-between">
       @for(book of cl.graph.result.results; track book.id) {
       <div class="tw:flex tw:flex-col tw:items-center tw:w-12" [routerLink]="['/archive', book.id]">
-        <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full" [style.background-color]="book.progressBarColor">
+        <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full" [style.background-color]="book.progress_bar_color">
           <div class="tw:mt-auto tw:w-full tw:flex-none tw:aspect-[1/1.4]">
             @if (book.cover) {
             <ion-img [src]="book.coverUrl" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
             } @else {
             <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
-              [style.color]="book.progressBarColor | getTextColor">
+              [style.color]="book.progress_bar_color | getTextColor">
               {{ getInitial(book.title) }}
             </div>
             }

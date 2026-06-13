@@ -32,15 +32,15 @@ export const SessionActions = createActionGroup({
     'Update Session Success': props<{ result: SessionResponse, current: SessionResponse }>(),
     'Update Session Failure': props<{ error: Error }>(),
 
-    'Delete Session': props<{ id: number, secondsRead: number, date: string }>(),
-    'Delete Session Success': props<{ id: number, secondsRead: number, date: string }>(),
+    'Delete Session': props<{ id: number, seconds_read: number, date: string }>(),
+    'Delete Session Success': props<{ id: number, seconds_read: number, date: string }>(),
     'Delete Session Failure': props<{ error: unknown }>(),
 
     'Get GPT Book Info': props<{ content: string }>(),
     'Get GPT Book Info Success': props<{ result: BookGPTResponse }>(),
     'Get GPT Book Info Failure': props<{ error: unknown }>(),
 
-    'Load Streaks': props<{ startDate: string; endDate: string }>(),
+    'Load Streaks': props<{ start_date: string; end_date: string }>(),
     'Load Streaks Success': props<{ result: StreakResult }>(),
     'Load Streaks Failure': props<{ error: unknown }>(),
   }

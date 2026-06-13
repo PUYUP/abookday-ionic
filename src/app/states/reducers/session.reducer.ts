@@ -12,7 +12,7 @@ export function selectSessionId(b: SessionResponse): string {
 }
 
 export function sortByEndTime(a: SessionResponse, b: SessionResponse): number {
-  return new Date(b.endTime).getTime() - new Date(a.endTime).getTime();
+  return new Date(b.end_time).getTime() - new Date(a.end_time).getTime();
 }
 
 export const adapter: EntityAdapter<SessionResponse> = createEntityAdapter<SessionResponse>(
@@ -148,17 +148,17 @@ export const sessionReducer = createReducer(
   })),
 
   on(SessionActions.addSessionSuccess, (state, { result }) => {
-    const date = format(result.startTime, 'yyyy-MM-dd');
+    const date = format(result.start_time, 'yyyy-MM-dd');
     const streakDays = state.streaks.result
       ? (state.streaks.result.days ?? [])
         .map((day) => {
           const match = day.date === date;
           if (match) {
-            const percentage = Math.min((result.secondsRead / result.targetSeconds) * 100, 100);
+            const percentage = Math.min((result.seconds_read / result.target_seconds) * 100, 100);
             return {
               ...day,
               percentage: percentage,
-              secondsRead: result.secondsRead,
+              seconds_read: result.seconds_read,
             }
           }
           return day;
@@ -214,17 +214,17 @@ export const sessionReducer = createReducer(
   })),
 
   on(SessionActions.updateSessionSuccess, (state, { result }) => {
-    const date = format(result.startTime, 'yyyy-MM-dd');
+    const date = format(result.start_time, 'yyyy-MM-dd');
     const streakDays = state.streaks.result
       ? (state.streaks.result.days ?? [])
         .map((day) => {
           const match = day.date === date;
           if (match) {
-            const percentage = Math.min((result.secondsRead / result.targetSeconds) * 100, 100);
+            const percentage = Math.min((result.seconds_read / result.target_seconds) * 100, 100);
             return {
               ...day,
               percentage: percentage,
-              secondsRead: result.secondsRead,
+              seconds_read: result.seconds_read,
             }
           }
           return day;
@@ -330,7 +330,7 @@ export const sessionReducer = createReducer(
             return {
               ...day,
               percentage: 0,
-              secondsRead: 0,
+              seconds_read: 0,
             }
           }
           return day;

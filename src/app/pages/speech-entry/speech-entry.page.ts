@@ -96,13 +96,13 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
 
   // preare session
   sessionPayload = {
-    startTime: '',
-    endTime: '',
-    secondsRead: 0,
-    fromPage: 0,
-    toPage: 0,
+    start_time: '',
+    end_time: '',
+    seconds_read: 0,
+    from_page: 0,
+    to_page: 0,
     book: 0,
-    targetSeconds: 0,
+    target_seconds: 0,
   }
 
   getInitial = getInitials;
@@ -122,16 +122,16 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
         // getting book info from gpt
         const title = action.result.title;
         const minutes = action.result.reading_time_minutes;
-        const fromPage = action.result.from_page;
-        const toPage = action.result.to_page;
+        const from_page = action.result.from_page;
+        const to_page = action.result.to_page;
 
-        if (title && minutes && fromPage && toPage) {
+        if (title && minutes && from_page && to_page) {
           this.store.dispatch(BookActions.findBooksByTitle({ title }));
           this.sessionPayload = {
             ...this.sessionPayload,
-            secondsRead: minutes * 60,
-            fromPage: fromPage,
-            toPage: toPage,
+            seconds_read: minutes * 60,
+            from_page: from_page,
+            to_page: to_page,
           }
         }
       }
@@ -147,14 +147,14 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
           const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
 
           // submit session
-          const endTime = new Date();
-          const startTime = subSeconds(endTime, this.sessionPayload.secondsRead);
+          const end_time = new Date();
+          const start_time = subSeconds(end_time, this.sessionPayload.seconds_read);
           this.sessionPayload = {
             ...this.sessionPayload,
             book: Number(books[0].id),
-            endTime: endTime.toISOString(),
-            startTime: startTime.toISOString(),
-            targetSeconds: dailyTargetSeconds,
+            end_time: end_time.toISOString(),
+            start_time: start_time.toISOString(),
+            target_seconds: dailyTargetSeconds,
           }
 
           this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
@@ -490,14 +490,14 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
     const { configs } = await firstValueFrom(this.cl$);
     const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
 
-    const endTime = new Date();
-    const startTime = subSeconds(endTime, this.sessionPayload.secondsRead);
+    const end_time = new Date();
+    const start_time = subSeconds(end_time, this.sessionPayload.seconds_read);
     this.sessionPayload = {
       ...this.sessionPayload,
       book: book.id,
-      endTime: endTime.toISOString(),
-      startTime: startTime.toISOString(),
-      targetSeconds: dailyTargetSeconds
+      end_time: end_time.toISOString(),
+      start_time: start_time.toISOString(),
+      target_seconds: dailyTargetSeconds
     }
 
     this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));

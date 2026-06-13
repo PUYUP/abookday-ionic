@@ -30,14 +30,14 @@
           class="custom-trigger tw:shadow-md tw:rounded-xl tw:border-1 tw:border-neutral-100 tw:px-4 tw:flex tw:py-4 tw:gap-3 tw:items-center tw:pointer-events-none">
           @if (form.value.book) {
           <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]"
-            [style.background-color]="getSelectedBook(cl.graph.result.results)!.progressBarColor">
+            [style.background-color]="getSelectedBook(cl.graph.result.results)!.progress_bar_color">
             @if (getSelectedBook(cl.graph.result.results)!.cover) {
             <ion-img [src]="getSelectedBook(cl.graph.result.results)!.coverUrl"
               class="cover tw:object-cover tw:h-full tw:w-full">
             </ion-img>
             } @else {
             <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
-              [style.color]="getSelectedBook(cl.graph.result.results)!.progressBarColor | getTextColor">
+              [style.color]="getSelectedBook(cl.graph.result.results)!.progress_bar_color | getTextColor">
               {{ getInitial(getSelectedBook(cl.graph.result.results)!.title) }}
             </div>
             }
@@ -46,10 +46,10 @@
             <ion-text class="tw:text-base tw:leading-6 tw:line-clamp-2">{{
               getSelectedBook(cl.graph.result.results)!.title
               }}</ion-text>
-            @if (getSelectedBook(cl.graph.result.results)!.lastReadPage) {
+            @if (getSelectedBook(cl.graph.result.results)!.last_read_page) {
             <ion-text class="tw:text-sm tw:text-neutral-500">
-              Page: {{ getSelectedBook(cl.graph.result.results)!.lastReadPage ?
-              getSelectedBook(cl.graph.result.results)!.lastReadPage + ' of ' +
+              Page: {{ getSelectedBook(cl.graph.result.results)!.last_read_page ?
+              getSelectedBook(cl.graph.result.results)!.last_read_page + ' of ' +
               getSelectedBook(cl.graph.result.results)!.pages : 'Unread' }}
             </ion-text>
             } @else {
@@ -80,12 +80,12 @@
           <mat-option [value]="book.id">
             <div class="tw:flex tw:py-2 tw:gap-3 tw:items-center tw:w-full">
               <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]"
-                [style.background-color]="book.progressBarColor">
+                [style.background-color]="book.progress_bar_color">
                 @if (book.cover) {
                 <ion-img [src]="book.coverUrl" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
                 } @else {
                 <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
-                  [style.color]="book.progressBarColor | getTextColor">
+                  [style.color]="book.progress_bar_color | getTextColor">
                   {{ getInitial(book.title) }}
                 </div>
                 }
@@ -93,8 +93,8 @@
               <div class="tw:block tw:flex-1 tw:flex tw:flex-col">
                 <ion-text class="tw:text-base tw:leading-6">{{ book.title }}</ion-text>
                 <ion-text class="tw:text-sm tw:text-neutral-500">
-                  @if (book.lastReadPage) {
-                  Page: {{ book.lastReadPage ? book.lastReadPage + ' of ' + book.pages : 'Unread' }}
+                  @if (book.last_read_page) {
+                  Page: {{ book.last_read_page ? book.last_read_page + ' of ' + book.pages : 'Unread' }}
                   } @else {
                   Pages: {{ book.pages }}
                   }
@@ -113,7 +113,7 @@
       </div>
 
       <!-- pages error -->
-      @if (form.errors?.['toPageLessThanFromPage'] && form.get('toPage')?.touched) {
+      @if (form.errors?.['to_pageLessThanFromPage'] && form.get('to_page')?.touched) {
       <div class="ion-padding tw:!pb-0">
         <ion-note color="danger" class="tw:text-base">
           Oops! From page can't lower than to page.
@@ -134,7 +134,7 @@
         <div class="tw:flex tw:flex-1 tw:w-full tw:py-4 tw:pt-5">
           <ion-item lines="none">
             <ion-icon name="document-outline" slot="start" class="tw:mr-5"></ion-icon>
-            <ion-input formControlName="fromPage" type="number" label="From page" label-placement="stacked"
+            <ion-input formControlName="from_page" type="number" label="From page" label-placement="stacked"
               placeholder="Page number"></ion-input>
           </ion-item>
         </div>
@@ -144,7 +144,7 @@
         <div class="tw:flex tw:flex-1 tw:w-full tw:py-4 tw:pt-5">
           <ion-item lines="none">
             <ion-icon name="document-outline" slot="start" class="tw:mr-5"></ion-icon>
-            <ion-input formControlName="toPage" type="number" label="To page" label-placement="stacked"
+            <ion-input formControlName="to_page" type="number" label="To page" label-placement="stacked"
               placeholder="Page number"></ion-input>
           </ion-item>
         </div>
@@ -154,7 +154,7 @@
         <div class="tw:flex tw:flex-1 tw:w-full tw:py-4">
           <ion-item lines="none">
             <ion-icon name="stopwatch-outline" slot="start" class="tw:mr-5"></ion-icon>
-            <ion-input formControlName="secondsRead" type="number" label="Duration" label-placement="stacked"
+            <ion-input formControlName="seconds_read" type="number" label="Duration" label-placement="stacked"
               placeholder="Enter value"></ion-input>
           </ion-item>
         </div>
@@ -164,7 +164,7 @@
         <div class="tw:flex tw:flex-1 tw:w-full tw:py-4">
           <ion-item lines="none" class="tw:w-full">
             <ion-icon name="cube-outline" slot="start" class="tw:mr-5"></ion-icon>
-            <ion-select formControlName="secondsReadUnit" label="Duration unit" label-placement="stacked"
+            <ion-select formControlName="seconds_readUnit" label="Duration unit" label-placement="stacked"
               class="tw:w-full" placeholder="Select">
               <ion-select-option value="minutes">Minutes</ion-select-option>
               <ion-select-option value="hours">Hours</ion-select-option>

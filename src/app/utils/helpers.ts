@@ -4,7 +4,7 @@ export default function groupByDate(sessions: any[]) {
     const groups = new Map<string, any[]>();
 
     for (const session of sessions) {
-        const date = new Date(session.endTime);
+        const date = new Date(session.end_time);
         let label: string;
 
         if (isToday(date)) {
@@ -24,7 +24,7 @@ export default function groupByDate(sessions: any[]) {
     return Array.from(groups.entries()).map(([label, items]) => ({
         label,
         items,
-        totalSeconds: items.reduce((sum, s) => sum + s.secondsRead, 0)
+        totalSeconds: items.reduce((sum, s) => sum + s.seconds_read, 0)
     }));
 }
 

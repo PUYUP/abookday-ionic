@@ -97,8 +97,8 @@ export class BookDetailPage implements OnInit {
                 if (this.selectedSession) {
                   this.store.dispatch(SessionActions.deleteSession({
                     id: Number(this.selectedSession.id),
-                    secondsRead: this.selectedSession.secondsRead,
-                    date: format(this.selectedSession.startTime, 'yyyy-MM-dd'),
+                    seconds_read: this.selectedSession.seconds_read,
+                    date: format(this.selectedSession.start_time, 'yyyy-MM-dd'),
                   }));
                   this.selectedSession = null;
                 }
@@ -181,8 +181,8 @@ export class BookDetailPage implements OnInit {
   private groupByDay(sessions: SessionResponse[]): Record<string, number> {
     const grouped: Record<string, number> = {};
     sessions.forEach((s) => {
-      const day = this.getDayKey(s.endTime);
-      grouped[day] = (grouped[day] || 0) + s.secondsRead;
+      const day = this.getDayKey(s.end_time);
+      grouped[day] = (grouped[day] || 0) + s.seconds_read;
     });
     return grouped;
   }
