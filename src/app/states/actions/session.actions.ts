@@ -10,6 +10,10 @@ export const SessionActions = createActionGroup({
     'Load Sessions Success': props<{ result: SessionListResponse }>(),
     'Load Sessions Failure': props<{ error: unknown }>(),
 
+    'Load Session By Id': props<{ id: number }>(),
+    'Load Session By Id Success': props<{ result: SessionResponse }>(),
+    'Load Session By Id Failure': props<{ error: unknown }>(),
+
     'Load Sessions By Book Id': props<{ params: SessionListFilter }>(),
     'Load Sessions By Book Id Success': props<{ result: SessionListResponse }>(),
     'Load Sessions By Book Id Failure': props<{ error: unknown }>(),
@@ -23,6 +27,10 @@ export const SessionActions = createActionGroup({
     'Add Session': props<{ payload: Session }>(),
     'Add Session Success': props<{ result: SessionResponse }>(),
     'Add Session Failure': props<{ error: Error }>(),
+
+    'Update Session': props<{ id: number, updates: Partial<Session>, current: SessionResponse }>(),
+    'Update Session Success': props<{ result: SessionResponse, current: SessionResponse }>(),
+    'Update Session Failure': props<{ error: Error }>(),
 
     'Delete Session': props<{ id: number, secondsRead: number }>(),
     'Delete Session Success': props<{ id: number, secondsRead: number }>(),

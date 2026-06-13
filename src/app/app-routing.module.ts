@@ -44,7 +44,7 @@ const routes: Routes = [
         loadComponent: () => import('./pages/progress-editor/progress-editor.page').then(p => p.ProgressEditorPage),
       },
       {
-        path: ':bookId',
+        path: ':sessionId',
         loadComponent: () => import('./pages/progress-editor/progress-editor.page').then(p => p.ProgressEditorPage),
       }
     ]

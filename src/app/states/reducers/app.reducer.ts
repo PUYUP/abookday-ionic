@@ -88,6 +88,21 @@ export const appReducer = createReducer(
     };
   }),
 
+  // liisten update session
+  on(SessionActions.updateSessionSuccess, (state, { result, current }) => {
+    return {
+      ...state,
+      app: {
+        ...state.app,
+        result: {
+          ...state.app?.result!,
+          todaySecondsRead: state.app?.result!.todaySecondsRead - current.secondsRead + result.secondsRead,
+          totalSecondsRead: state.app?.result!.totalSecondsRead - current.secondsRead + result.secondsRead,
+        }
+      }
+    };
+  }),
+
   // listen add book
   on(BookActions.addBookSuccess, (state, { result }) => {
     return {

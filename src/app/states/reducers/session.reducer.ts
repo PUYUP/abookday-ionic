@@ -30,6 +30,12 @@ export interface SessionState extends EntityState<SessionResponse> {
     error: unknown;
   }
 
+  update: {
+    result: SessionResponse | null;
+    loading: boolean;
+    error: unknown;
+  }
+
   delete: {
     result: null;
     loading: boolean;
@@ -66,6 +72,12 @@ export const initialState: SessionState = adapter.getInitialState({
   selectedSessionId: null,
 
   add: {
+    result: null,
+    loading: false,
+    error: null
+  },
+
+  update: {
     result: null,
     loading: false,
     error: null
@@ -138,6 +150,86 @@ export const sessionReducer = createReducer(
   on(SessionActions.addSessionFailure, (state, { error }) => ({
     ...state,
     add: {
+      result: null,
+      loading: false,
+      error
+    }
+  })),
+
+
+  // ------------
+  // update session
+  // ------------
+  on(SessionActions.updateSession, (state) => ({
+    ...state,
+    update: {
+      result: null,
+      loading: true,
+      error: null
+    }
+  })),
+
+  on(SessionActions.updateSessionSuccess, (state, { result }) => {
+    return adapter.updateOne({ id: String(result.id), changes: result }, {
+      ...state,
+      update: {
+        result,
+        loading: false,
+        error: null
+      },
+      bookSessions: {
+        ...state.bookSessions,
+        result: {
+          ...state.bookSessions.result,
+          results: state.bookSessions.result.results.map((session) => session.id === result.id ? result : session)
+        }
+      },
+      calendarSessions: {
+        ...state.calendarSessions,
+        result: {
+          ...state.calendarSessions.result,
+          results: state.calendarSessions.result.results.map((session) => session.id === result.id ? result : session)
+        }
+      }
+    });
+  }),
+
+  on(SessionActions.updateSessionFailure, (state, { error }) => ({
+    ...state,
+    update: {
+      result: null,
+      loading: false,
+      error
+    }
+  })),
+
+
+  // ------------
+  // load session by id
+  // ------------
+  on(SessionActions.loadSessionById, (state) => ({
+    ...state,
+    load: {
+      result: null,
+      loading: true,
+      error: null
+    }
+  })),
+
+  on(SessionActions.loadSessionByIdSuccess, (state, { result }) => {
+    return adapter.setOne(result, {
+      ...state,
+      load: {
+        result,
+        loading: false,
+        error: null
+      }
+    });
+  }),
+
+  on(SessionActions.loadSessionByIdFailure, (state, { error }) => ({
+    ...state,
+    load: {
       result: null,
       loading: false,
       error

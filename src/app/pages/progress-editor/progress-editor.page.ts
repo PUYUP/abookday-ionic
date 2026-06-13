@@ -1,11 +1,11 @@
-import { CommonModule, DecimalPipe } from '@angular/common';
+import { CommonModule, DecimalPipe, JsonPipe } from '@angular/common';
 import { Component, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { IonicModule, IonModal, NavController } from '@ionic/angular';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { BookListFilter } from 'src/app/models/book.models';
-import { combineLatest, firstValueFrom, map } from 'rxjs';
+import { combineLatest, firstValueFrom, map, take } from 'rxjs';
 import { select, Store } from '@ngrx/store';
 import { selectBooksGraph } from 'src/app/states/selectors/book.selectors';
 import { BookActions } from 'src/app/states/actions/book.actions';
@@ -16,8 +16,9 @@ import { FloorPipe } from 'src/app/pipes/floor.pipe';
 import { getInitials } from 'src/app/utils/helpers';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { selectConfigs } from 'src/app/states/selectors/app.selectors';
+import { selectCurrentSession } from 'src/app/states/selectors/session.selectors';
+import { Actions } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { aC } from 'node_modules/@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'app-progress-editor',
@@ -34,6 +35,7 @@ import { aC } from 'node_modules/@fullcalendar/core/internal-common';
     FloorPipe,
     DecimalPipe,
     GetTextColorPipe,
+    JsonPipe,
   ]
 })
 export class ProgressEditorPage implements OnInit {
@@ -43,6 +45,7 @@ export class ProgressEditorPage implements OnInit {
   store = inject(Store);
   navCtrl = inject(NavController);
   route = inject(ActivatedRoute);
+  actions$ = inject(Actions);
 
   getInitial = getInitials;
   showToolbarShadow: WritableSignal<boolean> = signal(false);
@@ -56,6 +59,7 @@ export class ProgressEditorPage implements OnInit {
     secondsReadUnit: new FormControl<string>('minutes', [Validators.required]),
   }, { validators: this.toPageValidator });
 
+  sessionId: string | null = this.route.snapshot.paramMap.get('sessionId');
   today = new Date().toISOString().substring(0, 10);
   filter: BookListFilter = {
     limit: 6,
@@ -65,11 +69,23 @@ export class ProgressEditorPage implements OnInit {
   cl$ = combineLatest({
     graph: this.store.pipe(select(selectBooksGraph)),
     configs: this.store.pipe(select(selectConfigs)),
+    session: this.store.pipe(select(selectCurrentSession(this.sessionId!)))
   }).pipe(
-    map(({ graph, configs }) => ({ graph, configs }))
+    map(({ graph, configs, session }) => ({ graph, configs, session }))
   );
 
-  constructor() { }
+  constructor() {
+    this.actions$.pipe(takeUntilDestroyed()).subscribe(action => {
+      if (action.type === SessionActions.loadSessionByIdSuccess.type) {
+        this.form.patchValue({
+          fromPage: action.result.fromPage,
+          toPage: action.result.toPage,
+          secondsRead: action.result.secondsRead / 60,
+          book: action.result.book.id,
+        });
+      }
+    });
+  }
 
   ngOnInit() {
     this.store.dispatch(BookActions.loadBooksGraph({ params: this.filter }));
@@ -82,6 +98,10 @@ export class ProgressEditorPage implements OnInit {
 
     this.form.get('fromPage')?.valueChanges.subscribe(() => this.validateToPage());
     this.form.get('toPage')?.valueChanges.subscribe(() => this.validateToPage());
+
+    if (this.sessionId) {
+      this.setFormValue();
+    }
   }
 
   ionViewDidEnter() {
@@ -90,6 +110,20 @@ export class ProgressEditorPage implements OnInit {
 
   ngOnDestroy() {
     this.showToolbarShadow.set(false);
+  }
+
+  async setFormValue() {
+    const { session } = await firstValueFrom(this.cl$);
+    if (!session) {
+      this.store.dispatch(SessionActions.loadSessionById({ id: Number(this.sessionId) }));
+    } else {
+      this.form.patchValue({
+        fromPage: session.fromPage,
+        toPage: session.toPage,
+        secondsRead: session.secondsRead / 60,
+        book: session.book.id,
+      });
+    }
   }
 
   getSelectedBook(books: Book[]) {
@@ -114,7 +148,7 @@ export class ProgressEditorPage implements OnInit {
   }
 
   async onSubmit() {
-    const { configs } = await firstValueFrom(this.cl$);
+    const { configs, session } = await firstValueFrom(this.cl$);
     const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
 
     const secondsRead = (this.form.value.secondsReadUnit == 'minutes')
@@ -134,17 +168,35 @@ export class ProgressEditorPage implements OnInit {
 
     const startTime = subSeconds(this.selectedDate, secondsRead);
 
-    const payload = {
-      book: this.form.value.book,
-      fromPage: this.form.value.fromPage,
-      toPage: this.form.value.toPage,
-      secondsRead: secondsRead,
-      endTime: this.selectedDate.toString(),
-      startTime: startTime.toISOString(),
-      targetSeconds: dailyTargetSeconds,
-    }
+    if (this.sessionId) {
+      // update
+      const payload = {
+        fromPage: this.form.value.fromPage,
+        toPage: this.form.value.toPage,
+        secondsRead: secondsRead,
+        endTime: this.selectedDate.toString(),
+        startTime: startTime.toISOString(),
+      }
 
-    this.store.dispatch(SessionActions.addSession({ payload: payload }));
+      this.store.dispatch(SessionActions.updateSession({
+        id: Number(this.sessionId),
+        updates: payload,
+        current: session!,
+      }));
+    } else {
+      // create
+      const payload = {
+        book: this.form.value.book,
+        fromPage: this.form.value.fromPage,
+        toPage: this.form.value.toPage,
+        secondsRead: secondsRead,
+        endTime: this.selectedDate.toString(),
+        startTime: startTime.toISOString(),
+        targetSeconds: dailyTargetSeconds,
+      }
+
+      this.store.dispatch(SessionActions.addSession({ payload: payload }));
+    }
 
     // back to prev page
     this.navCtrl.back();

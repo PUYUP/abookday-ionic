@@ -216,10 +216,25 @@ export class SessionService {
      * @param active number
      * @returns Promise<void>
      */
-    async updateSessionById(id: string, active: number): Promise<void> {
-        const sql = `UPDATE sessions SET active = ? WHERE id = ?`;
-        await this.db.run(sql, [active, id]);
-        await this.getSessions();
+    async updateSessionById(id: number, updates: {
+        book?: number;
+        fromPage?: number;
+        toPage?: number;
+        startTime?: string;
+        endTime?: string;
+        secondsRead?: number;
+        targetSeconds?: number;
+    }): Promise<SessionResponse | null> {
+        const fields = Object.keys(updates).filter(key => updates[key as keyof typeof updates] !== undefined);
+
+        if (fields.length === 0) return null;
+
+        const setClauses = fields.map(field => `${field} = ?`).join(', ');
+        const values = fields.map(field => updates[field as keyof typeof updates]);
+
+        const sql = `UPDATE sessions SET ${setClauses} WHERE id = ?`;
+        await this.db.run(sql, [...values, id]);
+        return this.getSessionById(id);
     }
 
     /**

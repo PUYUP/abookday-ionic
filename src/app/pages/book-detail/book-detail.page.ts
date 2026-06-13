@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, ElementRef, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AlertController, IonActionSheet, IonicModule, NavController } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
 import { combineLatest, map, Observable } from 'rxjs';
@@ -38,6 +38,7 @@ export class BookDetailPage implements OnInit {
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   route = inject(ActivatedRoute);
+  router = inject(Router);
   store = inject(Store);
   actions$ = inject(Actions);
   destroyRef = inject(DestroyRef);
@@ -66,6 +67,15 @@ export class BookDetailPage implements OnInit {
     {
       icon: 'pencil-outline',
       text: 'Edit',
+      handler: () => {
+        if (this.selectedSession) {
+          this.router.navigate(['progress-editor', this.selectedSession.id], {
+            queryParams: {
+              book: this.bookId,
+            }
+          });
+        }
+      }
     },
     {
       icon: 'trash-outline',

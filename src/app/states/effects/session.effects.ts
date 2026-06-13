@@ -56,6 +56,79 @@ export class SessionEffects {
 
 
   // --------
+  // update session
+  // --------
+  updateSession$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.updateSession),
+      mergeMap((action) => {
+        return from(this.sessionService.updateSessionById(action.id, action.updates)).pipe(
+          map((res) => SessionActions.updateSessionSuccess({ result: res as SessionResponse, current: action.current })),
+          catchError((error) => of(SessionActions.updateSessionFailure({ error })))
+        )
+      })
+    )
+  });
+
+  updateSessionSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.updateSessionSuccess),
+      tap((action) => {
+        console.log('Update session success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  updateSessionFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.updateSessionFailure),
+      tap(async ({ error }) => {
+        console.log('Update session failure:', { error });
+        await Toast.show({
+          text: error.message,
+          duration: 'short',
+          position: 'bottom',
+        });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // --------
+  // load session by id
+  // --------
+  loadSessionById$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadSessionById),
+      mergeMap((action) => {
+        return from(this.sessionService.getSessionById(action.id)).pipe(
+          map((res) => SessionActions.loadSessionByIdSuccess({ result: res as SessionResponse })),
+          catchError((error) => of(SessionActions.loadSessionByIdFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadSessionByIdSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadSessionByIdSuccess),
+      tap((action) => {
+        console.log('Load session by id success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadSessionByIdFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.loadSessionByIdFailure),
+      tap((action) => {
+        console.log('Load session by id failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // --------
   // delete session
   // --------
   deleteSession$ = createEffect(() => {
