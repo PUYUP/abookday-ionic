@@ -79,6 +79,17 @@
   </div>
 </ion-content>
 
+@if (bookId) {
+<ion-footer class="ion-no-border ion-padding">
+  <div class="tw:flex tw:justify-center">
+    <ion-button fill="clear" shape="round" color="danger" (click)="deleteBook()">
+      <ion-icon name="trash-outline" slot="start"></ion-icon>
+      <ion-text>Delete</ion-text>
+    </ion-button>
+  </div>
+</ion-footer>
+}
+
 <!-- modal for bar color picker -->
 <ion-modal #colorPickerModal class="tight-modal" [backdropDismiss]="false" (didDismiss)="colorPickerDimissed($event)">
   <ng-template>

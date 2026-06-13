@@ -333,7 +333,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
       lang: this.selectedLang(),
       continuous: true,
       interimResults: true,
-      autoRestart: true,
+      autoRestart: false,
       maxRestartAttempts: 5,
       minConfidence: 0,
     };
@@ -362,7 +362,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
         lang: this.selectedLang(),
         continuous: true,
         interimResults: true,
-        autoRestart: true,
+        autoRestart: false,
         maxRestartAttempts: 5,
         minConfidence: 0,
       });

@@ -211,7 +211,7 @@ export class BookService {
      * @param id string
      * @returns Promise<void>
      */
-    async deleteBookById(id: string): Promise<void> {
+    async deleteBookById(id: number): Promise<void> {
         const sql = `DELETE FROM books WHERE id = ?`;
         await this.db.run(sql, [id]);
         await this.getBooks();

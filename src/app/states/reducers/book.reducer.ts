@@ -43,7 +43,7 @@ export interface BookState extends EntityState<Book> {
   }
 
   delete: {
-    result: null;
+    result: number;
     loading: boolean;
     error: unknown;
   }
@@ -90,7 +90,7 @@ export const initialState: BookState = adapter.getInitialState({
   },
 
   delete: {
-    result: null,
+    result: 0,
     loading: false,
     error: null
   },
@@ -213,6 +213,48 @@ export const bookReducer = createReducer(
       ...state,
       update: {
         ...state.update,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
+
+  // ----------
+  // delete book
+  // ----------
+  on(BookActions.deleteBook, (state) => {
+    return {
+      ...state,
+      delete: {
+        ...state.delete,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.deleteBookSuccess, (state, { id }) => {
+    return {
+      ...adapter.removeOne(id.toString(), state),
+      delete: {
+        ...state.delete,
+        loading: false,
+        result: id,
+      },
+      loadGraph: {
+        ...state.loadGraph,
+        result: {
+          ...state.loadGraph.result,
+          results: state.loadGraph.result.results.filter((book) => book.id !== id),
+        }
+      }
+    }
+  }),
+  on(BookActions.deleteBookFailure, (state, { error }) => {
+    return {
+      ...state,
+      delete: {
+        ...state.delete,
         loading: false,
         error: error,
       }

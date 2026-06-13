@@ -64,7 +64,7 @@ export class ArchivePage implements OnInit {
     initialView: 'dayGridMonth',
     plugins: [dayGridPlugin],
     validRange: {
-      end: addDays(this.today, 1),
+      end: addDays(this.today, 0),
     },
     height: 'auto',
     timeZone: 'local',
@@ -155,8 +155,8 @@ export class ArchivePage implements OnInit {
       }
     },
     datesSet: (info) => {
-      this.currentRangeStart = subDays(info.view.currentStart, 1).toISOString().substring(0, 10);
-      this.currentRangeEnd = addDays(info.view.currentEnd, 1).toISOString().substring(0, 10);
+      this.currentRangeStart = addDays(info.view.currentStart, 1).toISOString().substring(0, 10);
+      this.currentRangeEnd = addDays(info.view.currentEnd, 0).toISOString().substring(0, 10);
 
       // Langsung tampilkan skeleton di semua cell sebelum fetch data
       const skeletonEvents = this.generateSkeletonEvents(
@@ -275,7 +275,7 @@ export class ArchivePage implements OnInit {
 
     // Tanggal tanpa sesi → tampilkan tombol "add"
     if (rangeStart && rangeEnd) {
-      const allDates = this.generateDateRange(rangeStart, this.today);
+      const allDates = this.generateDateRange(rangeStart, addDays(this.today, 1).toDateString());
       for (const date of allDates) {
         if (!byDate.has(date)) {
           byDate.set(date, [{ coverUrl: this.PLACEHOLDER_COVER, bookId: '', title: '', progressBarColor: '' }]);

@@ -80,6 +80,40 @@ export class BookEffects {
 
 
   // --------
+  // delete book
+  // --------
+  deleteBook$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.deleteBook),
+      mergeMap((action) => {
+        return from(this.bookService.deleteBookById(action.id)).pipe(
+          map((res) => BookActions.deleteBookSuccess({ id: action.id })),
+          catchError((error) => of(BookActions.deleteBookFailure({ error })))
+        )
+      })
+    )
+  });
+
+  deleteBookSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.deleteBookSuccess),
+      tap((action) => {
+        console.log('Delete book success:', action.id);
+      })
+    )
+  }, { dispatch: false });
+
+  deleteBookFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.deleteBookFailure),
+      tap((action) => {
+        console.log('Delete book failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // --------
   // load books
   // --------
   loadBooks$ = createEffect(() => {

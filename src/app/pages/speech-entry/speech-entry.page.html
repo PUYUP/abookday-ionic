@@ -94,6 +94,10 @@
 
 <ion-footer class="ion-no-border ion-padding">
   <div class="tw:flex tw:gap-4 tw:justify-center">
+    <ion-button color="light" (click)="reset()" [disabled]="!hasContent()" shape="round" size="large">
+      <ion-icon name="trash-outline" slot="icon-only" />
+    </ion-button>
+
     <ion-button color="success" (click)="restart()" shape="round" size="large" [disabled]="isListening()">
       <ion-icon name="mic" slot="icon-only" />
     </ion-button>

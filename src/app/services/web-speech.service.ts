@@ -307,27 +307,29 @@ export class WebSpeechService implements OnDestroy {
 
     private onResult(event: any) {
         this.ngZone.run(() => {
-            let newFinal = '';
+            let finalText = '';
             let interim = '';
 
-            for (let i = event.resultIndex; i < event.results.length; i++) {
+            // Iterate ALL results from index 0 (not event.resultIndex)
+            // because the API sends the full accumulated transcript each time
+            for (let i = 0; i < event.results.length; i++) {
                 const result = event.results[i];
                 const best = result[0];
 
                 if (result.isFinal) {
                     const confidence = best.confidence ?? 1;
                     if (confidence >= this.config.minConfidence) {
-                        newFinal += best.transcript;
+                        finalText += (finalText ? ' ' : '') + best.transcript.trim();
                     }
                 } else {
-                    // Pick the best alternative for interim
                     interim += best.transcript;
                 }
             }
 
-            if (newFinal) {
-                this.appendFinal(newFinal);
-                this.onFinalResult$.next(newFinal.trim());
+            // Replace entirely — don't append
+            if (finalText) {
+                this.finalTranscript.set(finalText);
+                this.onFinalResult$.next(finalText.trim());
             }
 
             this.interimTranscript.set(interim.trim());
@@ -367,16 +369,18 @@ export class WebSpeechService implements OnDestroy {
 
             const inErrorState = this.status() === 'error';
 
+            // Add explicit autoRestart guard
+            if (!this.config.autoRestart) {
+                this.status.set('idle');
+                return;
+            }
+
             if (
-                this.config.autoRestart &&
                 !inErrorState &&
                 this.restartCount < this.config.maxRestartAttempts
             ) {
                 this.restartCount++;
                 const delay = Math.min(300 * this.restartCount, 2000);
-                console.log(
-                    `[WebSpeech] auto-restart ${this.restartCount}/${this.config.maxRestartAttempts} in ${delay}ms`
-                );
                 this.restartTimer = setTimeout(() => this.startInternal(), delay);
             } else if (this.restartCount >= this.config.maxRestartAttempts) {
                 this.setError('network', 'Connection is unstable. Please try again.');

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, ElementRef, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule, NavController } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
 import { combineLatest, map, Observable } from 'rxjs';
 import { FloorPipe } from 'src/app/pipes/floor.pipe';
@@ -40,6 +40,7 @@ export class BookDetailPage implements OnInit {
   store = inject(Store);
   actions$ = inject(Actions);
   destroyRef = inject(DestroyRef);
+  navCtrl = inject(NavController);
 
   bookId: string | null = this.route.snapshot.paramMap.get('bookId');
   showChart: WritableSignal<boolean> = signal(false);
@@ -75,6 +76,8 @@ export class BookDetailPage implements OnInit {
         setTimeout(() => {
           if (action.result.count > 1) {
             this.renderChart(action.result.results);
+          } else {
+            this.showChart.set(false);
           }
         }, 250)
       }
@@ -152,6 +155,7 @@ export class BookDetailPage implements OnInit {
 
     const grouped = this.groupByDay(sessions);
     const days = Object.keys(grouped).sort();
+
     const minuteData = days.map((d) => Math.round(grouped[d] / 60));
     const labels = days.map((d) => {
       const [, m, day] = d.split('-');

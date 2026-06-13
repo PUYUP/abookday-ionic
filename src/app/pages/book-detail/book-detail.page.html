@@ -72,9 +72,10 @@
       <!-- sessions data -->
       @if (cl.sessions.length > 0) {
       <!-- draw session chart -->
-      <div class="tw:block tw:mt-6 tw:mb-6 tw:h-40 tw:relative tw:px-2">
+      <div class="tw:block tw:mt-6 tw:mb-6 tw:relative tw:px-2"
+        [style.height.px]="(showChart() || cl.sessions.length > 1) ? 160 : 0">
         <canvas #chartCanvas id="chartCanvas"></canvas>
-        @if (!showChart()) {
+        @if (!showChart() && cl.sessions.length > 1) {
         <div
           class="tw:absolute tw:top-0 tw:right-0 tw:left-0 tw:bottom-0 tw:bg-white tw:z-30 tw:flex tw:items-center tw:justify-center">
           <ion-spinner></ion-spinner>
@@ -99,7 +100,7 @@
 
             <!-- Items -->
             @for (session of group.items; track session.id; let last = $last) {
-            <ion-item [lines]="last ? 'none' : 'none'">
+            <ion-item [lines]="last ? 'none' : 'none'" [button]="true">
               <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5 tw:aspect-[1/1.4]"
                 [style.background-color]="session.book.progressBarColor">
                 @if(session.book.cover) {

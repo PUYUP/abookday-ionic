@@ -66,7 +66,7 @@ export const appReducer = createReducer(
         ...state.app,
         result: {
           ...state.app?.result!,
-          totalSecondsRead: state.app?.result!.totalSecondsRead + result.secondsRead
+          todaySecondsRead: state.app?.result!.todaySecondsRead + result.secondsRead
         }
       }
     };

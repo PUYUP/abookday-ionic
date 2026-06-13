@@ -2,7 +2,7 @@
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { IonicModule, NavController } from '@ionic/angular';
+import { AlertController, IonicModule, NavController } from '@ionic/angular';
 import { Store } from '@ngrx/store';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { BookState } from 'src/app/states/reducers/book.reducer';
@@ -34,6 +34,7 @@ export class BookEditorPage implements OnInit {
   store = inject(Store<BookState>);
   coverService = inject(CoverDbService);
   navCtrl = inject(NavController);
+  alertCtrl = inject(AlertController);
   route = inject(ActivatedRoute);
   actions$ = inject(Actions);
 
@@ -93,9 +94,7 @@ export class BookEditorPage implements OnInit {
    * Submit the form
    */
   async onSubmit() {
-    let payload = {
-      ...this.form.value,
-    };
+    let payload = { ...this.form.value };
 
     if (this.coverBlob) {
       // save cover first
@@ -105,6 +104,14 @@ export class BookEditorPage implements OnInit {
       payload = {
         ...payload,
         cover: coverId,
+      }
+    }
+
+    // determine progress bar color
+    if (!this.form.value.progressBarColor || this.form.value.progressBarColor == '') {
+      payload = {
+        ...payload,
+        progressBarColor: '#a7e6ff'
       }
     }
 
@@ -163,6 +170,29 @@ export class BookEditorPage implements OnInit {
         progressBarColor: hexColor,
       });
     }
+  }
+
+  /**
+   * Delete book
+   */
+  async deleteBook() {
+    const alert = await this.alertCtrl.create({
+      header: 'Delete Confirmation',
+      message: 'This action cannot be undone.',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: () => {
+            this.store.dispatch(BookActions.deleteBook({ id: Number(this.bookId) }));
+            this.navCtrl.pop().then(() => this.navCtrl.pop());
+          }
+        },
+      ],
+    });
+
+    await alert.present();
   }
 
 }
