@@ -1,20 +1,30 @@
 <ion-split-pane contentId="main-content">
   <ion-menu contentId="main-content" type="overlay">
     <ion-content class="tw:flex tw:h-full">
-      <ion-list id="inbox-list">
-        <ion-menu-toggle auto-hide="true">
-          <ion-item button="true" detail="true" routerLink="/settings">
-            <ion-icon slot="start" name="settings-outline"></ion-icon>
-            <ion-label>Settings</ion-label>
-          </ion-item>
-        </ion-menu-toggle>
+      <div class="tw:flex tw:h-full tw:w-full tw:items-end">
+        <ion-list id="inbox-list" class="tw:w-full">
+          <ion-menu-toggle auto-hide="true">
+            <ion-item button="true" detail="true" routerLink="/settings">
+              <ion-icon slot="start" name="settings-outline"></ion-icon>
+              <ion-label>Settings</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
 
-        <ion-item lines="none">
-          <ion-icon slot="start" name="information-circle-outline"></ion-icon>
-          <ion-label>About</ion-label>
-        </ion-item>
+          <ion-menu-toggle auto-hide="true">
+            <ion-item>
+              <ion-icon slot="start" name="file-tray-stacked-outline"></ion-icon>
+              <ion-label>Backup</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
 
-      </ion-list>
+          <ion-menu-toggle auto-hide="true">
+            <ion-item lines="none">
+              <ion-icon slot="start" name="information-circle-outline"></ion-icon>
+              <ion-label>About</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+      </div>
     </ion-content>
   </ion-menu>
 

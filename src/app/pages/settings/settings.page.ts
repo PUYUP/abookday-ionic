@@ -3,7 +3,7 @@ import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule, NavController } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
 import { combineLatest, map } from 'rxjs';
 import { AppActions } from 'src/app/states/actions/app.actions';
@@ -25,6 +25,7 @@ import { selectConfigs } from 'src/app/states/selectors/app.selectors';
 export class SettingsPage implements OnInit {
 
   store = inject(Store);
+  navCtrl = inject(NavController);
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   form: FormGroup = new FormGroup({
@@ -58,7 +59,11 @@ export class SettingsPage implements OnInit {
   }
 
   onSubmit() {
-    this.store.dispatch(AppActions.updateConfigs({ updates: { dailyTargetSeconds: this.form.value.dailyTargetSeconds * 60 } }))
+    this.store.dispatch(AppActions.updateConfigs({
+      updates: { dailyTargetSeconds: this.form.value.dailyTargetSeconds * 60 }
+    }));
+
+    this.navCtrl.back();
   }
 
 }
