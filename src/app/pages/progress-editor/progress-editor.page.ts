@@ -15,6 +15,9 @@ import { add, addHours, subSeconds } from 'date-fns';
 import { FloorPipe } from 'src/app/pipes/floor.pipe';
 import { getInitials } from 'src/app/utils/helpers';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
+import { selectConfigs } from 'src/app/states/selectors/app.selectors';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { aC } from 'node_modules/@fullcalendar/core/internal-common';
 
 @Component({
   selector: 'app-progress-editor',
@@ -61,8 +64,9 @@ export class ProgressEditorPage implements OnInit {
 
   cl$ = combineLatest({
     graph: this.store.pipe(select(selectBooksGraph)),
+    configs: this.store.pipe(select(selectConfigs)),
   }).pipe(
-    map(({ graph }) => ({ graph }))
+    map(({ graph, configs }) => ({ graph, configs }))
   );
 
   constructor() { }
@@ -109,7 +113,10 @@ export class ProgressEditorPage implements OnInit {
     }
   }
 
-  onSubmit() {
+  async onSubmit() {
+    const { configs } = await firstValueFrom(this.cl$);
+    const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
+
     const secondsRead = (this.form.value.secondsReadUnit == 'minutes')
       ? this.form.value.secondsRead * 60
       : this.form.value.secondsRead * 60 * 60;
@@ -134,6 +141,7 @@ export class ProgressEditorPage implements OnInit {
       secondsRead: secondsRead,
       endTime: this.selectedDate.toString(),
       startTime: startTime.toISOString(),
+      targetSeconds: dailyTargetSeconds,
     }
 
     this.store.dispatch(SessionActions.addSession({ payload: payload }));

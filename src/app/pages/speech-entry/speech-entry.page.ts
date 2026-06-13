@@ -25,7 +25,7 @@ import {
 import { Actions } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { subSeconds } from 'date-fns';
-import { combineLatest, map } from 'rxjs';
+import { combineLatest, firstValueFrom, map } from 'rxjs';
 import { Book } from 'src/app/db/models/book.model';
 import { FloorPipe } from 'src/app/pipes/floor.pipe';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
@@ -35,6 +35,7 @@ import { SessionActions } from 'src/app/states/actions/session.actions';
 import { selectFindBookByTitle } from 'src/app/states/selectors/book.selectors';
 import { selectGPTBookInfo } from 'src/app/states/selectors/session.selectors';
 import { getInitials } from 'src/app/utils/helpers';
+import { selectConfigs } from 'src/app/states/selectors/app.selectors';
 
 @Component({
   selector: 'app-speech-entry',
@@ -101,6 +102,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
     fromPage: 0,
     toPage: 0,
     book: 0,
+    targetSeconds: 0,
   }
 
   getInitial = getInitials;
@@ -109,12 +111,13 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   cl$ = combineLatest({
     gptInfo: this.store.pipe(select(selectGPTBookInfo)),
     similarBooks: this.store.pipe(select(selectFindBookByTitle)),
+    configs: this.store.pipe(select(selectConfigs)),
   }).pipe(
-    map(({ gptInfo, similarBooks }) => ({ gptInfo, similarBooks }))
+    map(({ gptInfo, similarBooks, configs }) => ({ gptInfo, similarBooks, configs }))
   );
 
   constructor() {
-    this.actions$.pipe(takeUntilDestroyed()).subscribe((action: any) => {
+    this.actions$.pipe(takeUntilDestroyed()).subscribe(async (action: any) => {
       if (action.type === SessionActions.getGPTBookInfoSuccess.type) {
         // getting book info from gpt
         const title = action.result.title;
@@ -140,6 +143,9 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
         if (books.length > 1) {
           this.bookSimilarityModal.present();
         } else if (books.length === 1) {
+          const { configs } = await firstValueFrom(this.cl$);
+          const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
+
           // submit session
           const endTime = new Date();
           const startTime = subSeconds(endTime, this.sessionPayload.secondsRead);
@@ -148,6 +154,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
             book: Number(books[0].id),
             endTime: endTime.toISOString(),
             startTime: startTime.toISOString(),
+            targetSeconds: dailyTargetSeconds,
           }
 
           this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
@@ -479,7 +486,10 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   /**
    * Choose book for session creation
    */
-  chooseBook(book: Book) {
+  async chooseBook(book: Book) {
+    const { configs } = await firstValueFrom(this.cl$);
+    const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
+
     const endTime = new Date();
     const startTime = subSeconds(endTime, this.sessionPayload.secondsRead);
     this.sessionPayload = {
@@ -487,6 +497,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
       book: book.id,
       endTime: endTime.toISOString(),
       startTime: startTime.toISOString(),
+      targetSeconds: dailyTargetSeconds
     }
 
     this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
