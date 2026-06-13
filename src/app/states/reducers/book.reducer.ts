@@ -54,6 +54,12 @@ export interface BookState extends EntityState<Book> {
     error: unknown;
   }
 
+  unfinishedBooks: {
+    result: BookListResponse;
+    loading: boolean;
+    error: unknown;
+  }
+
   loadGraph: {
     result: BookListResponse;
     loading: boolean;
@@ -96,6 +102,12 @@ export const initialState: BookState = adapter.getInitialState({
   },
 
   loadAll: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+    loading: false,
+    error: null
+  },
+
+  unfinishedBooks: {
     result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
     loading: false,
     error: null
@@ -427,6 +439,42 @@ export const bookReducer = createReducer(
       }
     }
   }),
+
+
+  // -------
+  // load unfinished books
+  // -------
+  on(BookActions.loadUnfinishedBooks, (state) => {
+    return {
+      ...state,
+      unfinishedBooks: {
+        ...state.unfinishedBooks,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.loadUnfinishedBooksSuccess, (state, { result }) => {
+    return {
+      ...state,
+      unfinishedBooks: {
+        ...state.unfinishedBooks,
+        loading: false,
+        result: result,
+      }
+    }
+  }),
+  on(BookActions.loadUnfinishedBooksFailure, (state, { error }) => {
+    return {
+      ...state,
+      unfinishedBooks: {
+        ...state.unfinishedBooks,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
 );
 
 export const getSelectedBookId = (state: BookState) => state.selectedBookId;

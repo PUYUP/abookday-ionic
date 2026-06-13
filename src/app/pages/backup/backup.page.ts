@@ -54,6 +54,8 @@ export class BackupPage implements OnInit {
 
       const counts = await this.backupService.getUnsyncedCounts();
       this.tables.update(ts => ts.map(t => ({ ...t, total: counts[t.table as keyof typeof counts] ?? 0 })));
+    } else {
+      this.loginLoading.set(false);
     }
   }
 

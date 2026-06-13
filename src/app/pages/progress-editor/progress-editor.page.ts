@@ -7,7 +7,7 @@ import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { BookListFilter } from 'src/app/models/book.models';
 import { combineLatest, firstValueFrom, map } from 'rxjs';
 import { select, Store } from '@ngrx/store';
-import { selectBooksGraph } from 'src/app/states/selectors/book.selectors';
+import { selectUnfinishedBooks } from 'src/app/states/selectors/book.selectors';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { Book } from 'src/app/db/models/book.model';
 import { SessionActions } from 'src/app/states/actions/session.actions';
@@ -66,11 +66,11 @@ export class ProgressEditorPage implements OnInit {
   };
 
   cl$ = combineLatest({
-    graph: this.store.pipe(select(selectBooksGraph)),
+    books: this.store.pipe(select(selectUnfinishedBooks)),
     configs: this.store.pipe(select(selectConfigs)),
     session: this.store.pipe(select(selectCurrentSession(this.sessionId!)))
   }).pipe(
-    map(({ graph, configs, session }) => ({ graph, configs, session }))
+    map(({ books, configs, session }) => ({ books, configs, session }))
   );
 
   constructor() {
@@ -89,7 +89,7 @@ export class ProgressEditorPage implements OnInit {
   }
 
   ngOnInit() {
-    this.store.dispatch(BookActions.loadBooksGraph({ params: this.filter }));
+    this.store.dispatch(BookActions.loadUnfinishedBooks({ params: this.filter }));
 
     // date from url params
     const dateComing = this.route.snapshot.queryParamMap.get('date');

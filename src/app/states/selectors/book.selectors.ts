@@ -44,3 +44,8 @@ export const selectFindBookByTitle = createSelector(
     selectBookState,
     (state) => state.findBooksByTitle
 );
+
+export const selectUnfinishedBooks = createSelector(
+    selectBookState,
+    (state: fromBook.BookState) => state.unfinishedBooks
+);

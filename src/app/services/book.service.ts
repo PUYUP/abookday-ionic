@@ -1,9 +1,19 @@
-import { SQLiteDBConnection } from '@capacitor-community/sqlite';
+import { DBSQLiteValues, SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { inject, Injectable } from '@angular/core';
 import { Book } from '../db/models/book.model';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { BookListFilter, BookListResponse } from '../models/book.models';
 import { CoverDbService } from './cover-db.service';
+
+export const BOOK_STATUS = {
+    READING: 'reading',
+    PAUSED: 'paused',
+    FINISH: 'finish',
+} as const;
+
+export const BOOK_PROGRESS = {
+    FINISH: 100,
+} as const;
 
 @Injectable()
 export class BookService {
@@ -12,6 +22,20 @@ export class BookService {
     public bookList: BehaviorSubject<Book[]> = new BehaviorSubject<Book[]>([]);
     private isBookReady: BehaviorSubject<boolean> = new BehaviorSubject(false);
     private db!: SQLiteDBConnection;
+
+    private readonly finishedCondition = `
+        (
+            LOWER(status) = LOWER(?)
+            OR progress >= ?
+        )
+    `;
+
+    private readonly unfinishedCondition = `
+        (
+            LOWER(status) != LOWER(?)
+            AND progress < ?
+        )
+    `;
 
     // Dipanggil oleh StorageService setelah DB siap
     setDatabase(db: SQLiteDBConnection): void {
@@ -159,6 +183,94 @@ export class BookService {
 
         return {
             results: bookResults,
+            limit,
+            offset,
+            count,
+            hasMore: offset + bookResults.length < count,
+        };
+    }
+
+    /**
+     * Get unfinished books
+     */
+    async loadUnfinishedBooks(
+        params?: BookListFilter
+    ): Promise<BookListResponse> {
+        const { limit = 10, offset = 0 } = params || {};
+
+        const result = await this.db.query(
+            `
+            SELECT *
+            FROM books
+            WHERE ${this.unfinishedCondition}
+            AND active = 1
+            ORDER BY start_date DESC
+            LIMIT ? OFFSET ?;
+            `,
+            [
+                BOOK_STATUS.FINISH,
+                BOOK_PROGRESS.FINISH,
+                limit,
+                offset
+            ]
+        );
+
+        const countResult = await this.db.query(
+            `
+            SELECT COUNT(*) as total
+            FROM books
+            WHERE ${this.unfinishedCondition}
+            AND active = 1;
+            `,
+            [
+                BOOK_STATUS.FINISH,
+                BOOK_PROGRESS.FINISH
+            ]
+        );
+
+        return this.mapBookListResponse(
+            result,
+            countResult,
+            limit,
+            offset
+        );
+    }
+
+    private async mapBookListResponse(
+        result: DBSQLiteValues,
+        countResult: DBSQLiteValues,
+        limit: number,
+        offset: number
+    ): Promise<BookListResponse> {
+
+        const results = (result.values ?? []) as Book[];
+        const count = countResult.values?.[0]?.total ?? 0;
+
+        const coverPromises = results.map(async (book) => {
+            if (book.cover) {
+                const cover = await this.coverService.getCover(book.cover);
+
+                if (cover) {
+                    return {
+                        ...book,
+                        coverUrl: URL.createObjectURL(cover),
+                        progress_bar_color:
+                            book.progress_bar_color ?? '#dbeafe'
+                    };
+                }
+            }
+
+            return {
+                ...book,
+                progress_bar_color:
+                    book.progress_bar_color ?? '#dbeafe'
+            };
+        });
+
+        const bookResults = await Promise.all(coverPromises);
+
+        return {
+            results: bookResults as Book[],
             limit,
             offset,
             count,

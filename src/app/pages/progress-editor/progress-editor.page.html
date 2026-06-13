@@ -20,7 +20,7 @@
   <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
     <form id="formSubmit" [formGroup]="form" (ngSubmit)="onSubmit()">
       @if (cl$ | async; as cl) {
-      @if (cl.graph.loading) {
+      @if (cl.books.loading) {
       <!-- loading -->
       } @else {
       <!-- form element -->
@@ -30,36 +30,36 @@
           class="custom-trigger tw:shadow-md tw:rounded-xl tw:border-1 tw:border-neutral-100 tw:px-4 tw:flex tw:py-4 tw:gap-3 tw:items-center tw:pointer-events-none">
           @if (form.value.book) {
           <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]"
-            [style.background-color]="getSelectedBook(cl.graph.result.results)!.progress_bar_color">
-            @if (getSelectedBook(cl.graph.result.results)!.cover) {
-            <ion-img [src]="getSelectedBook(cl.graph.result.results)!.coverUrl"
+            [style.background-color]="getSelectedBook(cl.books.result.results)!.progress_bar_color">
+            @if (getSelectedBook(cl.books.result.results)!.cover) {
+            <ion-img [src]="getSelectedBook(cl.books.result.results)!.coverUrl"
               class="cover tw:object-cover tw:h-full tw:w-full">
             </ion-img>
             } @else {
             <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
-              [style.color]="getSelectedBook(cl.graph.result.results)!.progress_bar_color | getTextColor">
-              {{ getInitial(getSelectedBook(cl.graph.result.results)!.title) }}
+              [style.color]="getSelectedBook(cl.books.result.results)!.progress_bar_color | getTextColor">
+              {{ getInitial(getSelectedBook(cl.books.result.results)!.title) }}
             </div>
             }
           </div>
           <div class="tw:flex tw:flex-1 tw:flex tw:flex-col">
             <ion-text class="tw:text-base tw:leading-6 tw:line-clamp-2">{{
-              getSelectedBook(cl.graph.result.results)!.title
+              getSelectedBook(cl.books.result.results)!.title
               }}</ion-text>
-            @if (getSelectedBook(cl.graph.result.results)!.last_read_page) {
+            @if (getSelectedBook(cl.books.result.results)!.last_read_page) {
             <ion-text class="tw:text-sm tw:text-neutral-500">
-              Page: {{ getSelectedBook(cl.graph.result.results)!.last_read_page ?
-              getSelectedBook(cl.graph.result.results)!.last_read_page + ' of ' +
-              getSelectedBook(cl.graph.result.results)!.pages : 'Unread' }}
+              Page: {{ getSelectedBook(cl.books.result.results)!.last_read_page ?
+              getSelectedBook(cl.books.result.results)!.last_read_page + ' of ' +
+              getSelectedBook(cl.books.result.results)!.pages : 'Unread' }}
             </ion-text>
             } @else {
             <ion-text class="tw:text-sm tw:text-neutral-500">
-              Pages: {{ getSelectedBook(cl.graph.result.results)!.pages }}
+              Pages: {{ getSelectedBook(cl.books.result.results)!.pages }}
             </ion-text>
             }
           </div>
-          @if (getSelectedBook(cl.graph.result.results)!.progress) {
-          <ion-badge class="tw:shadow-md">{{ getSelectedBook(cl.graph.result.results)!.progress | floor:1 |
+          @if (getSelectedBook(cl.books.result.results)!.progress) {
+          <ion-badge class="tw:shadow-md">{{ getSelectedBook(cl.books.result.results)!.progress | floor:1 |
             number:'1.1-1' }}%</ion-badge>
           } @else {
           <ion-badge color="light" class="tw:shadow-md">Unread</ion-badge>
@@ -74,9 +74,9 @@
         </div>
 
         <!-- mat-select di-render tapi invisible -->
-        <mat-select (selectionChange)="bookSelected($event, cl.graph.result.results)" formControlName="book"
+        <mat-select (selectionChange)="bookSelected($event, cl.books.result.results)" formControlName="book"
           class="tw:opacity-0 tw:absolute tw:inset-0 tw:w-full tw:h-full">
-          @for(book of cl.graph.result.results; track book.id) {
+          @for(book of cl.books.result.results; track book.id) {
           <mat-option [value]="book.id">
             <div class="tw:flex tw:py-2 tw:gap-3 tw:items-center tw:w-full">
               <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]"

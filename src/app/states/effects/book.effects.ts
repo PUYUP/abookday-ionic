@@ -249,4 +249,38 @@ export class BookEffects {
   }, { dispatch: false });
 
 
+  // ------
+  // load unfinished books
+  // ------
+  loadUnfinishedBooks$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadUnfinishedBooks),
+      mergeMap((action) => {
+        return from(this.bookService.loadUnfinishedBooks(action.params)).pipe(
+          map((res) => BookActions.loadUnfinishedBooksSuccess({ result: res })),
+          catchError((error) => of(BookActions.loadUnfinishedBooksFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadUnfinishedBooksSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadUnfinishedBooksSuccess),
+      tap((action) => {
+        console.log('Load unfinished books success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadUnfinishedBooksFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadUnfinishedBooksFailure),
+      tap((action) => {
+        console.log('Load unfinished books failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
 }
