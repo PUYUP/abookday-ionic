@@ -1,4 +1,4 @@
-import { CommonModule, JsonPipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SocialLogin } from '@capgo/capacitor-social-login';
@@ -17,7 +17,6 @@ import { SupabaseService } from 'src/app/services/supabase.service';
     IonicModule,
     CommonModule,
     RouterModule,
-    JsonPipe,
   ]
 })
 export class BackupPage implements OnInit {
@@ -141,6 +140,5 @@ export class BackupPage implements OnInit {
     this.sub.unsubscribe();
     this.isSyncing.set(false);
   }
-
 
 }

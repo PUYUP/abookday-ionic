@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, importProvidersFrom, NgModule, provideZoneChangeDetection } from '@angular/core';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, importProvidersFrom, NgModule, provideZoneChangeDetection, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy, RouterModule } from '@angular/router';
 
@@ -27,6 +27,7 @@ import { SessionService } from './services/session.service';
 import { AppService } from './services/app.service';
 import { appReducer } from './states/reducers/app.reducer';
 import { AppEffects } from './states/effects/app.effects';
+import { ServiceWorkerModule } from '@angular/service-worker';
 
 
 // --> Below only required if you want to use a web platform
@@ -69,7 +70,23 @@ export function initializeFactory(init: InitializeAppService) {
       BookEffects,
       SessionEffects,
       AppEffects,
-    ])
+    ]),
+    
+      ServiceWorkerModule.register('ngsw-worker.js', {
+        enabled: !isDevMode(),
+        // Register the ServiceWorker as soon as the application is stable
+        // or after 30 seconds (whichever comes first).
+        registrationStrategy: 'registerWhenStable:30000'
+      }),
+           
+      ServiceWorkerModule.register('ngsw-worker.js', {
+        enabled: !isDevMode(),
+        // Register the ServiceWorker as soon as the application is stable
+        // or after 30 seconds (whichever comes first).
+        registrationStrategy: 'registerWhenStable:30000'
+      })
+    
+    
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
