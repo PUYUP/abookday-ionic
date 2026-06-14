@@ -55,7 +55,7 @@ export class PublicCalendarComponent implements OnInit {
     timeZone: 'local',
     events: [],
     eventContent: (arg) => {
-      const covers: { coverUrl: string; bookId: string; title: string; progress_bar_color: string }[] = arg.event.extendedProps['covers'];
+      const covers: { cover_url: string; bookId: string; title: string; progress_bar_color: string }[] = arg.event.extendedProps['covers'];
       const isPlaceholder: boolean = arg.event.extendedProps['isPlaceholder'];
       const isSkeleton: boolean = arg.event.extendedProps['isSkeleton'];
       const count = covers.length;
@@ -79,7 +79,7 @@ export class PublicCalendarComponent implements OnInit {
         }
 
         const coverImg = `<img
-            src="${item.coverUrl}"
+            src="${item.cover_url}"
             style="
               z-index: ${i};
               width: ${count > 1 ? 'calc(50% - var(--tw-spacing, 0.25rem) * 0.5)' : '100%'};
@@ -106,7 +106,7 @@ export class PublicCalendarComponent implements OnInit {
           </div>`;
 
         return `
-            ${item.coverUrl ? coverImg : fakeCover}
+            ${item.cover_url ? coverImg : fakeCover}
           `;
       }).join('');
 
@@ -215,7 +215,7 @@ export class PublicCalendarComponent implements OnInit {
     rangeStart: string,
     rangeEnd: string
   ): EventInput[] {
-    const byDate = new Map<string, { coverUrl: string; bookId: string; title: string; progress_bar_color: string }[]>();
+    const byDate = new Map<string, { cover_url: string; bookId: string; title: string; progress_bar_color: string }[]>();
 
     for (const session of sessions) {
       const date = session.start_time.substring(0, 10);
@@ -225,11 +225,11 @@ export class PublicCalendarComponent implements OnInit {
       }
 
       const covers = byDate.get(date)!;
-      const alreadyAdded = covers.some(c => c.coverUrl === session.book.coverUrl);
+      const alreadyAdded = covers.some(c => c.cover_url === session.book.cover_url);
 
       if (!alreadyAdded) {
         covers.push({
-          coverUrl: session.book.coverUrl as string,
+          cover_url: session.book.cover_url as string,
           bookId: String(session.book.id),
           title: session.book.title,
           progress_bar_color: session.book.progress_bar_color,
@@ -242,13 +242,13 @@ export class PublicCalendarComponent implements OnInit {
       const allDates = this.generateDateRange(rangeStart, addDays(this.today, 1).toDateString());
       for (const date of allDates) {
         if (!byDate.has(date)) {
-          byDate.set(date, [{ coverUrl: this.PLACEHOLDER_COVER, bookId: '', title: '', progress_bar_color: '' }]);
+          byDate.set(date, [{ cover_url: this.PLACEHOLDER_COVER, bookId: '', title: '', progress_bar_color: '' }]);
         }
       }
     }
 
     return Array.from(byDate.entries()).map(([date, covers]) => {
-      const isPlaceholder = covers.length === 1 && covers[0].coverUrl === this.PLACEHOLDER_COVER;
+      const isPlaceholder = covers.length === 1 && covers[0].cover_url === this.PLACEHOLDER_COVER;
 
       return {
         start: date,

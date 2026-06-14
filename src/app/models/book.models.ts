@@ -2,7 +2,7 @@ import { Book } from "../db/models/book.model";
 
 export interface BookStats {
     id: string;
-    coverUrl: string;
+    cover_url: string;
     percentage: number;
     barColor: string;
 }

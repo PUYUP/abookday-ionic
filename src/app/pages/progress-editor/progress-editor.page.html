@@ -32,7 +32,7 @@
           <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]"
             [style.background-color]="getSelectedBook(cl.books.result.results)!.progress_bar_color">
             @if (getSelectedBook(cl.books.result.results)!.cover) {
-            <ion-img [src]="getSelectedBook(cl.books.result.results)!.coverUrl"
+            <ion-img [src]="getSelectedBook(cl.books.result.results)!.cover_url"
               class="cover tw:object-cover tw:h-full tw:w-full">
             </ion-img>
             } @else {
@@ -82,7 +82,7 @@
               <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]"
                 [style.background-color]="book.progress_bar_color">
                 @if (book.cover) {
-                <ion-img [src]="book.coverUrl" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
+                <ion-img [src]="book.cover_url" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
                 } @else {
                 <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
                   [style.color]="book.progress_bar_color | getTextColor">

@@ -6,7 +6,7 @@ export interface Book {
     id: string;
     title: string;
     cover?: string;
-    coverUrl?: string; // not exist on db
+    cover_url?: string;
     type: string;
     pages: number;
     status: BookStatus;

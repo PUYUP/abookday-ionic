@@ -138,7 +138,7 @@
           <div class="tw:w-12 tw:aspect-[1/1.4] tw:mr-3 tw:my-3 tw:mb-2"
             [style.background-color]="book.progress_bar_color">
             @if(book.cover) {
-            <img [src]="book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
+            <img [src]="book.cover_url" class="tw:w-full tw:h-full tw:object-cover" />
             } @else {
             <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
               [style.color]="book.progress_bar_color | getTextColor">

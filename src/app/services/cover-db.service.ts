@@ -35,4 +35,18 @@ export class CoverDbService {
         const db = await this.dbPromise;
         return db.delete('covers', id);
     }
+
+    async getCoverWithFallback(id: string, fallbackUrl?: string | null): Promise<string | null> {
+        const blob = await this.getCover(id);
+        if (blob) return URL.createObjectURL(blob);
+        if (!fallbackUrl) return null;
+        try {
+            const downloaded = await fetch(fallbackUrl).then(r => r.blob());
+            await this.saveCover(id, downloaded);
+            return URL.createObjectURL(downloaded);
+        } catch {
+            return fallbackUrl; // offline fallback
+        }
+    }
+
 }

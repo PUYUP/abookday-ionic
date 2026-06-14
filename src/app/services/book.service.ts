@@ -70,14 +70,11 @@ export class BookService {
         const book = bookResult.values ? bookResult.values[0] : null;
         if (book) {
             if (book.cover) {
-                const cover = await this.coverService.getCover(book.cover);
-                if (cover) {
-                    return {
-                        ...book,
-                        coverUrl: URL.createObjectURL(cover),
-                        progress_bar_color: book.progress_bar_color ?? '#dbeafe'
-                    };
-                }
+                return {
+                    ...book,
+                    cover_url: await this.coverService.getCoverWithFallback(book.cover, book.cover_url),
+                    progress_bar_color: book.progress_bar_color ?? '#dbeafe'
+                };
             }
             return book;
         }
@@ -120,14 +117,11 @@ export class BookService {
 
         const coverPromises = books.map(async (book) => {
             if (book.cover) {
-                const cover = await this.coverService.getCover(book.cover);
-                if (cover) {
-                    return {
-                        ...book,
-                        coverUrl: URL.createObjectURL(cover),
-                        progress_bar_color: book.progress_bar_color ?? '#dbeafe'
-                    };
-                }
+                return {
+                    ...book,
+                    cover_url: await this.coverService.getCoverWithFallback(book.cover, book.cover_url),
+                    progress_bar_color: book.progress_bar_color ?? '#dbeafe'
+                };
             }
             return book;
         });
@@ -167,15 +161,13 @@ export class BookService {
         // getting cover from index db
         const coverPromises = results.map(async (book) => {
             if (book.cover) {
-                const cover = await this.coverService.getCover(book.cover);
-                if (cover) {
-                    return {
-                        ...book,
-                        coverUrl: URL.createObjectURL(cover),
-                        progress_bar_color: book.progress_bar_color ?? '#dbeafe'
-                    };
-                }
+                return {
+                    ...book,
+                    cover_url: await this.coverService.getCoverWithFallback(book.cover, book.cover_url),
+                    progress_bar_color: book.progress_bar_color ?? '#dbeafe'
+                };
             }
+
             return book;
         });
 
@@ -248,16 +240,11 @@ export class BookService {
 
         const coverPromises = results.map(async (book) => {
             if (book.cover) {
-                const cover = await this.coverService.getCover(book.cover);
-
-                if (cover) {
-                    return {
-                        ...book,
-                        coverUrl: URL.createObjectURL(cover),
-                        progress_bar_color:
-                            book.progress_bar_color ?? '#dbeafe'
-                    };
-                }
+                return {
+                    ...book,
+                    cover_url: await this.coverService.getCoverWithFallback(book.cover, book.cover_url),
+                    progress_bar_color: book.progress_bar_color ?? '#dbeafe'
+                };
             }
 
             return {
@@ -334,4 +321,5 @@ export class BookService {
         await this.db.run(sql, [id]);
         await this.getBooks();
     }
+
 }

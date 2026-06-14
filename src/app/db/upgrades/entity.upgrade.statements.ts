@@ -65,5 +65,11 @@ export class EntityUpgradeStatements {
                 `ALTER TABLE configs  ADD COLUMN synced_at DATETIME DEFAULT NULL;`,
             ]
         },
+        {
+            toVersion: 5,
+            statements: [
+                `ALTER TABLE books ADD COLUMN cover_url TEXT DEFAULT NULL;`
+            ]
+        }
     ]
 }
