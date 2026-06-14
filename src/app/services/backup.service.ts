@@ -49,6 +49,40 @@ export class BackupService {
         };
     }
 
+    /**
+     * Ambil jumlah data per tabel dari Supabase.
+     * Ditampilkan di UI sebelum user konfirmasi restore.
+     * Pakai `count: 'exact'` agar tidak fetch seluruh data — cukup angkanya saja.
+     */
+    async getServerCounts(): Promise<{ books: number; sessions: number; configs: number; }> {
+        const userId = await this.resolveUserId();
+
+        const [books, sessions, configs] = await Promise.all([
+            this.supabase.client
+                .from('books')
+                .select('*', { count: 'exact', head: true })
+                .eq('user_id', userId),
+            this.supabase.client
+                .from('sessions')
+                .select('*', { count: 'exact', head: true })
+                .eq('user_id', userId),
+            this.supabase.client
+                .from('configs')
+                .select('*', { count: 'exact', head: true })
+                .eq('user_id', userId),
+        ]);
+
+        if (books.error) throw new Error(`Gagal cek server: ${books.error.message}`);
+        if (sessions.error) throw new Error(`Gagal cek server: ${sessions.error.message}`);
+        if (configs.error) throw new Error(`Gagal cek server: ${configs.error.message}`);
+
+        return {
+            books: books.count ?? 0,
+            sessions: sessions.count ?? 0,
+            configs: configs.count ?? 0,
+        };
+    }
+
     async syncAll() {
         const userId = await this.resolveUserId();
         for (const table of Object.keys(TABLE_CONFIG)) {

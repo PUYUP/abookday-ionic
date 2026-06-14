@@ -144,5 +144,4 @@ export class BackupPage implements OnInit {
     this.isSyncing.set(false);
   }
 
-
 }

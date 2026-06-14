@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal, WritableSignal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { Toast } from '@capacitor/toast';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import { AlertController, IonicModule, NavController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
-import { TableSyncState } from 'src/app/models/backup.model';
+import { DataCounts, TableSyncState } from 'src/app/models/backup.model';
 import { BackupService } from 'src/app/services/backup.service';
 import { SupabaseService } from 'src/app/services/supabase.service';
 
@@ -14,13 +14,9 @@ import { SupabaseService } from 'src/app/services/supabase.service';
   templateUrl: './restore.page.html',
   styleUrls: ['./restore.page.scss'],
   standalone: true,
-  imports: [
-    IonicModule,
-    CommonModule,
-    RouterModule,
-  ]
+  imports: [IonicModule, CommonModule, RouterModule],
 })
-export class RestorePage implements OnInit {
+export class RestorePage implements OnInit, OnDestroy {
 
   supabaseService = inject(SupabaseService);
   backupService = inject(BackupService);
@@ -34,60 +30,92 @@ export class RestorePage implements OnInit {
   loginLoading: WritableSignal<boolean> = signal(false);
 
   isSyncing = signal(false);
-  private sub?: Subscription;
+  isLoadingServerCounts = signal(false);
 
-  // backup purposes
+  localCounts = signal<DataCounts>({ books: 0, sessions: 0, configs: 0 });
+  serverCounts = signal<DataCounts>({ books: 0, sessions: 0, configs: 0 });
+
   tables = signal<TableSyncState[]>([
     { table: 'books', label: 'Books', icon: 'book-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'sessions', label: 'Sessions', icon: 'time-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'configs', label: 'Configs', icon: 'settings-outline', total: 0, synced: 0, status: 'idle' },
   ]);
 
-  constructor() { }
+  private sub?: Subscription;
+
+  // Flag: apakah restore sudah selesai dan sudah navigate.
+  // Di-reset setiap kali masuk halaman agar tidak bouncing saat kembali.
+  private didNavigateAfterRestore = false;
 
   async ngOnInit() {
     this.loginLoading.set(true);
-
     const session = await this.supabaseService.getSession();
-
     if (session) {
       this.isLoggedIn.set(true);
       this.user.set(await this.supabaseService.getUser());
-
-      this.loginLoading.set(false);
-    } else {
-      this.loginLoading.set(false);
     }
+    this.loginLoading.set(false);
   }
 
   ionViewDidEnter() {
     this.showToolbarShadow.set(true);
+    // Reset flag setiap kali halaman aktif — supaya restore berikutnya bisa navigate
+    this.didNavigateAfterRestore = false;
+    this.loadCounts();
+  }
+
+  ionViewWillLeave() {
+    this.showToolbarShadow.set(false);
+    // Bersihkan subscription saat meninggalkan halaman
+    // agar tidak ada event yang masuk saat halaman tidak aktif
+    this._unsubscribe();
   }
 
   ngOnDestroy() {
-    this.showToolbarShadow.set(false);
+    this._unsubscribe();
   }
 
-  /**
-     * Login handler
-     */
+  // ─── Load counts ─────────────────────────────────────────────────────
+
+  private async loadCounts() {
+    const [local, server] = await Promise.all([
+      this.backupService.getUnsyncedCounts(),
+      this.backupService.getServerCounts().catch(() => ({ books: 0, sessions: 0, configs: 0 })),
+    ]);
+    this.localCounts.set(local);
+    this.serverCounts.set(server);
+
+    this.tables.update(ts => ts.map(t => ({
+      ...t,
+      total: server[t.table as keyof DataCounts] ?? 0,
+    })));
+  }
+
+  async loadServerCounts() {
+    this.isLoadingServerCounts.set(true);
+    try {
+      const server = await this.backupService.getServerCounts();
+      this.serverCounts.set(server);
+      this.tables.update(ts => ts.map(t => ({
+        ...t,
+        total: server[t.table as keyof DataCounts] ?? 0,
+      })));
+    } catch (e: any) {
+      await Toast.show({ text: e.message, duration: 'short' });
+    } finally {
+      this.isLoadingServerCounts.set(false);
+    }
+  }
+
+  // ─── Auth ─────────────────────────────────────────────────────────────
+
   async login() {
     try {
-      const googleResult = await SocialLogin.login({
-        provider: 'google',
-        options: {}
-      });
-
-      if (googleResult && googleResult.result) {
+      const googleResult = await SocialLogin.login({ provider: 'google', options: {} });
+      if (googleResult?.result) {
         const { result } = googleResult;
-        if (result.responseType === 'online') {
-          if (result.idToken) {
-            await this.handleSignInWithGoogle(result.idToken);
-          } else {
-            console.warn('Google online login returned without idToken');
-          }
-        } else {
-          console.log('Google offline login, server auth code:', (result as any).serverAuthCode);
+        if (result.responseType === 'online' && result.idToken) {
+          await this.handleSignInWithGoogle(result.idToken);
         }
       }
     } catch (error) {
@@ -95,37 +123,25 @@ export class RestorePage implements OnInit {
     }
   }
 
-  /**
-   * Sign in with Supabase using Google idToken
-   */
   async handleSignInWithGoogle(idToken: string) {
     const { data, error } = await this.supabaseService.client.auth.signInWithIdToken({
       provider: 'google',
       token: idToken,
     });
-
-    if (data) {
-      this.isLoggedIn.set(true);
-      this.loginLoading.set(false);
-    }
-
-    if (error) {
-      console.error('error', error);
-      this.loginLoading.set(false);
-    }
+    if (data) { this.isLoggedIn.set(true); this.loginLoading.set(false); }
+    if (error) { console.error(error); this.loginLoading.set(false); }
   }
+
+  // ─── Restore ──────────────────────────────────────────────────────────
 
   pct(t: TableSyncState) {
     return t.total === 0 ? 0 : Math.round((t.synced / t.total) * 100);
   }
 
-  /**
-   * Restore handler
-   */
   async restore() {
     if (this.isSyncing()) return;
 
-    const confirm = await this.alertCtrl.create({
+    const alert = await this.alertCtrl.create({
       header: 'Restore',
       message: 'Data in local will be replaced with data from server. Continue?',
       buttons: [
@@ -133,37 +149,52 @@ export class RestorePage implements OnInit {
         { text: 'Restore', role: 'confirm' },
       ],
     });
-    await confirm.present();
-    const { role } = await confirm.onDidDismiss();
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
     if (role !== 'confirm') return;
 
     this.isSyncing.set(true);
+    this.didNavigateAfterRestore = false;
 
-    // Reset state
-    this.tables.update(ts => ts.map(t => ({ ...t, synced: 0, status: t.total > 0 ? 'idle' : 'done' })));
+    // Reset hanya synced & status — total tetap dari serverCounts
+    this.tables.update(ts => ts.map(t => ({
+      ...t,
+      synced: 0,
+      status: (t.total > 0 ? 'idle' : 'done') as TableSyncState['status'],
+    })));
 
+    this._unsubscribe();
     this.sub = this.backupService.progress$.subscribe(update => {
-      this.tables.update(ts => ts.map(t => t.table === update.table ? { ...t, ...update } : t));
-
-      if (update.status == 'done') {
-        this.router.navigate(['/tabs/tab1'], {
-          queryParams: { refresh: Date.now() },
-          queryParamsHandling: 'merge'
-        });
-      }
+      this.tables.update(ts => ts.map(t =>
+        t.table === update.table ? { ...t, ...update } : t
+      ));
     });
 
     try {
       await this.backupService.restoreAll();
+
+      // Navigate hanya sekali, hanya setelah restoreAll() selesai penuh
+      if (!this.didNavigateAfterRestore) {
+        this.didNavigateAfterRestore = true;
+        setTimeout(() => {
+          this.router.navigate(['/tabs/tab1'], {
+            queryParams: { refresh: Date.now() },
+            replaceUrl: true,
+          });
+        }, 800);
+      }
     } catch (e: any) {
-      await Toast.show({
-        text: e.message,
-        duration: 'short',
-        position: 'bottom',
-      });
+      await Toast.show({ text: e.message, duration: 'short', position: 'bottom' });
     } finally {
+      this._unsubscribe();
       this.isSyncing.set(false);
     }
   }
 
+  // ─── Helpers ──────────────────────────────────────────────────────────
+
+  private _unsubscribe() {
+    this.sub?.unsubscribe();
+    this.sub = undefined;
+  }
 }

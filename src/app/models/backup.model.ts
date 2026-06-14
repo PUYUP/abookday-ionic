@@ -10,3 +10,9 @@ export interface TableSyncState {
   status: SyncStatus;
   errorMsg?: string;
 }
+
+export interface DataCounts {
+  books: number;
+  sessions: number;
+  configs: number;
+}

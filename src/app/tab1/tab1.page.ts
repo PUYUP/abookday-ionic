@@ -42,7 +42,11 @@ export class Tab1Page {
         this.streakComponent.ngOnInit();
 
         // we need clear params after read
-        this.router.navigate(['/tabs/tab1'], { replaceUrl: true });
+        setTimeout(() => {
+          this.router.navigate([], {
+            queryParams: {}
+          });
+        }, 1000);
       }
     });
   }
