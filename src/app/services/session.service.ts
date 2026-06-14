@@ -37,10 +37,10 @@ export class SessionService {
     /**
      * Get session by id
      * 
-     * @param id number
+     * @param id string
      * @returns Promise<Session | null>
      */
-    async getSessionById(id: number): Promise<SessionResponse | null> {
+    async getSessionById(id: string): Promise<SessionResponse | null> {
         let sessionResult = await this.db.query(
             'SELECT * FROM sessions WHERE id = ?',
             [id]
@@ -48,7 +48,7 @@ export class SessionService {
 
         if (sessionResult.values && sessionResult.values.length > 0) {
             const session = sessionResult.values[0] as Session;
-            const book = await this.bookService.getBookById(session.book);
+            const book = await this.bookService.getBookById(session.book_id);
             if (book) {
                 sessionResult.values[0] = {
                     ...session,
@@ -124,7 +124,7 @@ export class SessionService {
         const count = countResult.values?.[0]?.total ?? 0;
 
         const sessionResults = await Promise.all(results.map(async (session) => {
-            const book = await this.bookService.getBookById(session.book);
+            const book = await this.bookService.getBookById(session.book_id);
             return {
                 ...session,
                 book: book
@@ -147,15 +147,15 @@ export class SessionService {
      * @returns Promise<Session | null>
      */
     async addSession(data: Session): Promise<SessionResponse | null> {
-        const { book, from_page, to_page, seconds_read, target_seconds, start_time, end_time } = data;
+        const { id, book_id, from_page, to_page, seconds_read, target_seconds, start_time, end_time } = data;
 
         // getting book 
-        const bookData = await this.bookService.getBookById(book);
+        const bookData = await this.bookService.getBookById(book_id);
         if (!bookData) return null;
 
         // sessions validation
         const filter: SessionListFilter = {
-            book: bookData.id,
+            book_id: bookData.id,
             limit: 1,
             offset: 0,
             orderBy: 'id',
@@ -175,9 +175,9 @@ export class SessionService {
             }
         }
 
-        const sql = `INSERT INTO sessions (book, from_page, to_page, seconds_read, target_seconds, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?, ?);`;
-        const result = await this.db.run(sql, [bookData.id, from_page, to_page, seconds_read, target_seconds, start_time, end_time]);
-        let session = await this.getSessionById(Number(result.changes?.lastId));
+        const sql = `INSERT INTO sessions (id, book_id, from_page, to_page, seconds_read, target_seconds, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?);`;
+        await this.db.run(sql, [id, bookData.id, from_page, to_page, seconds_read, target_seconds, start_time, end_time]);
+        let session = await this.getSessionById(id);
 
         if (session) {
             session = {
@@ -191,11 +191,12 @@ export class SessionService {
             // update book
             const bookUpdated = await this.bookService.updateBookById(session.book.id, {
                 last_read_page: session.to_page,
-                status: 'reading',
+                status: progress >= 100 ? 'finished' : 'reading',
                 last_read_date: new Date().toISOString(),
                 last_session_id: session.id,
                 progress: progress,
                 seconds_read: (bookData?.seconds_read ?? 0) + seconds_read,
+                synced_at: null, // this must be for backup purpose
             });
 
             return {
@@ -214,8 +215,8 @@ export class SessionService {
      * @param active number
      * @returns Promise<void>
      */
-    async updateSessionById(id: number, updates: {
-        book?: number;
+    async updateSessionById(id: string, updates: {
+        book_id?: string;
         from_page?: number;
         to_page?: number;
         start_time?: string;
@@ -241,7 +242,7 @@ export class SessionService {
      * @param id string
      * @returns Promise<void>
      */
-    async deleteSessionById(id: number): Promise<void> {
+    async deleteSessionById(id: string): Promise<void> {
         const sql = `DELETE FROM sessions WHERE id = ?`;
         await this.db.run(sql, [id]);
         await this.getSessions();

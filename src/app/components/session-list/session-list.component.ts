@@ -57,7 +57,7 @@ export class SessionListComponent implements OnInit {
     if (this.book) {
       this.filter = {
         ...this.filter,
-        book: this.book.id,
+        book_id: this.book.id,
       }
     }
     this.store.dispatch(SessionActions.loadSessions({ params: this.filter }));

@@ -8,7 +8,7 @@ const BATCH_SIZE = 50;
 
 interface TableConfig {
     label: string;
-    conflictCol: string;  // kolom atau kombinasi kolom untuk onConflict
+    conflictCol: string;
     columnMap?: Record<string, string>;
 }
 
@@ -18,7 +18,7 @@ const TABLE_CONFIG: Record<string, TableConfig> = {
         label: 'Sessions',
         conflictCol: 'id',
         columnMap: {
-            book: 'book_id',
+            book_id: 'book_id',
         }
     },
     configs: { label: 'Configs', conflictCol: 'user_id,key' },
@@ -64,8 +64,7 @@ export class BackupService {
 
     private async syncTable(table: string, userId: string) {
         const cfg = TABLE_CONFIG[table];
-        // Untuk configs, local id tetap 'key' (bukan composite)
-        const localIdCol = table === 'configs' ? 'key' : cfg.conflictCol;
+        const localIdCol = table === 'configs' ? 'key' : 'id';
 
         const result = await this.db.query(
             `SELECT * FROM ${table} WHERE synced_at IS NULL`
@@ -102,8 +101,8 @@ export class BackupService {
                 throw new Error(`Sync failed ${cfg.label}: ${error.message}`);
             }
 
-            // Tandai sudah tersync di SQLite
-            const ids = batch.map((r: any) => r[localIdCol]);
+            // Pakai rows (data lokal) bukan batch (sudah di-sanitize) untuk ambil id asli
+            const ids = rows.slice(i, i + BATCH_SIZE).map((r: any) => r[localIdCol]);
             const placeholders = ids.map(() => '?').join(',');
             await this.db.run(
                 `UPDATE ${table} SET synced_at = datetime('now') WHERE ${localIdCol} IN (${placeholders})`,
@@ -117,22 +116,16 @@ export class BackupService {
         this.progress$.next({ ...state, synced: total, status: 'done' });
     }
 
-    // Kolom INTEGER per tabel — SQLite kadang mengembalikan float karena JS number
+    // Hanya kolom yang benar-benar INTEGER — id sudah UUID (TEXT), tidak masuk sini
     private readonly INTEGER_COLS: Record<string, string[]> = {
-        books: [
-            'id', 'pages', 'last_read_page', 'last_session_id',
-            'progress', 'seconds_read', 'active',
-        ],
-        sessions: [
-            'id', 'book', 'from_page', 'to_page',
-            'seconds_read', 'target_seconds',
-        ],
+        books: ['pages', 'last_read_page', 'seconds_read', 'active'],
+        sessions: ['from_page', 'to_page', 'seconds_read', 'target_seconds'],
         configs: [],
     };
 
     private sanitizeRow(
         row: Record<string, any>,
-        table: string
+        table: string,
     ): Record<string, any> {
         const intCols = new Set(this.INTEGER_COLS[table] ?? []);
         const colMap = TABLE_CONFIG[table].columnMap ?? {};
@@ -140,12 +133,9 @@ export class BackupService {
 
         for (const [col, val] of Object.entries(row)) {
             const targetCol = colMap[col] ?? col;
-            sanitized[targetCol] =
-                intCols.has(col) &&
-                    val !== null &&
-                    val !== undefined
-                    ? Math.trunc(Number(val))
-                    : val;
+            sanitized[targetCol] = intCols.has(col) && val !== null && val !== undefined
+                ? Math.trunc(Number(val))
+                : val;
         }
 
         return sanitized;
@@ -156,5 +146,86 @@ export class BackupService {
             ({ books: 'book-outline', sessions: 'time-outline', configs: 'settings-outline' } as Record<string, string>)[table]
             ?? 'database'
         );
+    }
+
+    // ─── RESTORE: Supabase → SQLite ──────────────────────────────────────────
+
+    async restoreAll() {
+        const userId = await this.resolveUserId();
+        // Urutan penting: books dulu sebelum sessions (foreign key)
+        for (const table of Object.keys(TABLE_CONFIG)) {
+            await this.restoreTable(table, userId);
+        }
+    }
+
+    private async restoreTable(table: string, userId: string) {
+        const cfg = TABLE_CONFIG[table];
+
+        const state: TableSyncState = {
+            table,
+            label: cfg.label,
+            icon: this.iconFor(table),
+            total: 0,
+            synced: 0,
+            status: 'running',
+        };
+        this.progress$.next({ ...state });
+
+        const { data, error } = await this.supabase.client
+            .from(table)
+            .select('*')
+            .eq('user_id', userId);
+
+        if (error) {
+            this.progress$.next({ ...state, status: 'error', errorMsg: error.message });
+            throw new Error(`Restore failed ${cfg.label}: ${error.message}`);
+        }
+
+        const rows: any[] = data ?? [];
+        state.total = rows.length;
+        this.progress$.next({ ...state });
+
+        if (rows.length === 0) {
+            this.progress$.next({ ...state, status: 'done' });
+            return;
+        }
+
+        await this.db.run(`DELETE FROM ${table}`);
+
+        for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+            const batch = rows
+                .slice(i, i + BATCH_SIZE)
+                .map(row => this.reverseMapRow(row, table));
+
+            for (const row of batch) {
+                const cols = Object.keys(row).filter(k => k !== 'user_id');
+                const vals = cols.map(c => row[c]);
+                const ph = cols.map(() => '?').join(', ');
+                const colStr = cols.join(', ');
+                await this.db.run(
+                    `INSERT OR REPLACE INTO ${table} (${colStr}) VALUES (${ph})`,
+                    vals,
+                );
+            }
+
+            state.synced = Math.min(i + BATCH_SIZE, rows.length);
+            this.progress$.next({ ...state });
+        }
+
+        await this.db.run(`UPDATE ${table} SET synced_at = datetime('now')`);
+        this.progress$.next({ ...state, synced: rows.length, status: 'done' });
+    }
+
+    private reverseMapRow(row: Record<string, any>, table: string): Record<string, any> {
+        const colMap = TABLE_CONFIG[table].columnMap ?? {};
+        const reverseMap = Object.fromEntries(
+            Object.entries(colMap).map(([local, remote]) => [remote, local])
+        );
+        const result: Record<string, any> = {};
+        for (const [col, val] of Object.entries(row)) {
+            if (col === 'user_id') continue;
+            result[reverseMap[col] ?? col] = val;
+        }
+        return result;
     }
 }

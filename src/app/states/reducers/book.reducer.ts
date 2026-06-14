@@ -43,7 +43,7 @@ export interface BookState extends EntityState<Book> {
   }
 
   delete: {
-    result: number;
+    result: string;
     loading: boolean;
     error: unknown;
   }
@@ -96,7 +96,7 @@ export const initialState: BookState = adapter.getInitialState({
   },
 
   delete: {
-    result: 0,
+    result: '',
     loading: false,
     error: null
   },
@@ -192,7 +192,7 @@ export const bookReducer = createReducer(
     }
   }),
   on(BookActions.updateBookSuccess, (state, { result }) => {
-    const graphIndex = state.loadGraph.result.results.findIndex(o => o.id === Number(result.id));
+    const graphIndex = state.loadGraph.result.results.findIndex(o => o.id === result.id);
 
     let updatedLoadGraph = { ...state.loadGraph };
 
@@ -247,7 +247,7 @@ export const bookReducer = createReducer(
   }),
   on(BookActions.deleteBookSuccess, (state, { id }) => {
     return {
-      ...adapter.removeOne(id.toString(), state),
+      ...adapter.removeOne(id, state),
       delete: {
         ...state.delete,
         loading: false,
@@ -417,7 +417,7 @@ export const bookReducer = createReducer(
   // add session listener
   // -------
   on(SessionActions.addSessionSuccess, (state, { result }) => {
-    const loadGraphIndex = state.loadGraph.result.results.findIndex(o => o.id === Number(result.book.id));
+    const loadGraphIndex = state.loadGraph.result.results.findIndex(o => o.id === result.book.id);
 
     return {
       ...adapter.updateOne({ id: String(result.book.id), changes: result.book }, state),

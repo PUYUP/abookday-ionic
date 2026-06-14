@@ -1,7 +1,7 @@
 import { Book } from "../db/models/book.model";
 
 export interface BookStats {
-    readonly id: number;
+    id: string;
     coverUrl: string;
     percentage: number;
     barColor: string;

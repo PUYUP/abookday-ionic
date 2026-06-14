@@ -116,7 +116,9 @@ export class ProgressEditorPage implements OnInit {
   async setFormValue() {
     const { session } = await firstValueFrom(this.cl$);
     if (!session) {
-      this.store.dispatch(SessionActions.loadSessionById({ id: Number(this.sessionId) }));
+      if (this.sessionId) {
+        this.store.dispatch(SessionActions.loadSessionById({ id: this.sessionId }));
+      }
     } else {
       this.form.patchValue({
         from_page: session.from_page,
@@ -182,14 +184,15 @@ export class ProgressEditorPage implements OnInit {
       }
 
       this.store.dispatch(SessionActions.updateSession({
-        id: Number(this.sessionId),
+        id: this.sessionId,
         updates: payload,
         current: session!,
       }));
     } else {
       // create
       const payload = {
-        book: this.form.value.book,
+        id: crypto.randomUUID(),
+        book_id: this.form.value.book,
         from_page: this.form.value.from_page,
         to_page: this.form.value.to_page,
         seconds_read: seconds_read,

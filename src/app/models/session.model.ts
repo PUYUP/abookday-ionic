@@ -13,7 +13,7 @@ export interface SessionListResponse {
 export interface SessionListFilter {
     limit?: number;
     offset?: number;
-    book?: number;
+    book_id?: string;
     month?: number;
     year?: number;
     orderBy?: 'start_time' | 'end_time' | 'seconds_read' | 'id';

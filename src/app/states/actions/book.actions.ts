@@ -13,7 +13,7 @@ export const BookActions = createActionGroup({
     'Load Books Graph Success': props<{ result: BookListResponse }>(),
     'Load Books Graph Failure': props<{ error: unknown }>(),
 
-    'Load Book By Id': props<{ id: number }>(),
+    'Load Book By Id': props<{ id: string }>(),
     'Load Book By Id Success': props<{ result: Book | null }>(),
     'Load Book By Id Failure': props<{ error: unknown }>(),
 
@@ -21,12 +21,12 @@ export const BookActions = createActionGroup({
     'Add Book Success': props<{ result: Book | null }>(),
     'Add Book Failure': props<{ error: unknown }>(),
 
-    'Update Book': props<{ id: number; payload: Book }>(),
+    'Update Book': props<{ id: string; payload: Book }>(),
     'Update Book Success': props<{ result: Book }>(),
     'Update Book Failure': props<{ error: unknown }>(),
 
-    'Delete Book': props<{ id: number }>(),
-    'Delete Book Success': props<{ id: number }>(),
+    'Delete Book': props<{ id: string }>(),
+    'Delete Book Success': props<{ id: string }>(),
     'Delete Book Failure': props<{ error: unknown }>(),
 
     'Find Books By Title': props<{ title: string }>(),

@@ -96,7 +96,7 @@ export class BookDetailPage implements OnInit {
               handler: () => {
                 if (this.selectedSession) {
                   this.store.dispatch(SessionActions.deleteSession({
-                    id: Number(this.selectedSession.id),
+                    id: this.selectedSession.id,
                     seconds_read: this.selectedSession.seconds_read,
                     date: format(this.selectedSession.start_time, 'yyyy-MM-dd'),
                   }));
@@ -144,7 +144,7 @@ export class BookDetailPage implements OnInit {
 
   ngOnInit() {
     if (this.bookId) {
-      this.store.dispatch(BookActions.loadBookById({ id: Number(this.bookId) }));
+      this.store.dispatch(BookActions.loadBookById({ id: this.bookId }));
     }
   }
 
@@ -156,7 +156,7 @@ export class BookDetailPage implements OnInit {
         params: {
           limit: 50,
           offset: 0,
-          book: Number(this.bookId),
+          book_id: this.bookId,
         }
       }));
     }

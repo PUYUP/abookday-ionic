@@ -5,7 +5,7 @@ export class EntityUpgradeStatements {
             statements: [
                 `
                 CREATE TABLE IF NOT EXISTS books(
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    id TEXT PRIMARY KEY,
                     title TEXT NOT NULL,
                     author TEXT,
                     cover TEXT,
@@ -16,7 +16,7 @@ export class EntityUpgradeStatements {
                     end_date TEXT,
                     last_read_page INTEGER DEFAULT 0,
                     last_read_date DATETIME,
-                    last_session_id INTEGER,
+                    last_session_id TEXT,
                     progress INTEGER DEFAULT 0,
                     progress_bar_color TEXT,
                     seconds_read INTEGER DEFAULT 0,
@@ -30,8 +30,8 @@ export class EntityUpgradeStatements {
             statements: [
                 `
                 CREATE TABLE IF NOT EXISTS sessions(
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    book INTEGER NOT NULL,
+                    id TEXT PRIMARY KEY,
+                    book_id TEXT NOT NULL,
                     from_page INTEGER NOT NULL,
                     to_page INTEGER NOT NULL,
                     start_time DATETIME,

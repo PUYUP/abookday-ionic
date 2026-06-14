@@ -96,12 +96,13 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
 
   // preare session
   sessionPayload = {
+    id: '',
     start_time: '',
     end_time: '',
     seconds_read: 0,
     from_page: 0,
     to_page: 0,
-    book: 0,
+    book_id: '',
     target_seconds: 0,
   }
 
@@ -151,7 +152,8 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
           const start_time = subSeconds(end_time, this.sessionPayload.seconds_read);
           this.sessionPayload = {
             ...this.sessionPayload,
-            book: Number(books[0].id),
+            id: crypto.randomUUID(),
+            book_id: books[0].id,
             end_time: end_time.toISOString(),
             start_time: start_time.toISOString(),
             target_seconds: dailyTargetSeconds,
@@ -494,7 +496,8 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
     const start_time = subSeconds(end_time, this.sessionPayload.seconds_read);
     this.sessionPayload = {
       ...this.sessionPayload,
-      book: book.id,
+      id: crypto.randomUUID(),
+      book_id: book.id,
       end_time: end_time.toISOString(),
       start_time: start_time.toISOString(),
       target_seconds: dailyTargetSeconds

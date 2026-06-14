@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { Toast } from '@capacitor/toast';
 import { SocialLogin } from '@capgo/capacitor-social-login';
-import { IonicModule } from '@ionic/angular';
+import { AlertController, IonicModule } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 import { TableSyncState } from 'src/app/models/backup.model';
 import { BackupService } from 'src/app/services/backup.service';
@@ -23,6 +24,7 @@ export class BackupPage implements OnInit {
 
   supabaseService = inject(SupabaseService);
   backupService = inject(BackupService);
+  alertCtrl = inject(AlertController);
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   isLoggedIn: WritableSignal<boolean> = signal(false);
@@ -141,6 +143,38 @@ export class BackupPage implements OnInit {
 
     this.sub.unsubscribe();
     this.isSyncing.set(false);
+  }
+
+  /**
+   * Restore handler
+   */
+  async restore() {
+    if (this.isSyncing()) return;
+
+    const confirm = await this.alertCtrl.create({
+      header: 'Restore dari Server?',
+      message: 'Data lokal akan diganti dengan data dari server. Lanjutkan?',
+      buttons: [
+        { text: 'Batal', role: 'cancel' },
+        { text: 'Ya, Restore', role: 'confirm' },
+      ],
+    });
+    await confirm.present();
+    const { role } = await confirm.onDidDismiss();
+    if (role !== 'confirm') return;
+
+    this.isSyncing.set(true);
+    try {
+      await this.backupService.restoreAll();
+    } catch (e: any) {
+      await Toast.show({
+        text: e.message,
+        duration: 'short',
+        position: 'bottom',
+      });
+    } finally {
+      this.isSyncing.set(false);
+    }
   }
 
 }

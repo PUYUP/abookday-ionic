@@ -58,10 +58,10 @@ export class BookService {
     /**
      * Get book by id
      * 
-     * @param id number
+     * @param id string
      * @returns Promise<Book | null>
      */
-    async getBookById(id: number): Promise<Book | null> {
+    async getBookById(id: string): Promise<Book | null> {
         const bookResult = await this.db.query(
             'SELECT * FROM books WHERE id = ?',
             [id]
@@ -285,10 +285,10 @@ export class BookService {
      * @returns Promise<Book | null>
      */
     async addBook(data: Book): Promise<Book | null> {
-        const { title, cover, type, pages, status, start_date, end_date, active, progress_bar_color } = data;
-        const sql = `INSERT INTO books (title, cover, type, pages, status, start_date, end_date, active, progress_bar_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`;
-        const result = await this.db.run(sql, [title, cover, type, pages, status, start_date, end_date, active, progress_bar_color]);
-        const book = await this.getBookById(Number(result.changes?.lastId));
+        const { id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color } = data;
+        const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+        await this.db.run(sql, [id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color]);
+        const book = await this.getBookById(id);
 
         return book;
     }
@@ -296,16 +296,16 @@ export class BookService {
     /**
      * Update book by id
      * 
-     * @param id number
-     * @param active number
-     * @returns Promise<void>
+     * @param id string
+     * @param data Partial<Book>
+     * @returns Promise<Book | null>
      */
-    async updateBookById(id: number, data: Partial<Book>): Promise<Book | null> {
+    async updateBookById(id: string, data: Partial<Book>): Promise<Book | null> {
         // Build dynamic SET clause based on provided fields
         const fields = Object.keys(data) as (keyof Book)[];
 
         if (fields.length === 0) {
-            return this.getBookById(Number(id));
+            return this.getBookById(id);
         }
 
         const setClauses = fields.map(field => `${field} = ?`).join(', ');
@@ -314,7 +314,7 @@ export class BookService {
         const sql = `UPDATE books SET ${setClauses} WHERE id = ?`;
 
         await this.db.run(sql, [...values, id]);
-        return this.getBookById(Number(id));
+        return this.getBookById(id);
     }
 
     /**
@@ -323,7 +323,7 @@ export class BookService {
      * @param id string
      * @returns Promise<void>
      */
-    async deleteBookById(id: number): Promise<void> {
+    async deleteBookById(id: string): Promise<void> {
         const sql = `DELETE FROM books WHERE id = ?`;
         await this.db.run(sql, [id]);
         await this.getBooks();

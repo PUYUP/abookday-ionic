@@ -50,6 +50,15 @@ const routes: Routes = [
     ]
   },
   {
+    path: 'u',
+    children: [
+      {
+        path: ':userId',
+        loadComponent: () => import('./pages/public-profile/public-profile.page').then(p => p.PublicProfilePage)
+      }
+    ]
+  },
+  {
     path: 'settings',
     loadComponent: () => import('./pages/settings/settings.page').then(p => p.SettingsPage)
   },

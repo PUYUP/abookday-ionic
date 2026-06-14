@@ -78,7 +78,7 @@ export class BookEditorPage implements OnInit {
   ngOnInit() {
     // getting the book info if bookId is present
     if (this.bookId) {
-      this.store.dispatch(BookActions.loadBookById({ id: Number(this.bookId) }));
+      this.store.dispatch(BookActions.loadBookById({ id: this.bookId }));
     }
   }
 
@@ -118,13 +118,14 @@ export class BookEditorPage implements OnInit {
     if (this.bookId) {
       // update
       this.store.dispatch(BookActions.updateBook({
-        id: Number(this.bookId),
+        id: this.bookId,
         payload
       }))
     } else {
       // add
       payload = {
         ...payload,
+        id: crypto.randomUUID(),
         start_date: new Date().toISOString(),
         end_date: null,
         status: 'pending',
@@ -185,8 +186,10 @@ export class BookEditorPage implements OnInit {
           text: 'Delete',
           role: 'destructive',
           handler: () => {
-            this.store.dispatch(BookActions.deleteBook({ id: Number(this.bookId) }));
-            this.navCtrl.pop().then(() => this.navCtrl.pop());
+            if (this.bookId) {
+              this.store.dispatch(BookActions.deleteBook({ id: this.bookId }));
+              this.navCtrl.pop().then(() => this.navCtrl.pop());
+            }
           }
         },
       ],

@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, WritableSignal } from '@angular/core';
 import { Platform } from '@ionic/angular';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import { Store } from '@ngrx/store';
 import { AppActions } from './states/actions/app.actions';
 import { environment } from 'src/environments/environment';
+import { SupabaseService } from './services/supabase.service';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,9 @@ export class AppComponent {
 
   platform = inject(Platform);
   store = inject(Store);
+  supabaseService = inject(SupabaseService);
+
+  user: WritableSignal<any> = signal(null);
 
   constructor() {
     this.initializeApp();
@@ -25,6 +29,9 @@ export class AppComponent {
       this.store.dispatch(AppActions.loadApps());
       this.store.dispatch(AppActions.loadConfigs());
       this.initializeSocialLogin();
+
+      const user = await this.supabaseService.getUser();
+      this.user.set(user);
     });
   }
 
