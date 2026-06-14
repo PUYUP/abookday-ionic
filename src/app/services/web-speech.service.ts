@@ -65,9 +65,24 @@ export class WebSpeechService implements OnDestroy {
     private recognition: any = null;
     private config: Required<SpeechConfig> = { ...DEFAULT_CONFIG };
     private restartCount = 0;
-    private restart_timer: any = null;
+    private restartTimer: any = null;
     private intentionallyStopped = false;
     private isStarting = false;
+
+    /**
+     * Chrome Android mengirim ulang SEMUA results setiap event (bukan incremental).
+     * Kita track index terakhir yang sudah diproses agar tidak duplikat.
+     *
+     * Chrome Desktop mengirim hanya results baru (resultIndex bergerak maju).
+     * Dengan pendekatan ini kedua perilaku ditangani dengan benar.
+     */
+    private lastProcessedIndex = 0;
+
+    /**
+     * Menyimpan final text yang sudah dikonfirmasi per-session recognition.
+     * Di-reset setiap kali recognition restart agar tidak tumpuk antar session.
+     */
+    private sessionFinalText = '';
 
     constructor(private ngZone: NgZone) { }
 
@@ -75,10 +90,6 @@ export class WebSpeechService implements OnDestroy {
     // Public API
     // ─────────────────────────────────────────────
 
-    /**
-     * Check microphone permission before starting.
-     * Returns: 'granted' | 'denied' | 'prompt' | 'unsupported'
-     */
     async checkMicPermission(): Promise<PermissionState | 'unsupported'> {
         if (!navigator.permissions) return 'unsupported';
         try {
@@ -91,14 +102,9 @@ export class WebSpeechService implements OnDestroy {
         }
     }
 
-    /**
-     * Request microphone access explicitly (getUserMedia).
-     * This triggers the browser permission prompt if not yet granted.
-     */
     async requestMicPermission(): Promise<boolean> {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            // Release immediately — we just need the permission
             stream.getTracks().forEach((t) => t.stop());
             return true;
         } catch (err: any) {
@@ -112,10 +118,6 @@ export class WebSpeechService implements OnDestroy {
         }
     }
 
-    /**
-     * Start listening.
-     * Pass optional config to override defaults.
-     */
     async start(config?: Partial<SpeechConfig>): Promise<boolean> {
         if (!WebSpeechService.isSupported()) {
             this.setError('not-supported', 'This browser does not support Speech Recognition.');
@@ -135,7 +137,6 @@ export class WebSpeechService implements OnDestroy {
         return this.startInternal();
     }
 
-    /** Pause (stop recognition but keep transcript). */
     pause() {
         if (this.status() !== 'listening') return;
         this.intentionallyStopped = true;
@@ -143,25 +144,18 @@ export class WebSpeechService implements OnDestroy {
         this.recognition?.stop();
     }
 
-    /** Resume from paused state. */
     resume() {
         if (this.status() !== 'paused') return;
         this.intentionallyStopped = false;
         this.startInternal();
     }
 
-    /**
-     * Stop fully. Returns a Promise that resolves only after the browser
-     * fires `onend`, so callers can safely await before restarting.
-     * A 500 ms timeout prevents hanging if onend never fires.
-     */
     stop(): Promise<void> {
         this.intentionallyStopped = true;
-        this.clearRestart_timer();
+        this.clearRestartTimer();
         this.interimTranscript.set('');
         this.updateDisplay();
 
-        // Nothing running — resolve immediately
         if (!this.recognition || this.status() === 'idle' || this.status() === 'stopping') {
             this.status.set('idle');
             this.isStarting = false;
@@ -170,7 +164,6 @@ export class WebSpeechService implements OnDestroy {
 
         return new Promise<void>((resolve) => {
             const timeout = setTimeout(() => {
-                // Safety net: browser never fired onend
                 this.status.set('idle');
                 this.isStarting = false;
                 resolve();
@@ -197,7 +190,6 @@ export class WebSpeechService implements OnDestroy {
         });
     }
 
-    /** Reset — clears transcript and stops. Fully awaitable. */
     async reset(): Promise<void> {
         await this.stop();
         this.finalTranscript.set('');
@@ -207,19 +199,16 @@ export class WebSpeechService implements OnDestroy {
         this.errorMessage.set('');
         this.restartCount = 0;
         this.isStarting = false;
+        this.sessionFinalText = '';
+        this.lastProcessedIndex = 0;
         this.status.set('idle');
     }
 
-    /**
-     * Restart — waits for clean stop, then starts again with the same
-     * (or new) config. Keeps existing transcript unless reset() is called first.
-     */
     async restart(config?: Partial<SpeechConfig>): Promise<boolean> {
         await this.stop();
         return this.start(config ?? this.config);
     }
 
-    /** Switch language on the fly. */
     async switchLang(lang: string): Promise<void> {
         const wasListening = this.status() === 'listening';
         if (wasListening) this.stop();
@@ -233,7 +222,6 @@ export class WebSpeechService implements OnDestroy {
         }
     }
 
-    /** Commit interim result into final manually. */
     commitInterim() {
         const interim = this.interimTranscript();
         if (!interim.trim()) return;
@@ -242,7 +230,6 @@ export class WebSpeechService implements OnDestroy {
         this.updateDisplay();
     }
 
-    /** Manually append text (e.g., from keyboard correction). */
     appendText(text: string) {
         this.appendFinal(text);
         this.updateDisplay();
@@ -254,6 +241,9 @@ export class WebSpeechService implements OnDestroy {
 
     private async startInternal(): Promise<boolean> {
         this.isStarting = true;
+        // Reset tracking per session baru
+        this.lastProcessedIndex = 0;
+        this.sessionFinalText = '';
 
         try {
             this.buildRecognition();
@@ -262,10 +252,7 @@ export class WebSpeechService implements OnDestroy {
         } catch (err: any) {
             this.isStarting = false;
             console.error('[WebSpeech] start error:', err);
-
-            // InvalidStateError means already started — safe to ignore
             if (err?.name === 'InvalidStateError') return true;
-
             this.setError('unknown', 'Failed to start speech recognition.');
             return false;
         }
@@ -290,7 +277,7 @@ export class WebSpeechService implements OnDestroy {
         rec.onresult = this.onResult.bind(this);
         rec.onerror = this.onError.bind(this);
         rec.onend = this.onEnd.bind(this);
-        rec.onspeechstart = () => this.ngZone.run(() => { }); // keeps change detection alive
+        rec.onspeechstart = () => this.ngZone.run(() => { });
         rec.onspeechend = () => this.ngZone.run(() => { });
 
         this.recognition = rec;
@@ -307,29 +294,53 @@ export class WebSpeechService implements OnDestroy {
 
     private onResult(event: any) {
         this.ngZone.run(() => {
-            let finalText = '';
+            /**
+             * Perbedaan perilaku browser:
+             *
+             * Chrome Desktop:
+             *   - event.resultIndex bergerak maju
+             *   - Hanya mengirim results baru sejak event terakhir
+             *   - Aman diiterasi dari event.resultIndex
+             *
+             * Chrome Android:
+             *   - event.resultIndex selalu 0
+             *   - Mengirim ULANG semua results dari awal setiap event
+             *   - Harus diiterasi dari lastProcessedIndex agar tidak duplikat
+             *
+             * Solusi: pakai MAX(event.resultIndex, lastProcessedIndex)
+             * sehingga kedua perilaku tertangani tanpa branch khusus per platform.
+             */
+            const startIndex = Math.max(event.resultIndex, this.lastProcessedIndex);
+
+            let newFinalText = '';
             let interim = '';
 
-            // Iterate ALL results from index 0 (not event.resultIndex)
-            // because the API sends the full accumulated transcript each time
-            for (let i = 0; i < event.results.length; i++) {
+            for (let i = startIndex; i < event.results.length; i++) {
                 const result = event.results[i];
                 const best = result[0];
+                const confidence = best.confidence ?? 1;
 
                 if (result.isFinal) {
-                    const confidence = best.confidence ?? 1;
                     if (confidence >= this.config.minConfidence) {
-                        finalText += (finalText ? ' ' : '') + best.transcript.trim();
+                        newFinalText += (newFinalText ? ' ' : '') + best.transcript.trim();
                     }
+                    // Maju pointer — hasil ini sudah final, tidak perlu diproses ulang
+                    this.lastProcessedIndex = i + 1;
                 } else {
+                    // Interim selalu dari index terkini (bisa berubah-ubah)
                     interim += best.transcript;
                 }
             }
 
-            // Replace entirely — don't append
-            if (finalText) {
-                this.finalTranscript.set(finalText);
-                this.onFinalResult$.next(finalText.trim());
+            if (newFinalText) {
+                // Akumulasi dalam session
+                this.sessionFinalText += (this.sessionFinalText ? ' ' : '') + newFinalText;
+                // Update signal dengan teks session saat ini
+                // (bukan append ke finalTranscript agar tidak tumpuk antar restart)
+                const accumulated = this.finalTranscript();
+                const separator = accumulated && !accumulated.endsWith(' ') ? ' ' : '';
+                this.finalTranscript.set((accumulated + separator + newFinalText).trim());
+                this.onFinalResult$.next(newFinalText.trim());
             }
 
             this.interimTranscript.set(interim.trim());
@@ -341,8 +352,6 @@ export class WebSpeechService implements OnDestroy {
         this.ngZone.run(() => {
             this.isStarting = false;
             const code: SpeechError = this.mapError(event.error);
-
-            // 'no-speech' and 'aborted' are non-fatal — allow auto-restart
             const isFatal = !['no-speech', 'aborted'].includes(code);
 
             if (isFatal) {
@@ -369,19 +378,17 @@ export class WebSpeechService implements OnDestroy {
 
             const inErrorState = this.status() === 'error';
 
-            // Add explicit autoRestart guard
             if (!this.config.autoRestart) {
                 this.status.set('idle');
                 return;
             }
 
-            if (
-                !inErrorState &&
-                this.restartCount < this.config.maxRestartAttempts
-            ) {
+            if (!inErrorState && this.restartCount < this.config.maxRestartAttempts) {
                 this.restartCount++;
                 const delay = Math.min(300 * this.restartCount, 2000);
-                this.restart_timer = setTimeout(() => this.startInternal(), delay);
+                // lastProcessedIndex dan sessionFinalText TIDAK di-reset di sini
+                // agar teks yang sudah final tidak hilang saat auto-restart
+                this.restartTimer = setTimeout(() => this.startInternal(), delay);
             } else if (this.restartCount >= this.config.maxRestartAttempts) {
                 this.setError('network', 'Connection is unstable. Please try again.');
                 this.status.set('error');
@@ -420,10 +427,10 @@ export class WebSpeechService implements OnDestroy {
         this.errorMessage.set(message);
     }
 
-    private clearRestart_timer() {
-        if (this.restart_timer) {
-            clearTimeout(this.restart_timer);
-            this.restart_timer = null;
+    private clearRestartTimer() {
+        if (this.restartTimer) {
+            clearTimeout(this.restartTimer);
+            this.restartTimer = null;
         }
     }
 
@@ -459,7 +466,7 @@ export class WebSpeechService implements OnDestroy {
     }
 
     ngOnDestroy() {
-        this.clearRestart_timer();
+        this.clearRestartTimer();
         this.detachHandlers();
         this.onFinalResult$.complete();
     }

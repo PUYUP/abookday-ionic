@@ -340,7 +340,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
 
     const config: SpeechConfig = {
       lang: this.selectedLang(),
-      continuous: true,
+      continuous: false,
       interimResults: true,
       autoRestart: false,
       maxRestartAttempts: 5,
@@ -369,7 +369,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
       await this.webSpeech.reset();
       await this.webSpeech.start({
         lang: this.selectedLang(),
-        continuous: true,
+        continuous: false,
         interimResults: true,
         autoRestart: false,
         maxRestartAttempts: 5,
