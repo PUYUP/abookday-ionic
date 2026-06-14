@@ -119,4 +119,40 @@ export class AppEffects {
     )
   }, { dispatch: false });
 
+
+  // ----------
+  // load profile
+  // ----------
+  loadProfile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AppActions.loadProfile),
+      mergeMap((action) => {
+        return from(
+          this.supabaseService.client.from('profiles').select('*').eq('id', action.userId).single()
+        ).pipe(
+          map((result) => AppActions.loadProfileSuccess({ result })),
+          catchError((error) => of(AppActions.loadProfileFailure({ error })))
+        )
+      })
+    )
+  );
+
+  loadProfileSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.loadProfileSuccess),
+      tap((action) => {
+        console.log('Load profile success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadProfileFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.loadProfileFailure),
+      tap((action) => {
+        console.log('Load profile failure:', action.error);
+      })
+    )
+  }, { dispatch: false });
+
 }

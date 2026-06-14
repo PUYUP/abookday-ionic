@@ -43,5 +43,14 @@ export const SessionActions = createActionGroup({
     'Load Streaks': props<{ start_date: string; end_date: string }>(),
     'Load Streaks Success': props<{ result: StreakResult }>(),
     'Load Streaks Failure': props<{ error: unknown }>(),
+
+    // for public profile
+    'Public Load Sessions': props<{ userId: string; params: SessionListFilter }>(),
+    'Public Load Sessions Success': props<{ result: SessionListResponse }>(),
+    'Public Load Sessions Failure': props<{ error: unknown }>(),
+
+    'Public Load Sessions Calendar': props<{ userId: string; params: SessionListFilter }>(),
+    'Public Load Sessions Calendar Success': props<{ result: SessionListResponse }>(),
+    'Public Load Sessions Calendar Failure': props<{ error: unknown }>(),
   }
 });

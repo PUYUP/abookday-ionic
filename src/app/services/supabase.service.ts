@@ -49,6 +49,12 @@ export class SupabaseService {
         return data.user;
     }
 
+    /** Getting user by id */
+    async getUserById(id: string): Promise<User | null> {
+        const { data: user } = await this.supabase.from('profiles').select('*').eq('id', id).single();
+        return user;
+    }
+
     /**
      * Subscribe ke perubahan status auth.
      * Kembalikan fungsi unsubscribe untuk dipakai di ngOnDestroy.

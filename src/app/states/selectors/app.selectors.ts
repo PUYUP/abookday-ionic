@@ -12,3 +12,8 @@ export const selectConfigs = createSelector(
     selectAppState,
     (state) => state.configs
 );
+
+export const selectProfile = createSelector(
+    selectAppState,
+    (state) => state.profile
+);

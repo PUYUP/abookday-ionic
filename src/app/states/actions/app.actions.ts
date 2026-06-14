@@ -15,5 +15,9 @@ export const AppActions = createActionGroup({
     'Update Configs': props<{ updates: Record<string, any> }>(),
     'Update Configs Success': props<{ result: any }>(),
     'Update Configs Failure': props<{ error: unknown }>(),
+
+    'Load Profile': props<{ userId: string }>(),
+    'Load Profile Success': props<{ result: any }>(),
+    'Load Profile Failure': props<{ error: unknown }>(),
   }
 });

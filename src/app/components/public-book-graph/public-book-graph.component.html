@@ -1,0 +1,71 @@
+@if (graph$ | async; as graph) {
+@if (graph.loading) {
+<!-- loading -->
+} @else {
+<div class="tw:bg-linear-to-t tw:from-white tw:to-neutral-100 tw:pt-22 ion-padding-start ion-padding-end">
+  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+    <div class="tw:flex tw:gap-2 tw:md:gap-7 tw:justify-between" [style]="{'height': (wrapperHeight - 220) + 'px'}">
+      @for(book of graph.result.results; track book.id) {
+      <div class="tw:flex tw:flex-col tw:items-center tw:h-full tw:w-12">
+        <div class="tw:flex tw:items-end tw:flex-1 tw:h-full tw:w-full tw:relative">
+          <div
+            class="tw:absolute tw:top-0 tw:bottom-0 tw:left-0 tw:right-0 tw:border-1 tw:border-dashed tw:border-neutral-300 tw:-mt-[32px] tw:rounded-t-2xl"
+            [ngStyle]="{'height': 'calc(100% + 32px)'}"></div>
+
+          <div class="tw:w-full tw:rounded-t-2xl tw:relative" [style.background-color]="book.progress_bar_color"
+            [ngStyle]="{'height': 'calc(' + book.progress + '% + 32px)'}">
+            <div class="tw:text-xs tw:text-center tw:pt-2 tw:font-bold"
+              [style.color]="book.progress_bar_color | getTextColor">{{ book.progress | floor:1 | number:'1.1-1' }}%
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+
+      @for (item of [].constructor(placeholderLength - graph.result.results.length); track $index) {
+      <div class="tw:flex tw:flex-col tw:items-center tw:h-full tw:w-12">
+        <div class="tw:flex tw:items-end tw:flex-1 tw:h-full tw:w-full">
+          <div class="tw:w-full tw:rounded-t-2xl tw:bg-white" [ngStyle]="{'height': 'calc(100% + 32px)'}">
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="ion-padding-start ion-padding-end">
+  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+    <div class="tw:flex tw:gap-2 tw:justify-between">
+      @for(book of graph.result.results; track book.id) {
+      <div class="tw:flex tw:flex-col tw:items-center tw:w-12">
+        <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full" [style.background-color]="book.progress_bar_color">
+          <div class="tw:mt-auto tw:w-full tw:flex-none tw:aspect-[1/1.4]">
+            @if (book.cover) {
+            <ion-img [src]="book.coverUrl" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
+            } @else {
+            <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
+              [style.color]="book.progress_bar_color | getTextColor">
+              {{ getInitial(book.title) }}
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+      }
+
+      @for (item of [].constructor(placeholderLength - graph.result.results.length); track $index) {
+      <div class="tw:flex tw:flex-col tw:items-center tw:w-12">
+        <div class="tw:mt-auto tw:bg-neutral-100 tw:w-full">
+          <ion-button color="light"
+            class="book-add ion-no-margin tw:mt-auto tw:w-full tw:flex-none tw:aspect-[1/1.4] tw:flex tw:items-center tw:justify-center">
+            <ion-icon name="ban-outline" class="tw:!text-3xl tw:text-neutral-600"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</div>
+}
+}

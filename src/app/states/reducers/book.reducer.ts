@@ -78,6 +78,18 @@ export interface BookState extends EntityState<Book> {
     error: unknown;
   }
 
+  publicBooks: {
+    result: BookListResponse;
+    loading: boolean;
+    error: unknown;
+  },
+
+  publicGraph: {
+    result: BookListResponse;
+    loading: boolean;
+    error: unknown;
+  }
+
 }
 
 export const initialState: BookState = adapter.getInitialState({
@@ -126,6 +138,18 @@ export const initialState: BookState = adapter.getInitialState({
   },
 
   findBooksByTitle: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+    loading: false,
+    error: null
+  },
+
+  publicBooks: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+    loading: false,
+    error: null
+  },
+
+  publicGraph: {
     result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
     loading: false,
     error: null
@@ -469,6 +493,75 @@ export const bookReducer = createReducer(
       ...state,
       unfinishedBooks: {
         ...state.unfinishedBooks,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
+
+  // --------
+  // public books
+  // --------
+  on(BookActions.publicLoadBooks, (state) => {
+    return {
+      ...state,
+      publicBooks: {
+        ...state.publicBooks,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.publicLoadBooksSuccess, (state, { result }) => {
+    return {
+      ...state,
+      publicBooks: {
+        ...state.publicBooks,
+        loading: false,
+        result: result,
+      }
+    }
+  }),
+  on(BookActions.publicLoadBooksFailure, (state, { error }) => {
+    return {
+      ...state,
+      publicBooks: {
+        ...state.publicBooks,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
+  // --------
+  // public graph
+  // --------
+  on(BookActions.publicLoadBooksGraph, (state) => {
+    return {
+      ...state,
+      publicGraph: {
+        ...state.publicGraph,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.publicLoadBooksGraphSuccess, (state, { result }) => {
+    return {
+      ...state,
+      publicGraph: {
+        ...state.publicGraph,
+        loading: false,
+        result: result,
+      }
+    }
+  }),
+  on(BookActions.publicLoadBooksGraphFailure, (state, { error }) => {
+    return {
+      ...state,
+      publicGraph: {
+        ...state.publicGraph,
         loading: false,
         error: error,
       }

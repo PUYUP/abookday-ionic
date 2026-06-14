@@ -73,6 +73,12 @@ export interface SessionState extends EntityState<SessionResponse> {
     error: unknown;
   }
 
+  publicSessions: {
+    result: SessionListResponse;
+    loading: boolean;
+    error: unknown;
+  }
+
 }
 
 export const initialState: SessionState = adapter.getInitialState({
@@ -127,6 +133,12 @@ export const initialState: SessionState = adapter.getInitialState({
       totalAchieved: 0,
       days: [],
     },
+    loading: false,
+    error: null
+  },
+
+  publicSessions: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
     loading: false,
     error: null
   }
@@ -550,6 +562,38 @@ export const sessionReducer = createReducer(
     ...state,
     streaks: {
       result: initialState.streaks.result,
+      loading: false,
+      error
+    }
+  })),
+
+
+  // ---------
+  // public sessions
+  // ---------
+
+  on(SessionActions.publicLoadSessions, (state) => ({
+    ...state,
+    publicSessions: {
+      result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+      loading: true,
+      error: null
+    }
+  })),
+
+  on(SessionActions.publicLoadSessionsSuccess, (state, { result }) => ({
+    ...state,
+    publicSessions: {
+      result,
+      loading: false,
+      error: null
+    }
+  })),
+
+  on(SessionActions.publicLoadSessionsFailure, (state, { error }) => ({
+    ...state,
+    publicSessions: {
+      result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
       loading: false,
       error
     }

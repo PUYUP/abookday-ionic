@@ -349,4 +349,139 @@ export class SessionEffects {
     )
   }, { dispatch: false });
 
+
+  // ----------
+  // public load sessions
+  // ----------
+  publicLoadSessions$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.publicLoadSessions),
+      mergeMap((action) => {
+        const { limit = 10, offset = 0 } = action.params || {};
+
+        return from(
+          this.supabaseService.client
+            .from('sessions')
+            .select('*, book:book_id(*)', { count: 'exact' })
+            .eq('user_id', action.userId)
+            .range(offset, offset + limit - 1)
+            .order('created_at', { ascending: false })
+        ).pipe(
+          map(({ data, count, error }) => {
+            if (error) throw error
+
+            return SessionActions.publicLoadSessionsSuccess({
+              result: {
+                results: data ?? [],
+                count: count ?? 0,
+                limit,
+                offset,
+              }
+            });
+          }),
+          catchError((error) =>
+            of(SessionActions.publicLoadSessionsFailure({ error }))
+          )
+        );
+      })
+    )
+  });
+
+  publicLoadSessionsSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.publicLoadSessionsSuccess),
+      tap((action) => {
+        console.log('Public load sessions success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  publicLoadSessionsFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.publicLoadSessionsFailure),
+      tap((action) => {
+        console.log('Public load sessions failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // ---------
+  // load public sessions for calendar
+  // ---------
+  publicLoadSessionsCalendar$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.publicLoadSessionsCalendar),
+      mergeMap((action) => {
+        const {
+          limit = 10,
+          offset = 0,
+          year,
+          month,
+        } = action.params || {};
+
+        let query = this.supabaseService.client
+          .from('sessions')
+          .select('*, book:book_id(*)', { count: 'exact' })
+          .eq('user_id', action.userId);
+
+        if (year && month) {
+          const start = new Date(year, month - 1, 1);
+          const end = new Date(year, month, 1);
+
+          query = query
+            .gte('created_at', start.toISOString())
+            .lt('created_at', end.toISOString());
+        } else if (year) {
+          const start = new Date(year, 0, 1);
+          const end = new Date(year + 1, 0, 1);
+
+          query = query
+            .gte('created_at', start.toISOString())
+            .lt('created_at', end.toISOString());
+        }
+
+        query = query
+          .order('created_at', { ascending: false })
+          .range(offset, offset + limit - 1);
+
+        return from(query).pipe(
+          map(({ data, count, error }) => {
+            if (error) throw error;
+
+            return SessionActions.publicLoadSessionsCalendarSuccess({
+              result: {
+                results: data ?? [],
+                count: count ?? 0,
+                limit,
+                offset,
+              },
+            });
+          }),
+          catchError((error) =>
+            of(SessionActions.publicLoadSessionsCalendarFailure({ error }))
+          )
+        );
+      })
+    )
+  });
+
+  publicLoadSessionsCalendarSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.publicLoadSessionsCalendarSuccess),
+      tap((action) => {
+        console.log('Public load sessions calendar success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  publicLoadSessionsCalendarFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SessionActions.publicLoadSessionsCalendarFailure),
+      tap((action) => {
+        console.log('Public load sessions calendar failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
 }

@@ -49,3 +49,13 @@ export const selectUnfinishedBooks = createSelector(
     selectBookState,
     (state: fromBook.BookState) => state.unfinishedBooks
 );
+
+export const selectPublicBooks = createSelector(
+    selectBookState,
+    (state) => state.publicBooks
+);
+
+export const selectPublicGraph = createSelector(
+    selectBookState,
+    (state) => state.publicGraph
+);

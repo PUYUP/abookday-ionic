@@ -1,3 +1,108 @@
-<p>
-  public-profile works!
-</p>
+@if (userId == user()?.id) {
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="tw:bg-white">
+    <ion-buttons class="button-menu tw:mt-3 tw:ml-3" slot="start">
+      <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title class="ion-text-center tw:mt-3">My Public profile</ion-title>
+
+    <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
+      <ion-button color="primary">
+        <ion-icon slot="icon-only" name="pencil-outline" class="tw:!text-3xl"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+}
+
+<ion-content fullscreen="true">
+  @if (cl$ | async; as cl) {
+  @if (cl.graph.loading || cl.profile.loading || cl.books.loading) {
+  <div class="tw:p-10 tw:flex tw:justify-center">
+    <ion-spinner></ion-spinner>
+  </div>
+  } @else if (cl.profile.result) {
+  <!-- profile -->
+  <div class="tw:bg-white tw:rounded-b-3xl tw:relative tw:z-10 tw:pb-5 tw:pt-3 tw:shadow-lg tw:shadow-neutral-200/50">
+    <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+      <div class="tw:px-3 tw:pt-6 tw:pb-5">
+        <div class="tw:block tw:text-center">
+          <ion-text class="tw:font-bold tw:text-2xl ion-text-center">
+            {{ cl.profile.result.data.display_name }}
+          </ion-text>
+        </div>
+
+        <div class="tw:block tw:text-center">
+          <ion-text class="ion-text-center tw:text-neutral-600 tw:text-base">
+            @{{ cl.profile.result.data.username }}
+          </ion-text>
+        </div>
+
+        @if (cl.profile.result.data.bio) {
+        <div class="tw:block tw:text-center tw:text-lg tw:mt-2 tw:md:mt-3 tw:px-4">
+          <div [innerHTML]="cl.profile.result.data.bio"></div>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (userId) {
+  <div #graphWrapper class="tw:-mt-6">
+    <!-- books graph list -->
+    <app-public-book-graph></app-public-book-graph>
+
+    <!-- calendar -->
+    <app-public-calendar [userId]="userId"></app-public-calendar>
+
+    @if (cl.sessions.length > 0) {
+    <!-- sessions list -->
+    <ion-list lines="none">
+      @for (group of cl.sessions; track group.label) {
+      <!-- Header tanggal -->
+      <ion-item-divider lines="none" class="tw:border-none tw:pt-3">
+        <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">{{
+          group.label }}</ion-badge>
+
+        <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
+          +{{ (group.totalSeconds / 60) | number }} min
+        </ion-badge>
+      </ion-item-divider>
+
+      <!-- Items -->
+      @for (session of group.items; track session.id; let last = $last) {
+      <ion-item [lines]="last ? 'none' : 'none'" [button]="true">
+        <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5 tw:aspect-[1/1.4]"
+          [style.background-color]="session.book.progress_bar_color">
+          @if(session.book.cover) {
+          <img [src]="session.book.coverUrl" class="tw:w-full tw:h-full tw:object-cover" />
+          } @else {
+          <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
+            [style.color]="session.book.progress_bar_color | getTextColor">
+            {{ getInitial(session.book.title) }}
+          </div>
+          }
+        </div>
+
+        <ion-label>
+          <ion-text class="tw:font-semibold">{{ session.book.title }}</ion-text>
+          <p class="tw:!mt-1 tw:flex tw:gap-2">
+            <ion-text>{{ session.from_page }} to {{ session.to_page }}</ion-text>
+          </p>
+        </ion-label>
+
+        <ion-badge slot="end" color="light" class="tw:font-normal">
+          {{ session.seconds_read / 60 }} min
+        </ion-badge>
+      </ion-item>
+      }
+      }
+    </ion-list>
+    }
+  </div>
+  }
+  }
+  }
+
+</ion-content>

@@ -301,4 +301,121 @@ export class BookEffects {
   }, { dispatch: false });
 
 
+  // -------------------------------------------------
+  // PUBLIC
+  // -------------------------------------------------
+
+
+  // ----------
+  // public load books
+  // ----------
+  publicLoadBooks$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.publicLoadBooks),
+      mergeMap((action) => {
+        const { limit = 10, offset = 0 } = action.params || {};
+
+        return from(
+          this.supabaseService.client
+            .from('books')
+            .select('*', { count: 'exact' })
+            .eq('user_id', action.userId)
+            .range(offset, offset + limit - 1)
+            .order('created_at', { ascending: false })
+        ).pipe(
+          map(({ data, count, error }) => {
+            if (error) throw error
+
+            return BookActions.publicLoadBooksSuccess({
+              result: {
+                results: data ?? [],
+                count: count ?? 0,
+                limit,
+                offset,
+              }
+            });
+          }),
+          catchError((error) =>
+            of(BookActions.publicLoadBooksFailure({ error }))
+          )
+        );
+      })
+    );
+  });
+
+  publicLoadBooksSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.publicLoadBooksSuccess),
+      tap((action) => {
+        console.log('Public load books success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  publicLoadBooksFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.publicLoadBooksFailure),
+      tap((action) => {
+        console.log('Public load books failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // ----------
+  // public load books graph
+  // ----------
+  publicLoadBooksGraph$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.publicLoadBooksGraph),
+      mergeMap((action) => {
+        const { limit = 10, offset = 0 } = action.params || {};
+
+        return from(
+          this.supabaseService.client
+            .from('books')
+            .select('*', { count: 'exact' })
+            .eq('user_id', action.userId)
+            .range(offset, offset + limit - 1)
+            .order('created_at', { ascending: false })
+        ).pipe(
+          map(({ data, count, error }) => {
+            if (error) throw error
+
+            return BookActions.publicLoadBooksGraphSuccess({
+              result: {
+                results: data ?? [],
+                count: count ?? 0,
+                limit,
+                offset,
+              }
+            });
+          }),
+          catchError((error) =>
+            of(BookActions.publicLoadBooksGraphFailure({ error }))
+          )
+        );
+      })
+    )
+  });
+
+  publicLoadBooksGraphSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.publicLoadBooksGraphSuccess),
+      tap((action) => {
+        console.log('Public load books graph success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  publicLoadBooksGraphFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.publicLoadBooksGraphFailure),
+      tap((action) => {
+        console.log('Public load books graph failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
 }

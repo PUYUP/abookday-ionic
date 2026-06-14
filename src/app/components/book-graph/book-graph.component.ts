@@ -33,7 +33,7 @@ export class BookGraphComponent implements OnInit {
   store = inject(Store<BookState>);
   getInitial = getInitials;
 
-  placeholdersLength: number = 0;
+  placeholderLength: number = 6;
   filter: BookListFilter = {
     limit: 6,
     offset: 0,

@@ -51,3 +51,8 @@ export const selectStreaks = createSelector(
     selectSessionState,
     (state: fromSession.SessionState) => state.streaks
 );
+
+export const selectPublicSessions = createSelector(
+    selectSessionState,
+    (state: fromSession.SessionState) => state.publicSessions
+)

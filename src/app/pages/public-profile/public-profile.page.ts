@@ -1,15 +1,107 @@
-import { Component, OnInit } from '@angular/core';
+import { CommonModule, JsonPipe } from '@angular/common';
+import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { IonicModule } from '@ionic/angular';
+import { select, Store } from '@ngrx/store';
+import { combineLatest, map } from 'rxjs';
+import { PublicBookGraphComponent } from 'src/app/components/public-book-graph/public-book-graph.component';
+import { PublicCalendarComponent } from 'src/app/components/public-calendar/public-calendar.component';
+import { BookListFilter } from 'src/app/models/book.models';
+import { SessionListFilter } from 'src/app/models/session.model';
+import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
+import { SupabaseService } from 'src/app/services/supabase.service';
+import { AppActions } from 'src/app/states/actions/app.actions';
+import { BookActions } from 'src/app/states/actions/book.actions';
+import { SessionActions } from 'src/app/states/actions/session.actions';
+import { selectProfile } from 'src/app/states/selectors/app.selectors';
+import { selectPublicBooks, selectPublicGraph } from 'src/app/states/selectors/book.selectors';
+import { selectPublicSessions } from 'src/app/states/selectors/session.selectors';
+import groupByDate, { getInitials } from 'src/app/utils/helpers';
 
 @Component({
   selector: 'app-public-profile',
   templateUrl: './public-profile.page.html',
   styleUrls: ['./public-profile.page.scss'],
   standalone: true,
+  imports: [
+    IonicModule,
+    CommonModule,
+    RouterModule,
+    PublicBookGraphComponent,
+    PublicCalendarComponent,
+    GetTextColorPipe,
+  ]
 })
-export class PublicProfilePage  implements OnInit {
+export class PublicProfilePage implements OnInit {
+
+  store = inject(Store);
+  route = inject(ActivatedRoute);
+  supabaseService = inject(SupabaseService);
+
+  userId: string | null = this.route.snapshot.paramMap.get('userId');
+
+  // book filter
+  bookFilter: BookListFilter = {
+    limit: 50,
+    offset: 0,
+  }
+
+  // graph filter
+  graphFilter: BookListFilter = {
+    limit: 6,
+    offset: 0,
+  }
+
+  // session filter
+  sessionFilter: SessionListFilter = {
+    limit: 50,
+    offset: 0,
+  }
+
+  // user detail
+  isLoadingUser: WritableSignal<boolean> = signal(false);
+  user: WritableSignal<any> = signal(null);
+  showToolbarShadow: WritableSignal<boolean> = signal(false);
+
+  // combine observable
+  cl$ = combineLatest({
+    books: this.store.pipe(select(selectPublicBooks)),
+    graph: this.store.pipe(select(selectPublicGraph)),
+    profile: this.store.pipe(select(selectProfile)),
+    sessions: this.store.pipe(select(selectPublicSessions)),
+  }).pipe(
+    map(({ books, graph, profile, sessions }) => ({ books, graph, profile, sessions: groupByDate(sessions.result.results) }))
+  );
+
+  getInitial = getInitials;
 
   constructor() { }
 
-  ngOnInit() {}
+  async ngOnInit() {
+    this.userId = this.route.snapshot.paramMap.get('userId');
+
+    if (this.userId) {
+      this.store.dispatch(AppActions.loadProfile({ userId: this.userId }));
+      const user = await this.supabaseService.getUser();
+      this.user.set(user);
+    }
+  }
+
+  ngAfterViewInit() {
+    if (this.userId) {
+      this.store.dispatch(BookActions.publicLoadBooks({ userId: this.userId, params: this.bookFilter }));
+      this.store.dispatch(BookActions.publicLoadBooksGraph({ userId: this.userId, params: this.bookFilter }));
+      this.store.dispatch(SessionActions.publicLoadSessions({ userId: this.userId, params: this.sessionFilter }))
+    }
+  }
+
+  ionViewDidEnter() {
+    this.showToolbarShadow.set(true);
+  }
+
+  ngOnDestroy() {
+    this.showToolbarShadow.set(false);
+  }
+
 
 }

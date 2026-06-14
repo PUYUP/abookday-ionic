@@ -36,5 +36,14 @@ export const BookActions = createActionGroup({
     'Load Unfinished Books': props<{ params: BookListFilter }>(),
     'Load Unfinished Books Success': props<{ result: BookListResponse }>(),
     'Load Unfinished Books Failure': props<{ error: unknown }>(),
+
+    // for public profile
+    'Public Load Books': props<{ userId: string; params: BookListFilter }>(),
+    'Public Load Books Success': props<{ result: BookListResponse }>(),
+    'Public Load Books Failure': props<{ error: unknown }>(),
+
+    'Public Load Books Graph': props<{ userId: string; params: BookListFilter }>(),
+    'Public Load Books Graph Success': props<{ result: BookListResponse }>(),
+    'Public Load Books Graph Failure': props<{ error: unknown }>(),
   }
 });
