@@ -3,12 +3,16 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, from, map, mergeMap, of, switchMap, tap } from 'rxjs';
 import { AppService } from 'src/app/services/app.service';
 import { AppActions } from '../actions/app.actions';
+import { SupabaseService } from 'src/app/services/supabase.service';
+import { BackupService } from 'src/app/services/backup.service';
 
 @Injectable()
 export class AppEffects {
 
   private actions$ = inject(Actions);
   private appService = inject(AppService);
+  private supabaseService = inject(SupabaseService);
+  private backupService = inject(BackupService);
 
   loadApps$ = createEffect(() =>
     this.actions$.pipe(
@@ -93,8 +97,15 @@ export class AppEffects {
   updateConfigsSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(AppActions.updateConfigsSuccess),
-      tap((action) => {
+      tap(async (action) => {
         console.log('Update configs success:', action.result);
+
+        const user = await this.supabaseService.getUser();
+        if (user) {
+          try {
+            await this.backupService.syncAll();
+          } catch { /* error sudah di-emit lewat progress$ */ }
+        }
       })
     )
   }, { dispatch: false });

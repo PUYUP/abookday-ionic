@@ -215,15 +215,13 @@ export class SessionService {
      * @param active number
      * @returns Promise<void>
      */
-    async updateSessionById(id: string, updates: {
-        book_id?: string;
-        from_page?: number;
-        to_page?: number;
-        start_time?: string;
-        end_time?: string;
-        seconds_read?: number;
-        target_seconds?: number;
-    }): Promise<SessionResponse | null> {
+    async updateSessionById(id: string, updates: Partial<Session>): Promise<SessionResponse | null> {
+        // insert synced_at
+        updates = {
+            ...updates,
+            synced_at: null,
+        }
+
         const fields = Object.keys(updates).filter(key => updates[key as keyof typeof updates] !== undefined);
 
         if (fields.length === 0) return null;

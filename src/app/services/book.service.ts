@@ -301,6 +301,12 @@ export class BookService {
      * @returns Promise<Book | null>
      */
     async updateBookById(id: string, data: Partial<Book>): Promise<Book | null> {
+        // insert synced_at
+        data = {
+            ...data,
+            synced_at: null,
+        }
+
         // Build dynamic SET clause based on provided fields
         const fields = Object.keys(data) as (keyof Book)[];
 

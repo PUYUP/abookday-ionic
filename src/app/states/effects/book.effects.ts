@@ -4,12 +4,16 @@ import { BookActions } from '../actions/book.actions';
 import { catchError, from, map, mergeMap, of, tap } from 'rxjs';
 import { BookService } from 'src/app/services/book.service';
 import { Book } from 'src/app/db/models/book.model';
+import { SupabaseService } from 'src/app/services/supabase.service';
+import { BackupService } from 'src/app/services/backup.service';
 
 @Injectable()
 export class BookEffects {
 
   private actions$ = inject(Actions);
   private bookService = inject(BookService);
+  private supabaseService = inject(SupabaseService);
+  private backupService = inject(BackupService);
 
   // --------
   // add book
@@ -29,8 +33,15 @@ export class BookEffects {
   addBookSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BookActions.addBookSuccess),
-      tap((action) => {
+      tap(async (action) => {
         console.log('Add book success:', { book: action.result });
+
+        const user = await this.supabaseService.getUser();
+        if (user) {
+          try {
+            await this.backupService.syncAll();
+          } catch { /* error sudah di-emit lewat progress$ */ }
+        }
       })
     )
   }, { dispatch: false });
@@ -63,8 +74,15 @@ export class BookEffects {
   updateBookSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BookActions.updateBookSuccess),
-      tap((action) => {
+      tap(async (action) => {
         console.log('Update book success:', action.result);
+
+        const user = await this.supabaseService.getUser();
+        if (user) {
+          try {
+            await this.backupService.syncAll();
+          } catch { /* error sudah di-emit lewat progress$ */ }
+        }
       })
     )
   }, { dispatch: false });

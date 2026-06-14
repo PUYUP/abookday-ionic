@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { AppActions } from './states/actions/app.actions';
 import { environment } from 'src/environments/environment';
 import { SupabaseService } from './services/supabase.service';
+import { Actions } from '@ngrx/effects';
 
 @Component({
   selector: 'app-root',
@@ -17,6 +18,7 @@ export class AppComponent {
   platform = inject(Platform);
   store = inject(Store);
   supabaseService = inject(SupabaseService);
+  actions$ = inject(Actions);
 
   user: WritableSignal<any> = signal(null);
 

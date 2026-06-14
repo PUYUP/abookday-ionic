@@ -101,11 +101,12 @@ export class AppService {
                     : String(value);
 
             return {
-                statement: `
-                INSERT INTO configs (key, value)
-                VALUES (?, ?)
-                ON CONFLICT(key) DO UPDATE SET value = excluded.value
-            `,
+                statement:
+                    `
+                    INSERT INTO configs (key, value, synced_at)
+                    VALUES (?, ?, NULL)
+                    ON CONFLICT(key) DO UPDATE SET value = excluded.value, synced_at = NULL
+                    `,
                 values: [key, serialized],
             };
         });

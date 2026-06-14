@@ -3,12 +3,12 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, from, map, mergeMap, of, tap } from 'rxjs';
 import { SessionService } from 'src/app/services/session.service';
 import { SessionActions } from '../actions/session.actions';
-import { Session } from 'src/app/db/models/book.model';
 import { SessionResponse } from 'src/app/models/session.model';
 import { AbdGptService } from 'src/app/services/abd-gpt.service';
 import { Toast } from '@capacitor/toast';
-import { BookActions } from '../actions/book.actions';
 import { AppService } from 'src/app/services/app.service';
+import { SupabaseService } from 'src/app/services/supabase.service';
+import { BackupService } from 'src/app/services/backup.service';
 
 @Injectable()
 export class SessionEffects {
@@ -17,6 +17,8 @@ export class SessionEffects {
   private sessionService = inject(SessionService);
   private gptService = inject(AbdGptService);
   private appService = inject(AppService);
+  private supabaseService = inject(SupabaseService);
+  private backupService = inject(BackupService);
 
   // --------
   // add session
@@ -36,8 +38,15 @@ export class SessionEffects {
   addSessionSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SessionActions.addSessionSuccess),
-      tap((action) => {
+      tap(async (action) => {
         console.log('Add session success:', { session: action.result });
+
+        const user = await this.supabaseService.getUser();
+        if (user) {
+          try {
+            await this.backupService.syncAll();
+          } catch { /* error sudah di-emit lewat progress$ */ }
+        }
       })
     )
   }, { dispatch: false });
@@ -75,8 +84,15 @@ export class SessionEffects {
   updateSessionSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SessionActions.updateSessionSuccess),
-      tap((action) => {
+      tap(async (action) => {
         console.log('Update session success:', action.result);
+
+        const user = await this.supabaseService.getUser();
+        if (user) {
+          try {
+            await this.backupService.syncAll();
+          } catch { /* error sudah di-emit lewat progress$ */ }
+        }
       })
     )
   }, { dispatch: false });
