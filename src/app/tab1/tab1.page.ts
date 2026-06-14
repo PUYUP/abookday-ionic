@@ -2,8 +2,14 @@ import {
   Component,
   ElementRef,
   HostListener,
+  inject,
   ViewChild,
 } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
+import { StreakComponent } from '../components/streak/streak.component';
+import { BookGraphComponent } from '../components/book-graph/book-graph.component';
+import { SessionListComponent } from '../components/session-list/session-list.component';
 
 @Component({
   selector: 'app-tab1',
@@ -13,12 +19,33 @@ import {
 })
 export class Tab1Page {
 
+  @ViewChild(StreakComponent) streakComponent!: StreakComponent;
+  @ViewChild(BookGraphComponent) bookGraphComponent!: BookGraphComponent;
+  @ViewChild(SessionListComponent) sessionListComponent!: SessionListComponent;
+
+  router = inject(Router);
+  route = inject(ActivatedRoute);
+
   graphWrapperHeight = 0;
 
   @ViewChild('graphWrapper')
   graphWrapper!: ElementRef<HTMLElement>;
 
-  constructor() { }
+  constructor() {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      const refresh = this.route.snapshot.queryParamMap.get('refresh');
+      if (refresh) {
+        this.sessionListComponent.ngOnInit();
+        this.bookGraphComponent.ngOnInit();
+        this.streakComponent.ngOnInit();
+
+        // we need clear params after read
+        this.router.navigate(['/tabs/tab1'], { replaceUrl: true });
+      }
+    });
+  }
 
   ionViewDidEnter() {
     this.updateGraphWrapperHeight();

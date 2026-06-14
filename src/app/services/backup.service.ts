@@ -191,6 +191,7 @@ export class BackupService {
         }
 
         await this.db.run(`DELETE FROM ${table}`);
+        const allowedCols = await this.getTableColumns(table);
 
         for (let i = 0; i < rows.length; i += BATCH_SIZE) {
             const batch = rows
@@ -198,7 +199,7 @@ export class BackupService {
                 .map(row => this.reverseMapRow(row, table));
 
             for (const row of batch) {
-                const cols = Object.keys(row).filter(k => k !== 'user_id');
+                const cols = Object.keys(row).filter(c => allowedCols.includes(c));
                 const vals = cols.map(c => row[c]);
                 const ph = cols.map(() => '?').join(', ');
                 const colStr = cols.join(', ');
@@ -227,5 +228,13 @@ export class BackupService {
             result[reverseMap[col] ?? col] = val;
         }
         return result;
+    }
+
+    async getTableColumns(table: string): Promise<string[]> {
+        const result = await this.db.query(
+            `PRAGMA table_info(${table})`
+        );
+
+        return result.values?.map(x => x.name) || [];
     }
 }

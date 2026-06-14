@@ -1,0 +1,83 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar [style.--background]="showToolbarShadow() 
+    ? 'linear-gradient(to bottom, white 30%, transparent)' 
+    : 'white'">
+    <ion-buttons class="button-menu tw:mt-3 tw:ml-3" slot="start">
+      <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title class="ion-text-center tw:mt-0 tw:absolute tw:left-0 tw:right-0 tw:w-full">Restore</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+    <div class="tw:p-8 tw:pt-12">
+      @if (loginLoading()) {
+      <div class="tw:flex tw:justify-center tw:mt-6">
+        <ion-spinner name="lines"></ion-spinner>
+      </div>
+      } @else if (!isLoggedIn()) {
+      <div class="tw:block tw:text-center">
+        <ion-text class="ion-text-center tw:text-base">
+          Sign in with Google to restore your books, reading progress, and stats.
+        </ion-text>
+      </div>
+
+      <div class="tw:flex tw:justify-center tw:mt-6">
+        <ion-button shape="round" (click)="login()">
+          <ion-icon slot="start" name="logo-google"></ion-icon>
+          <ion-text>Continue with Google</ion-text>
+        </ion-button>
+      </div>
+      } @else if (isLoggedIn()) {
+      <!-- Progress per tabel -->
+      @for (t of tables(); track t.table) {
+      <ion-card mode="ios" class="tw:mx-0">
+        <ion-card-content>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;align-items:center;gap:8px">
+              <ion-icon [name]="t.icon"></ion-icon>
+              <b>{{ t.label }}</b>
+            </div>
+
+            <!-- Status badge -->
+            @switch (t.status) {
+            @case ('idle') { <ion-badge color="medium">Waiting</ion-badge> }
+            @case ('running') { <ion-badge color="primary">Syncing...</ion-badge> }
+            @case ('done') { <ion-badge color="success">Done</ion-badge> }
+            @case ('error') { <ion-badge color="danger">Error</ion-badge> }
+            }
+          </div>
+
+          <!-- Progress bar -->
+          <ion-progress-bar [value]="pct(t) / 100"
+            [color]="t.status === 'error' ? 'danger' : t.status === 'done' ? 'success' : 'primary'"
+            [type]="t.status === 'running' && t.synced === 0 ? 'indeterminate' : 'determinate'"
+            style="margin-top:10px"></ion-progress-bar>
+
+          <div
+            style="display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--ion-color-medium)">
+            <span>{{ t.synced }} / {{ t.total }} rows</span>
+            <span>{{ pct(t) }}%</span>
+          </div>
+
+          @if (t.status === 'error' && t.errorMsg) {
+          <p style="color:var(--ion-color-danger);font-size:12px;margin-top:6px">
+            {{ t.errorMsg }}
+          </p>
+          }
+        </ion-card-content>
+      </ion-card>
+      }
+      <!-- start restoring -->
+      <div class="tw:flex tw:justify-center tw:mt-6">
+        <ion-button shape="round" (click)="restore()">
+          <ion-icon slot="start" name="refresh"></ion-icon>
+          <ion-text>Restore</ion-text>
+        </ion-button>
+      </div>
+      }
+    </div>
+  </div>
+</ion-content>

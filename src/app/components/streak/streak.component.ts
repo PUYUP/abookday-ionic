@@ -1,5 +1,5 @@
 import { AsyncPipe, CommonModule, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import * as ProgressBar from 'progressbar.js';
 import { endOfWeek, format, startOfWeek } from 'date-fns';
@@ -13,6 +13,7 @@ import { SessionActions } from 'src/app/states/actions/session.actions';
 import { Actions } from '@ngrx/effects';
 import { DayStreak } from 'src/app/models/session.model';
 import { StreakProgressComponent } from './straek.progress';
+import { AppActions } from 'src/app/states/actions/app.actions';
 
 @Component({
   selector: 'app-streak',
@@ -71,11 +72,9 @@ export class StreakComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.loadStreaks();
-  }
-
-  loadStreaks() {
     this.store.dispatch(SessionActions.loadStreaks({ start_date: this.weekStart, end_date: this.weekEnd }));
+    this.store.dispatch(AppActions.loadConfigs());
+    this.store.dispatch(AppActions.loadApps());
   }
 
   /* ----------- UTILS ---- */

@@ -67,6 +67,10 @@ const routes: Routes = [
     loadComponent: () => import('./pages/backup/backup.page').then(p => p.BackupPage),
   },
   {
+    path: 'restore',
+    loadComponent: () => import('./pages/restore/restore.page').then(p => p.RestorePage),
+  },
+  {
     path: 'select-language',
     loadComponent: () => import('./pages/select-language/select-language.page').then(p => p.SelectLanguagePage)
   }
