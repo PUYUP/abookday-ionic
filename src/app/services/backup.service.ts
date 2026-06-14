@@ -54,7 +54,7 @@ export class BackupService {
      * Ditampilkan di UI sebelum user konfirmasi restore.
      * Pakai `count: 'exact'` agar tidak fetch seluruh data — cukup angkanya saja.
      */
-    async getServerCounts(): Promise<{ books: number; sessions: number; configs: number; }> {
+    async getServerCounts(): Promise<{ books: number; sessions: number; configs: number }> {
         const userId = await this.resolveUserId();
 
         const [books, sessions, configs] = await Promise.all([
@@ -82,6 +82,8 @@ export class BackupService {
             configs: configs.count ?? 0,
         };
     }
+
+    // ─── BACKUP: SQLite → Supabase ────────────────────────────────────────────
 
     async syncAll() {
         const userId = await this.resolveUserId();
@@ -195,20 +197,23 @@ export class BackupService {
     private async restoreTable(table: string, userId: string) {
         const cfg = TABLE_CONFIG[table];
 
-        const state: TableSyncState = {
-            table,
-            label: cfg.label,
-            icon: this.iconFor(table),
-            total: 0,
-            synced: 0,
-            status: 'running',
-        };
-        this.progress$.next({ ...state });
-
+        // Fetch data dulu sebelum emit apapun —
+        // agar total yang di-emit ke UI langsung benar dari awal,
+        // tidak overwrite total yang sudah ditampilkan dari getServerCounts()
         const { data, error } = await this.supabase.client
             .from(table)
             .select('*')
             .eq('user_id', userId);
+
+        const state: TableSyncState = {
+            table,
+            label: cfg.label,
+            icon: this.iconFor(table),
+            total: data?.length ?? 0,
+            synced: 0,
+            status: 'running',
+        };
+        this.progress$.next({ ...state });
 
         if (error) {
             this.progress$.next({ ...state, status: 'error', errorMsg: error.message });
@@ -216,8 +221,6 @@ export class BackupService {
         }
 
         const rows: any[] = data ?? [];
-        state.total = rows.length;
-        this.progress$.next({ ...state });
 
         if (rows.length === 0) {
             this.progress$.next({ ...state, status: 'done' });
@@ -265,10 +268,7 @@ export class BackupService {
     }
 
     async getTableColumns(table: string): Promise<string[]> {
-        const result = await this.db.query(
-            `PRAGMA table_info(${table})`
-        );
-
-        return result.values?.map(x => x.name) || [];
+        const result = await this.db.query(`PRAGMA table_info(${table})`);
+        return result.values?.map(x => x.name) ?? [];
     }
 }
