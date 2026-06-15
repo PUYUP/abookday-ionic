@@ -57,48 +57,52 @@
     <app-public-calendar [userId]="userId"></app-public-calendar>
 
     @if (cl.sessions.length > 0) {
-    <!-- sessions list -->
-    <ion-list lines="none">
-      @for (group of cl.sessions; track group.label) {
-      <!-- Header tanggal -->
-      <ion-item-divider lines="none" class="tw:border-none tw:pt-3">
-        <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">{{
-          group.label }}</ion-badge>
+    <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+      <div class="tw:sm:-ml-[8px] tw:sm:-mr-[8px]">
+        <!-- sessions list -->
+        <ion-list lines="none">
+          @for (group of cl.sessions; track group.label) {
+          <!-- Header tanggal -->
+          <ion-item-divider lines="none" class="tw:border-none tw:pt-3">
+            <ion-badge slot="start" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">{{
+              group.label }}</ion-badge>
 
-        <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
-          +{{ (group.totalSeconds / 60) | number }} min
-        </ion-badge>
-      </ion-item-divider>
+            <ion-badge slot="end" class="tw:font-bold tw:shadow-md tw:!text-neutral-600 tw:mb-2" color="white">
+              +{{ (group.totalSeconds / 60) | number }} min
+            </ion-badge>
+          </ion-item-divider>
 
-      <!-- Items -->
-      @for (session of group.items; track session.id; let last = $last) {
-      <ion-item [lines]="last ? 'none' : 'none'" [button]="true">
-        <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5 tw:aspect-[1/1.4]"
-          [style.background-color]="session.book.progress_bar_color">
-          @if(session.book.cover) {
-          <img [src]="session.book.cover_url" class="tw:w-full tw:h-full tw:object-cover" />
-          } @else {
-          <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
-            [style.color]="session.book.progress_bar_color | getTextColor">
-            {{ getInitial(session.book.title) }}
-          </div>
+          <!-- Items -->
+          @for (session of group.items; track session.id; let last = $last) {
+          <ion-item [lines]="last ? 'none' : 'none'" [button]="true">
+            <div class="tw:w-12 tw:h-16 tw:mr-3 tw:mb-3 tw:mt-2.5 tw:aspect-[1/1.4]"
+              [style.background-color]="session.book.progress_bar_color">
+              @if(session.book.cover) {
+              <img [src]="session.book.cover_url" class="tw:w-full tw:h-full tw:object-cover" />
+              } @else {
+              <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
+                [style.color]="session.book.progress_bar_color | getTextColor">
+                {{ getInitial(session.book.title) }}
+              </div>
+              }
+            </div>
+
+            <ion-label>
+              <ion-text class="tw:font-semibold">{{ session.book.title }}</ion-text>
+              <p class="tw:!mt-1 tw:flex tw:gap-2">
+                <ion-text>{{ session.from_page }} to {{ session.to_page }}</ion-text>
+              </p>
+            </ion-label>
+
+            <ion-badge slot="end" color="light" class="tw:font-normal">
+              {{ session.seconds_read / 60 }} min
+            </ion-badge>
+          </ion-item>
           }
-        </div>
-
-        <ion-label>
-          <ion-text class="tw:font-semibold">{{ session.book.title }}</ion-text>
-          <p class="tw:!mt-1 tw:flex tw:gap-2">
-            <ion-text>{{ session.from_page }} to {{ session.to_page }}</ion-text>
-          </p>
-        </ion-label>
-
-        <ion-badge slot="end" color="light" class="tw:font-normal">
-          {{ session.seconds_read / 60 }} min
-        </ion-badge>
-      </ion-item>
-      }
-      }
-    </ion-list>
+          }
+        </ion-list>
+      </div>
+    </div>
     }
   </div>
   }
