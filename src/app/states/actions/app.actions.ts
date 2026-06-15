@@ -1,5 +1,5 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { AppResponse } from 'src/app/models/app.model';
+import { AppResponse, Profile } from 'src/app/models/app.model';
 
 export const AppActions = createActionGroup({
   source: 'App',
@@ -19,5 +19,9 @@ export const AppActions = createActionGroup({
     'Load Profile': props<{ userId: string }>(),
     'Load Profile Success': props<{ result: any }>(),
     'Load Profile Failure': props<{ error: unknown }>(),
+
+    'Update Profile': props<{ id: string; payload: Profile }>(),
+    'Update Profile Success': props<{ result: any }>(),
+    'Update Profile Failure': props<{ error: unknown }>(),
   }
 });

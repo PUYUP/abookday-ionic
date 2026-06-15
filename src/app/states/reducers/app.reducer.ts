@@ -80,6 +80,17 @@ export const appReducer = createReducer(
     return { ...state, profile: { ...state.profile, error, loading: false } };
   }),
 
+  // update profile
+  on(AppActions.updateProfile, (state) => {
+    return { ...state, profile: { ...state.profile, loading: true } };
+  }),
+  on(AppActions.updateProfileSuccess, (state, { result }) => {
+    return { ...state, profile: { ...state.profile, result, loading: false, error: null } };
+  }),
+  on(AppActions.updateProfileFailure, (state, { error }) => {
+    return { ...state, profile: { ...state.profile, error, loading: false } };
+  }),
+
   // update configs
   on(AppActions.updateConfigs, (state) => {
     return { ...state, configs: { ...state.configs, loading: true } };

@@ -5,10 +5,10 @@
       <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
     </ion-buttons>
 
-    <ion-title class="ion-text-center tw:mt-3">My Public profile</ion-title>
+    <ion-title class="ion-text-center tw:mt-3">My Public Profile</ion-title>
 
     <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
-      <ion-button color="primary">
+      <ion-button (click)="editProfile.present()" color="primary">
         <ion-icon slot="icon-only" name="pencil-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -105,4 +105,6 @@
   }
   }
 
+  <ion-alert #editProfile (didDismiss)="onSave($event)" header="Enter your info" [buttons]="alertButtons"
+    [inputs]="alertInputs"></ion-alert>
 </ion-content>

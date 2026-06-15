@@ -155,4 +155,50 @@ export class AppEffects {
     )
   }, { dispatch: false });
 
+
+  // ----------
+  // update profile
+  // ----------
+  updateProfile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AppActions.updateProfile),
+      mergeMap(({ id, payload }) => {
+        return from(
+          (async () => {
+            const { data, error } = await this.supabaseService.client
+              .from('profiles')
+              .update(payload)
+              .eq('id', id)
+              .select();
+
+            if (error) throw error;
+
+            return data;
+          })()
+        ).pipe(
+          map((data) => AppActions.updateProfileSuccess({ result: { data: data?.[0] } })),
+          catchError((error) => of(AppActions.updateProfileFailure({ error })))
+        );
+      })
+    )
+  );
+
+  updateProfileSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.updateProfileSuccess),
+      tap((action) => {
+        console.log('Update profile success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  updateProfileFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.updateProfileFailure),
+      tap((action) => {
+        console.log('Update profile failure:', action.error);
+      })
+    )
+  }, { dispatch: false });
+
 }

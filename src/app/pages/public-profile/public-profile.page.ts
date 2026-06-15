@@ -1,7 +1,9 @@
 import { CommonModule, JsonPipe } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular';
+import { AlertButton, AlertInput, IonicModule } from '@ionic/angular';
+import { Actions } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { combineLatest, map } from 'rxjs';
 import { PublicBookGraphComponent } from 'src/app/components/public-book-graph/public-book-graph.component';
@@ -37,6 +39,7 @@ export class PublicProfilePage implements OnInit {
   store = inject(Store);
   route = inject(ActivatedRoute);
   supabaseService = inject(SupabaseService);
+  actions$ = inject(Actions);
 
   userId: string | null = this.route.snapshot.paramMap.get('userId');
 
@@ -75,7 +78,73 @@ export class PublicProfilePage implements OnInit {
 
   getInitial = getInitials;
 
-  constructor() { }
+  // profile editor
+  public alertButtons: AlertButton[] = [
+    {
+      text: 'Cancel',
+      role: 'cancel',
+    },
+    {
+      text: 'Save',
+      role: 'confirm',
+
+    }
+  ];
+  public alertInputs: AlertInput[] = [
+    {
+      placeholder: 'Display Name',
+      label: 'Display Name',
+      name: 'display_name',
+      value: '',
+    },
+    {
+      placeholder: 'Username',
+      label: 'Username',
+      name: 'username',
+      value: '',
+      attributes: {
+        maxlength: 14,
+      },
+    },
+    {
+      type: 'textarea',
+      label: 'Bio',
+      placeholder: 'Bio',
+      name: 'bio',
+      value: '',
+    },
+  ];
+
+  constructor() {
+    this.actions$.pipe(takeUntilDestroyed()).subscribe(action => {
+      if (action.type === AppActions.loadProfileSuccess.type) {
+        this.alertInputs = [
+          {
+            placeholder: 'Display Name',
+            label: 'Display Name',
+            name: 'display_name',
+            value: action.result.data.display_name,
+          },
+          {
+            placeholder: 'Username',
+            label: 'Username',
+            name: 'username',
+            value: action.result.data.username,
+            attributes: {
+              maxlength: 14,
+            },
+          },
+          {
+            type: 'textarea',
+            label: 'Bio',
+            placeholder: 'Bio',
+            name: 'bio',
+            value: action.result.data.bio,
+          },
+        ];
+      }
+    });
+  }
 
   async ngOnInit() {
     this.userId = this.route.snapshot.paramMap.get('userId');
@@ -103,5 +172,10 @@ export class PublicProfilePage implements OnInit {
     this.showToolbarShadow.set(false);
   }
 
+  async onSave(event: any) {
+    const values = event.detail.data?.values;
+    if (!this.userId) return;
+    this.store.dispatch(AppActions.updateProfile({ id: this.userId, payload: values }));
+  }
 
 }
