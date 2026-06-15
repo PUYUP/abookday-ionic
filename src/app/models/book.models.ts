@@ -133,3 +133,18 @@ export interface BookHashtag {
 export interface HashtagWithCount extends Hashtag {
     book_count: number;
 }
+
+export interface HashtagFilter {
+    limit: number;
+    offset: number;
+    orderBy?: 'name' | 'book_count';
+    orderDir?: 'ASC' | 'DESC';
+}
+
+export interface HashtagListResponse {
+    results: HashtagWithCount[];
+    limit?: number;
+    offset?: number;
+    count?: number;
+    hasMore?: boolean;
+}

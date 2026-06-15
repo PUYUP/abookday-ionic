@@ -72,6 +72,10 @@ export class BookService {
 
         const book = bookResult.values ? bookResult.values[0] : null;
         if (book) {
+            // hashtags
+            const hashtags = await this.hashtagService.getHashtagsByBookId(book.id);
+            book.hashtags_list = hashtags;
+
             if (book.cover) {
                 return {
                     ...book,
@@ -79,6 +83,8 @@ export class BookService {
                     progress_bar_color: book.progress_bar_color ?? '#dbeafe'
                 };
             }
+
+
             return book;
         }
 
@@ -279,6 +285,11 @@ export class BookService {
         const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
         await this.db.run(sql, [id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags]);
         const book = await this.getBookById(id);
+
+        // sync hashtags
+        if (hashtags) {
+            await this.hashtagService.syncBookHashtags(id, hashtags);
+        }
 
         return book;
     }

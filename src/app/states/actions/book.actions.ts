@@ -1,6 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { Book } from 'src/app/db/models/book.model';
-import { BookListFilter, BookListResponse } from 'src/app/models/book.models';
+import { BookListFilter, BookListResponse, HashtagFilter, HashtagListResponse } from 'src/app/models/book.models';
 
 export const BookActions = createActionGroup({
   source: 'Book',
@@ -36,6 +36,10 @@ export const BookActions = createActionGroup({
     'Load Unfinished Books': props<{ params: BookListFilter }>(),
     'Load Unfinished Books Success': props<{ result: BookListResponse }>(),
     'Load Unfinished Books Failure': props<{ error: unknown }>(),
+
+    'Load Hashtags': props<{ filter: HashtagFilter }>(),
+    'Load Hashtags Success': props<{ result: HashtagListResponse }>(),
+    'Load Hashtags Failure': props<{ error: unknown }>(),
 
     // for public profile
     'Public Load Books': props<{ userId: string; params: BookListFilter }>(),

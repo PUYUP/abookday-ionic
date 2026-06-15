@@ -1,6 +1,6 @@
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { inject, Injectable } from '@angular/core';
-import { Hashtag } from '../models/book.models';
+import { Hashtag, HashtagListResponse, HashtagWithCount } from '../models/book.models';
 
 @Injectable()
 export class HashtagService {
@@ -114,15 +114,33 @@ export class HashtagService {
     /**
      * Get all hashtags with book count.
      */
-    async getAllHashtags(): Promise<(Hashtag & { book_count: number })[]> {
+    async getAllHashtags(
+        limit: number = 20,
+        offset: number = 0,
+        orderBy: 'name' | 'book_count' = 'name',
+        orderDir: 'ASC' | 'DESC' = 'ASC'
+    ): Promise<HashtagListResponse> {
         const result = await this.db.query(
-            `SELECT h.*, COUNT(bh.book_id) AS book_count
-             FROM hashtags h
-             LEFT JOIN book_hashtags bh ON bh.hashtag_id = h.id
-             GROUP BY h.id
-             ORDER BY h.name ASC`
+            `
+            SELECT h.*, COUNT(bh.book_id) AS book_count
+            FROM hashtags h
+            LEFT JOIN book_hashtags bh ON bh.hashtag_id = h.id
+            GROUP BY h.id
+            ORDER BY ${orderBy} ${orderDir}
+            LIMIT ? OFFSET ?
+            `,
+            [limit, offset]
         );
-        return result.values ?? [];
+
+        const results: HashtagWithCount[] = result.values ?? [];
+
+        return {
+            results,
+            limit,
+            offset,
+            count: results.length,
+            hasMore: results.length === limit,
+        };
     }
 
     // ─── Book ↔ Hashtag Relations ─────────────────────────────────────────────
@@ -162,17 +180,26 @@ export class HashtagService {
     async syncBookHashtags(bookId: string, rawInput: string): Promise<Hashtag[]> {
         const names = this.parseHashtagInput(rawInput);
 
-        const upserted = await Promise.all(names.map(name => this.upsertHashtag(name)));
+        // Sequential — hindari parallel db.run() yang nested transaction
+        const upserted: Hashtag[] = [];
+        for (const name of names) {
+            const hashtag = await this.upsertHashtag(name);
+            upserted.push(hashtag);
+        }
 
         const current = await this.getHashtagsByBookId(bookId);
         const currentIds = new Set(current.map(h => h.id));
         const newIds = new Set(upserted.map(h => h.id));
 
         const toAttach = upserted.filter(h => !currentIds.has(h.id));
-        await Promise.all(toAttach.map(h => this.attachHashtagToBook(bookId, h.id)));
+        for (const h of toAttach) {
+            await this.attachHashtagToBook(bookId, h.id);
+        }
 
         const toDetach = current.filter(h => !newIds.has(h.id));
-        await Promise.all(toDetach.map(h => this.detachHashtagFromBook(bookId, h.id)));
+        for (const h of toDetach) {
+            await this.detachHashtagFromBook(bookId, h.id);
+        }
 
         return upserted;
     }

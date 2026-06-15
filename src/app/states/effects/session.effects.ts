@@ -9,6 +9,7 @@ import { Toast } from '@capacitor/toast';
 import { AppService } from 'src/app/services/app.service';
 import { SupabaseService } from 'src/app/services/supabase.service';
 import { BackupService } from 'src/app/services/backup.service';
+import { Network } from '@capacitor/network';
 
 @Injectable()
 export class SessionEffects {
@@ -41,8 +42,10 @@ export class SessionEffects {
       tap(async (action) => {
         console.log('Add session success:', { session: action.result });
 
+        const { connected } = await Network.getStatus();
         const user = await this.supabaseService.getUser();
-        if (user) {
+
+        if (user && connected) {
           try {
             await this.backupService.syncAll();
           } catch { /* error sudah di-emit lewat progress$ */ }
@@ -87,8 +90,10 @@ export class SessionEffects {
       tap(async (action) => {
         console.log('Update session success:', action.result);
 
+        const { connected } = await Network.getStatus();
         const user = await this.supabaseService.getUser();
-        if (user) {
+
+        if (user && connected) {
           try {
             await this.backupService.syncAll();
           } catch { /* error sudah di-emit lewat progress$ */ }

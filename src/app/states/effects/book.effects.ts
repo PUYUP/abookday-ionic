@@ -6,6 +6,8 @@ import { BookService } from 'src/app/services/book.service';
 import { Book } from 'src/app/db/models/book.model';
 import { SupabaseService } from 'src/app/services/supabase.service';
 import { BackupService } from 'src/app/services/backup.service';
+import { HashtagService } from 'src/app/services/hashtags.service';
+import { Network } from '@capacitor/network';
 
 @Injectable()
 export class BookEffects {
@@ -14,6 +16,7 @@ export class BookEffects {
   private bookService = inject(BookService);
   private supabaseService = inject(SupabaseService);
   private backupService = inject(BackupService);
+  private hashtagService = inject(HashtagService);
 
   // --------
   // add book
@@ -36,8 +39,10 @@ export class BookEffects {
       tap(async (action) => {
         console.log('Add book success:', { book: action.result });
 
+        const { connected } = await Network.getStatus();
         const user = await this.supabaseService.getUser();
-        if (user) {
+
+        if (user && connected) {
           try {
             await this.backupService.syncAll();
           } catch { /* error sudah di-emit lewat progress$ */ }
@@ -77,8 +82,10 @@ export class BookEffects {
       tap(async (action) => {
         console.log('Update book success:', action.result);
 
+        const { connected } = await Network.getStatus();
         const user = await this.supabaseService.getUser();
-        if (user) {
+
+        if (user && connected) {
           try {
             await this.backupService.syncAll();
           } catch { /* error sudah di-emit lewat progress$ */ }
@@ -301,10 +308,48 @@ export class BookEffects {
   }, { dispatch: false });
 
 
+  // ----------
+  // load hashtags
+  // ----------
+  loadHashtags$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadHashtags),
+      mergeMap((action) => {
+        return from(this.hashtagService.getAllHashtags(
+          action.filter.limit,
+          action.filter.offset,
+          action.filter.orderBy,
+          action.filter.orderDir
+        )).pipe(
+          map((res) => BookActions.loadHashtagsSuccess({ result: res })),
+          catchError((error) => of(BookActions.loadHashtagsFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadHashtagsSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadHashtagsSuccess),
+      tap((action) => {
+        console.log('Load hashtags success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadHashtagsFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadHashtagsFailure),
+      tap((action) => {
+        console.log('Load hashtags failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
   // -------------------------------------------------
   // PUBLIC
   // -------------------------------------------------
-
 
   // ----------
   // public load books

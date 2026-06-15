@@ -1,0 +1,19 @@
+<div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-8/12 tw:xl:w-7/12 tw:mx-auto">
+  <div class="tw:px-3 tw:sm-px-2">
+    @if (hashtags$ | async; as hashtags) {
+    <div class="tw:flex tw:gap-2 tw:flex-wrap">
+      @for (h of hashtags.result.results; track h.id) {
+      <ion-chip class="ion-no-margin tw:shadow-sm" color="primary">
+        {{ h.name }} &bull; {{ h.book_count }}
+      </ion-chip>
+      }
+    </div>
+
+    @if (hashtags.result.results.length == 0) {
+    <div class="tw:mt-0">
+      <ion-note color="medium">No hashtags found at this time. Add books with hashtags to start.</ion-note>
+    </div>
+    }
+    }
+  </div>
+</div>

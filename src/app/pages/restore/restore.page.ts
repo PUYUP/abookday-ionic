@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit, signal, WritableSignal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
+import { Network } from '@capacitor/network';
 import { Toast } from '@capacitor/toast';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import { AlertController, IonicModule, NavController } from '@ionic/angular';
@@ -28,6 +29,7 @@ export class RestorePage implements OnInit, OnDestroy {
   isLoggedIn: WritableSignal<boolean> = signal(false);
   user: WritableSignal<any> = signal(null);
   loginLoading: WritableSignal<boolean> = signal(false);
+  connected: WritableSignal<boolean> = signal(false);
 
   isSyncing = signal(false);
   isLoadingServerCounts = signal(false);
@@ -57,6 +59,9 @@ export class RestorePage implements OnInit, OnDestroy {
       this.user.set(await this.supabaseService.getUser());
     }
     this.loginLoading.set(false);
+
+    const { connected } = await Network.getStatus();
+    this.connected.set(connected);
   }
 
   ionViewDidEnter() {

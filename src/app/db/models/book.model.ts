@@ -1,3 +1,5 @@
+import { HashtagWithCount } from "src/app/models/book.models";
+
 export type BookStatus = 'pending' | 'reading' | 'finished';
 
 export interface Book {
@@ -20,6 +22,7 @@ export interface Book {
     seconds_read: number;
     synced_at?: string | null;
     hashtags?: string;
+    hashtags_list?: HashtagWithCount[],
 }
 
 export interface Session {

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { Network } from '@capacitor/network';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import { AlertController, IonicModule } from '@ionic/angular';
 import { Subscription } from 'rxjs';
@@ -29,6 +30,7 @@ export class BackupPage implements OnInit {
   isLoggedIn: WritableSignal<boolean> = signal(false);
   user: WritableSignal<any> = signal(null);
   loginLoading: WritableSignal<boolean> = signal(false);
+  connected: WritableSignal<boolean> = signal(false);
 
   // backup purposes
   tables = signal<TableSyncState[]>([
@@ -46,6 +48,9 @@ export class BackupPage implements OnInit {
 
   async ngOnInit() {
     this.loginLoading.set(true);
+
+    const { connected } = await Network.getStatus();
+    this.connected.set(connected);
 
     const session = await this.supabaseService.getSession();
 

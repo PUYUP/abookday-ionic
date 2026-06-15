@@ -11,8 +11,9 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
-    <div class="tw:p-8 tw:pt-6">
+  <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-8/12 tw:xl:w-7/12 tw:mx-auto">
+    <div class="tw:p-8 tw:pt-2">
+      @if (connected()) {
       @if (loginLoading()) {
       <div class="tw:flex tw:justify-center tw:mt-6">
         <ion-spinner name="lines"></ion-spinner>
@@ -76,6 +77,19 @@
           <ion-icon slot="start" name="refresh"></ion-icon>
           <ion-text>Restore</ion-text>
         </ion-button>
+      </div>
+      }
+      } @else {
+      <div class="tw:text-center tw:mt-8">
+        <ion-icon name="cloud-off-outline" color="danger" class="tw:text-5xl"></ion-icon>
+
+        <div class="tw:mt-3 tw:font-semibold tw:text-lg">
+          No Internet Connection
+        </div>
+
+        <ion-note color="medium" class="tw:block tw:mt-1">
+          Connect to the internet to back up your books and reading progress.
+        </ion-note>
       </div>
       }
     </div>

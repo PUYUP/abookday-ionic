@@ -15,7 +15,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+  <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-8/12 tw:xl:w-7/12 tw:mx-auto">
     @if (cl$ | async; as cl) {
     <div class="tw:block tw:pt-6 tw:sm:pt-16 tw:gap-6 tw:items-center">
       @if (cl.loadById.loading) {
@@ -45,6 +45,15 @@
           <ion-text class="tw:capitalize tw:font-semibold tw:text-base" color="primary">{{ cl.book.type }}</ion-text>
           <ion-text class="tw:font-black tw:text-2xl">{{ cl.book.title }}</ion-text>
         </div>
+
+        <!-- hashtags -->
+        @if (cl.book.hashtags_list) {
+        <div class="tw:flex tw:justify-center tw:gap-2 tw:mt-4 tw:flex-wrap">
+          @for (tag of cl.book.hashtags_list; track tag.id) {
+          <ion-chip color="primary" class="ion-no-margin">{{ tag.name }}</ion-chip>
+          }
+        </div>
+        }
 
         <div class="tw:flex tw:justify-center tw:gap-6 tw:mt-4">
           <div class="tw:block tw:py-2">

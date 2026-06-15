@@ -17,7 +17,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding-top ion-padding-bottom">
-  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+  <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-8/12 tw:xl:w-7/12 tw:mx-auto">
     <form id="formSubmit" [formGroup]="form" (ngSubmit)="onSubmit()">
       @if (cl$ | async; as cl) {
       @if (cl.books.loading) {

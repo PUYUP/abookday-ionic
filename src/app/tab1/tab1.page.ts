@@ -10,6 +10,7 @@ import { filter } from 'rxjs';
 import { StreakComponent } from '../components/streak/streak.component';
 import { BookGraphComponent } from '../components/book-graph/book-graph.component';
 import { SessionListComponent } from '../components/session-list/session-list.component';
+import { HashtagsListComponent } from '../components/hashtags-list/hashtags-list.component';
 
 @Component({
   selector: 'app-tab1',
@@ -22,6 +23,7 @@ export class Tab1Page {
   @ViewChild(StreakComponent) streakComponent!: StreakComponent;
   @ViewChild(BookGraphComponent) bookGraphComponent!: BookGraphComponent;
   @ViewChild(SessionListComponent) sessionListComponent!: SessionListComponent;
+  @ViewChild(HashtagsListComponent) hashtagsListComponent!: HashtagsListComponent;
 
   router = inject(Router);
   route = inject(ActivatedRoute);
@@ -40,6 +42,7 @@ export class Tab1Page {
         this.sessionListComponent.ngOnInit();
         this.bookGraphComponent.ngOnInit();
         this.streakComponent.ngOnInit();
+        this.hashtagsListComponent.ngOnInit();
 
         // we need clear params after read
         setTimeout(() => {

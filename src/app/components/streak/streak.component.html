@@ -3,19 +3,19 @@
 <!-- loading -->
 } @else if (cl.app.result) {
 <div class="ion-padding-start ion-padding-end">
-  <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
+  <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-8/12 tw:xl:w-7/12 tw:mx-auto">
     <!-- progress bar -->
     <div class="tw:mb-6">
       <div class="tw:block" [routerLink]="['/progress-editor']">
         <div class="tw:mb-0 tw:flex tw:gap-3">
           <ion-text class="tw:text-sm tw:text-neutral-500">
-            Minutes / {{ cl.app.result.totalBooksCompleted + cl.app.result.totalBooksReading +
+            Minutes of {{ cl.app.result.totalBooksCompleted + cl.app.result.totalBooksReading +
             cl.app.result.totalBooksPending }} Books
           </ion-text>
         </div>
         <div class="tw:flex tw:gap-2">
-          <div class="tw:flex tw:items-center">
-            <ion-button shape="round" size="small" color="warning">
+          <div class="tw:flex tw:items-center tw:pb-1">
+            <ion-button shape="round" size="small" color="warning" class="ion-no-margin">
               <ion-icon slot="icon-only" name="add-outline"></ion-icon>
             </ion-button>
           </div>

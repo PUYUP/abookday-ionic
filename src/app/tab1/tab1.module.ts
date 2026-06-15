@@ -9,6 +9,7 @@ import { Tab1PageRoutingModule } from './tab1-routing.module';
 import { BookGraphComponent } from '../components/book-graph/book-graph.component';
 import { StreakComponent } from '../components/streak/streak.component';
 import { SessionListComponent } from '../components/session-list/session-list.component';
+import { HashtagsListComponent } from '../components/hashtags-list/hashtags-list.component';
 
 @NgModule({
   imports: [
@@ -20,6 +21,7 @@ import { SessionListComponent } from '../components/session-list/session-list.co
     BookGraphComponent,
     StreakComponent,
     SessionListComponent,
+    HashtagsListComponent,
   ],
   declarations: [Tab1Page]
 })

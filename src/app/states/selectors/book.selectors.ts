@@ -59,3 +59,8 @@ export const selectPublicGraph = createSelector(
     selectBookState,
     (state) => state.publicGraph
 );
+
+export const selectHashtags = createSelector(
+    selectBookState,
+    (state) => state.hashtags
+);

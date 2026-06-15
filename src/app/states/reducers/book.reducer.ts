@@ -7,7 +7,7 @@ import {
 import { BookActions } from '../actions/book.actions';
 import { Book } from 'src/app/db/models/book.model';
 import { on } from '@ngrx/store';
-import { BookListResponse } from 'src/app/models/book.models';
+import { BookListResponse, HashtagListResponse } from 'src/app/models/book.models';
 import { SessionActions } from '../actions/session.actions';
 
 export const bookFeatureKey = 'book';
@@ -78,6 +78,12 @@ export interface BookState extends EntityState<Book> {
     error: unknown;
   }
 
+  hashtags: {
+    result: HashtagListResponse;
+    loading: boolean;
+    error: unknown;
+  }
+
   publicBooks: {
     result: BookListResponse;
     loading: boolean;
@@ -138,6 +144,12 @@ export const initialState: BookState = adapter.getInitialState({
   },
 
   findBooksByTitle: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+    loading: false,
+    error: null
+  },
+
+  hashtags: {
     result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
     loading: false,
     error: null
@@ -562,6 +574,41 @@ export const bookReducer = createReducer(
       ...state,
       publicGraph: {
         ...state.publicGraph,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
+
+  // ----------
+  // hashtags
+  // ----------
+  on(BookActions.loadHashtags, (state) => {
+    return {
+      ...state,
+      hashtags: {
+        ...state.hashtags,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.loadHashtagsSuccess, (state, { result }) => {
+    return {
+      ...state,
+      hashtags: {
+        ...state.hashtags,
+        loading: false,
+        result: result,
+      }
+    }
+  }),
+  on(BookActions.loadHashtagsFailure, (state, { error }) => {
+    return {
+      ...state,
+      hashtags: {
+        ...state.hashtags,
         loading: false,
         error: error,
       }
