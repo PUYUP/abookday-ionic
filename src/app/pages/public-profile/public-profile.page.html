@@ -1,14 +1,15 @@
 @if (userId == user()?.id || userId === 'profile') {
 <ion-header [translucent]="true" class="ion-no-border">
   <ion-toolbar class="tw:bg-white">
-    <ion-buttons class="button-menu tw:mt-3 tw:ml-3" slot="start">
+    <ion-buttons class="button-menu tw:mt-3 tw:ml-3 tw:relative tw:z-20" slot="start">
       <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
     </ion-buttons>
 
-    <ion-title class="ion-text-center tw:mt-0 tw:absolute tw:left-0 tw:right-0">My Public Profile</ion-title>
+    <ion-title class="ion-text-center tw:pt-3 tw:absolute tw:left-0 tw:right-0 tw:top-0 tw:bottom-0">My Public
+      Profile</ion-title>
 
     @if (isLoggedIn() || userId == user()?.id) {
-    <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
+    <ion-buttons class="button-menu tw:mt-3 tw:mr-3 tw:relative tw:z-20" slot="end">
       <ion-button (click)="editProfile.present()" color="primary">
         <ion-icon slot="icon-only" name="pencil-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
