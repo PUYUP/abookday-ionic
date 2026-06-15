@@ -4,7 +4,7 @@ import { AppResponse } from 'src/app/models/app.model';
 export const AppActions = createActionGroup({
   source: 'App',
   events: {
-    'Load Apps': emptyProps(),
+    'Load Apps': props<{ params?: { fromDate?: string; toDate?: string; }; }>(),
     'Load Apps Success': props<{ result: AppResponse }>(),
     'Load Apps Failure': props<{ error: unknown }>(),
 

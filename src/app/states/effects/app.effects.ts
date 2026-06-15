@@ -17,8 +17,8 @@ export class AppEffects {
   loadApps$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AppActions.loadApps),
-      mergeMap(() => {
-        return from(this.appService.loadAppData()).pipe(
+      mergeMap((params) => {
+        return from(this.appService.loadAppData(params.params?.fromDate, params.params?.toDate)).pipe(
           map((result) => AppActions.loadAppsSuccess({ result })),
           catchError((error) => of(AppActions.loadAppsFailure({ error })))
         )

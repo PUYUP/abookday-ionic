@@ -19,7 +19,21 @@ export class AppService {
      * 
      * @returns Promise<AppResponse | null>
      */
-    async loadAppData(): Promise<AppResponse> {
+    async loadAppData(
+        dateFrom?: string,
+        dateTo?: string
+    ): Promise<AppResponse> {
+        // Build range filter for sessions
+        let rangeFilter = `DATE(start_time) = DATE('now')`;
+
+        if (dateFrom && dateTo) {
+            rangeFilter = `DATE(start_time) BETWEEN DATE('${dateFrom}') AND DATE('${dateTo}')`;
+        } else if (dateFrom) {
+            rangeFilter = `DATE(start_time) >= DATE('${dateFrom}')`;
+        } else if (dateTo) {
+            rangeFilter = `DATE(start_time) <= DATE('${dateTo}')`;
+        }
+
         const result = await this.db.query(`
         SELECT
             (
@@ -48,9 +62,9 @@ export class AppService {
             (
                 SELECT COALESCE(SUM(seconds_read), 0)
                 FROM sessions
-                WHERE DATE(start_time) = DATE('now')
+                WHERE ${rangeFilter}
             ) AS todaySecondsRead
-    `);
+        `);
 
         return result.values ? result.values[0] : {
             totalBooksCompleted: 0,

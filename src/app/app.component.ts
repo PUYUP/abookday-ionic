@@ -28,8 +28,6 @@ export class AppComponent {
 
   initializeApp() {
     this.platform.ready().then(async () => {
-      this.store.dispatch(AppActions.loadApps());
-      this.store.dispatch(AppActions.loadConfigs());
       this.initializeSocialLogin();
 
       const user = await this.supabaseService.getUser();

@@ -74,7 +74,12 @@ export class StreakComponent implements OnInit {
   ngOnInit() {
     this.store.dispatch(SessionActions.loadStreaks({ start_date: this.weekStart, end_date: this.weekEnd }));
     this.store.dispatch(AppActions.loadConfigs());
-    this.store.dispatch(AppActions.loadApps());
+    this.store.dispatch(AppActions.loadApps({
+      params: {
+        fromDate: format(this.weekStart, 'yyyy-MM-dd'),
+        toDate: format(this.weekEnd, 'yyyy-MM-dd')
+      }
+    }));
   }
 
   /* ----------- UTILS ---- */
