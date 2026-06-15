@@ -146,6 +146,8 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
         } else if (books.length === 1) {
           const { configs } = await firstValueFrom(this.cl$);
           const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
+          const book = books[0];
+          const bookFormat = book.format;
 
           // submit session
           const end_time = new Date();
@@ -153,10 +155,18 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
           this.sessionPayload = {
             ...this.sessionPayload,
             id: crypto.randomUUID(),
-            book_id: books[0].id,
+            book_id: book.id,
             end_time: end_time.toISOString(),
             start_time: start_time.toISOString(),
             target_seconds: dailyTargetSeconds,
+          }
+
+          if (bookFormat == 'audiobook') {
+            this.sessionPayload = {
+              ...this.sessionPayload,
+              from_page: book.last_read_page || 0,
+              to_page: (book.last_read_page || 0) + this.sessionPayload.seconds_read,
+            }
           }
 
           this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
@@ -492,6 +502,7 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
     const { configs } = await firstValueFrom(this.cl$);
     const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
 
+    const bookFormat = book.format;
     const end_time = new Date();
     const start_time = subSeconds(end_time, this.sessionPayload.seconds_read);
     this.sessionPayload = {
@@ -501,6 +512,14 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
       end_time: end_time.toISOString(),
       start_time: start_time.toISOString(),
       target_seconds: dailyTargetSeconds
+    }
+
+    if (bookFormat == 'audiobook') {
+      this.sessionPayload = {
+        ...this.sessionPayload,
+        from_page: book.last_read_page || 0,
+        to_page: (book.last_read_page || 0) + this.sessionPayload.seconds_read,
+      }
     }
 
     this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
