@@ -201,4 +201,51 @@ export class AppEffects {
     )
   }, { dispatch: false });
 
+
+  // ---------
+  // load public stats
+  // ---------
+  loadPublicStats$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AppActions.loadPublicStats),
+      mergeMap(({ params }) => {
+        return from(
+          (async () => {
+            const { data, error } = await this.supabaseService.client
+              .rpc('get_stats', {
+                p_user_id: params.userId,
+                p_start_date: params.fromDate,
+                p_end_date: params.toDate
+              });
+
+            if (error) throw error;
+
+            return data;
+          })()
+        ).pipe(
+          map((data) => AppActions.loadPublicStatsSuccess({ result: data?.[0] })),
+          catchError((error) => of(AppActions.loadPublicStatsFailure({ error })))
+        );
+      })
+    )
+  );
+
+  loadPublicStatsSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.loadPublicStatsSuccess),
+      tap((action) => {
+        console.log('Load public stats success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadPublicStatsFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AppActions.loadPublicStatsFailure),
+      tap((action) => {
+        console.log('Load public stats failure:', action.error);
+      })
+    )
+  }, { dispatch: false });
+
 }

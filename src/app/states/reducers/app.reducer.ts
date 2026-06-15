@@ -24,6 +24,12 @@ export interface AppState {
     loading: boolean;
     error: unknown;
   }
+
+  publicStats: {
+    result: any;
+    loading: boolean;
+    error: unknown;
+  }
 }
 
 export const initialState: AppState = {
@@ -40,6 +46,12 @@ export const initialState: AppState = {
   },
 
   profile: {
+    result: null,
+    loading: false,
+    error: null
+  },
+
+  publicStats: {
     result: null,
     loading: false,
     error: null
@@ -89,6 +101,17 @@ export const appReducer = createReducer(
   }),
   on(AppActions.updateProfileFailure, (state, { error }) => {
     return { ...state, profile: { ...state.profile, error, loading: false } };
+  }),
+
+  // load public stats
+  on(AppActions.loadPublicStats, (state) => {
+    return { ...state, publicStats: { ...state.publicStats, loading: true } };
+  }),
+  on(AppActions.loadPublicStatsSuccess, (state, { result }) => {
+    return { ...state, publicStats: { ...state.publicStats, result, loading: false, error: null } };
+  }),
+  on(AppActions.loadPublicStatsFailure, (state, { error }) => {
+    return { ...state, publicStats: { ...state.publicStats, error, loading: false } };
   }),
 
   // update configs

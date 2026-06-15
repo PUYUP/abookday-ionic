@@ -18,7 +18,7 @@
 
 <ion-content fullscreen="true">
   @if (cl$ | async; as cl) {
-  @if (cl.graph.loading || cl.profile.loading || cl.books.loading) {
+  @if (cl.graph.loading || cl.profile.loading || cl.books.loading || cl.stats.loading) {
   <div class="tw:p-10 tw:flex tw:justify-center">
     <ion-spinner></ion-spinner>
   </div>
@@ -26,7 +26,7 @@
   <!-- profile -->
   <div class="tw:bg-white tw:rounded-b-3xl tw:relative tw:z-10 tw:pb-5 tw:pt-3 tw:shadow-lg tw:shadow-neutral-200/50">
     <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
-      <div class="tw:px-3 tw:pt-6 tw:pb-5">
+      <div class="tw:px-3 tw:pt-6 tw:pb-0">
         <div class="tw:block tw:text-center">
           <ion-text class="tw:font-bold tw:text-2xl ion-text-center">
             {{ cl.profile.result.data.display_name }}
@@ -44,6 +44,33 @@
           <div [innerHTML]="cl.profile.result.data.bio"></div>
         </div>
         }
+
+        <div class="tw:flex tw:justify-between tw:mt-5 tw:px-4 tw:items-center tw:h-32 tw:py-4">
+          <div class="tw:text-center">
+            <ion-text class="tw:text-xs tw:uppercase tw:text-neutral-500 tw:tracking-widest">This Week</ion-text>
+            <ion-text class="tw:block tw:text-3xl tw:font-bold">
+              {{ (cl.stats.result.period_seconds_read / 60) | number }}
+            </ion-text>
+            <ion-text class="tw:block tw:text-neutral-600 tw:text-base">Minutes</ion-text>
+          </div>
+          <div class="tw:w-0.5 tw:h-full tw:border-r tw:border-neutral-200"></div>
+          <div class="tw:text-center">
+            <ion-text class="tw:text-xs tw:uppercase tw:text-neutral-500 tw:tracking-widest">All Time</ion-text>
+            <ion-text class="tw:block tw:text-3xl tw:font-bold">
+              {{ (cl.stats.result.total_seconds_read / 60) | number }}
+            </ion-text>
+            <ion-text class="tw:block tw:text-neutral-600 tw:text-base">Minutes</ion-text>
+          </div>
+          <div class="tw:w-0.5 tw:h-full tw:border-r tw:border-neutral-200"></div>
+          <div class="tw:text-center">
+            <ion-text class="tw:text-xs tw:uppercase tw:text-neutral-500 tw:tracking-widest">Total Reads</ion-text>
+            <ion-text class="tw:block tw:text-3xl tw:font-bold">
+              {{ (cl.stats.result.total_books_reading + cl.stats.result.total_books_pending +
+              cl.stats.result.total_books_completed) | number }}
+            </ion-text>
+            <ion-text class="tw:block tw:text-neutral-600 tw:text-base">Books</ion-text>
+          </div>
+        </div>
       </div>
     </div>
   </div>

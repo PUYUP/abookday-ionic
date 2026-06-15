@@ -17,3 +17,8 @@ export const selectProfile = createSelector(
     selectAppState,
     (state) => state.profile
 );
+
+export const selectPublicStats = createSelector(
+    selectAppState,
+    (state) => state.publicStats
+);

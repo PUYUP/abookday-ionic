@@ -1,10 +1,11 @@
-import { CommonModule, JsonPipe } from '@angular/common';
+import { CommonModule, DecimalPipe, JsonPipe } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { AlertButton, AlertInput, IonicModule } from '@ionic/angular';
 import { Actions } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
+import { endOfWeek, startOfWeek } from 'date-fns';
 import { combineLatest, map } from 'rxjs';
 import { PublicBookGraphComponent } from 'src/app/components/public-book-graph/public-book-graph.component';
 import { PublicCalendarComponent } from 'src/app/components/public-calendar/public-calendar.component';
@@ -15,7 +16,7 @@ import { SupabaseService } from 'src/app/services/supabase.service';
 import { AppActions } from 'src/app/states/actions/app.actions';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { SessionActions } from 'src/app/states/actions/session.actions';
-import { selectProfile } from 'src/app/states/selectors/app.selectors';
+import { selectProfile, selectPublicStats } from 'src/app/states/selectors/app.selectors';
 import { selectPublicBooks, selectPublicGraph } from 'src/app/states/selectors/book.selectors';
 import { selectPublicSessions } from 'src/app/states/selectors/session.selectors';
 import groupByDate, { getInitials } from 'src/app/utils/helpers';
@@ -32,6 +33,7 @@ import groupByDate, { getInitials } from 'src/app/utils/helpers';
     PublicBookGraphComponent,
     PublicCalendarComponent,
     GetTextColorPipe,
+    DecimalPipe,
   ]
 })
 export class PublicProfilePage implements OnInit {
@@ -72,8 +74,9 @@ export class PublicProfilePage implements OnInit {
     graph: this.store.pipe(select(selectPublicGraph)),
     profile: this.store.pipe(select(selectProfile)),
     sessions: this.store.pipe(select(selectPublicSessions)),
+    stats: this.store.pipe(select(selectPublicStats)),
   }).pipe(
-    map(({ books, graph, profile, sessions }) => ({ books, graph, profile, sessions: groupByDate(sessions.result.results) }))
+    map(({ books, graph, profile, sessions, stats }) => ({ books, graph, profile, sessions: groupByDate(sessions.result.results), stats }))
   );
 
   getInitial = getInitials;
@@ -115,6 +118,10 @@ export class PublicProfilePage implements OnInit {
     },
   ];
 
+  today: string = new Date().toISOString();
+  weekStart: string = startOfWeek(this.today, { weekStartsOn: 1 }).toISOString();
+  weekEnd: string = endOfWeek(this.today, { weekStartsOn: 1 }).toISOString();
+
   constructor() {
     this.actions$.pipe(takeUntilDestroyed()).subscribe(action => {
       if (action.type === AppActions.loadProfileSuccess.type) {
@@ -151,6 +158,14 @@ export class PublicProfilePage implements OnInit {
 
     if (this.userId) {
       this.store.dispatch(AppActions.loadProfile({ userId: this.userId }));
+      this.store.dispatch(AppActions.loadPublicStats({
+        params: {
+          userId: this.userId,
+          fromDate: this.weekStart,
+          toDate: this.weekEnd
+        }
+      }));
+
       const user = await this.supabaseService.getUser();
       this.user.set(user);
     }

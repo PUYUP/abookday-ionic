@@ -23,5 +23,9 @@ export const AppActions = createActionGroup({
     'Update Profile': props<{ id: string; payload: Profile }>(),
     'Update Profile Success': props<{ result: any }>(),
     'Update Profile Failure': props<{ error: unknown }>(),
+
+    'Load Public Stats': props<{ params: { userId: string, fromDate: string, toDate: string } }>(),
+    'Load Public Stats Success': props<{ result: any }>(),
+    'Load Public Stats Failure': props<{ error: unknown }>(),
   }
 });
