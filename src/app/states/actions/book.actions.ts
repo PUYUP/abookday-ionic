@@ -1,6 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { Book } from 'src/app/db/models/book.model';
-import { BookListFilter, BookListResponse, HashtagFilter, HashtagListResponse } from 'src/app/models/book.models';
+import { BookListFilter, BookListResponse, Hashtag, HashtagFilter, HashtagListResponse } from 'src/app/models/book.models';
 
 export const BookActions = createActionGroup({
   source: 'Book',
@@ -16,6 +16,10 @@ export const BookActions = createActionGroup({
     'Load Book By Id': props<{ id: string }>(),
     'Load Book By Id Success': props<{ result: Book | null }>(),
     'Load Book By Id Failure': props<{ error: unknown }>(),
+
+    'Load Books By Hashtags': props<{ params: BookListFilter }>(),
+    'Load Books By Hashtags Success': props<{ result: BookListResponse }>(),
+    'Load Books By Hashtags Failure': props<{ error: unknown }>(),
 
     'Add Book': props<{ payload: Book }>(),
     'Add Book Success': props<{ result: Book | null }>(),
@@ -40,6 +44,10 @@ export const BookActions = createActionGroup({
     'Load Hashtags': props<{ filter: HashtagFilter }>(),
     'Load Hashtags Success': props<{ result: HashtagListResponse }>(),
     'Load Hashtags Failure': props<{ error: unknown }>(),
+
+    'Update Hashtag By Id': props<{ id: string, name: string }>(),
+    'Update Hashtag By Id Success': props<{ result: Hashtag | null }>(),
+    'Update Hashtag By Id Failure': props<{ error: unknown }>(),
 
     // for public profile
     'Public Load Books': props<{ userId: string; params: BookListFilter }>(),

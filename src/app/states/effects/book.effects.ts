@@ -241,6 +241,40 @@ export class BookEffects {
 
 
   // ---------
+  // load books by hashtags
+  // ---------
+  loadBooksByHashtags$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBooksByHashtags),
+      mergeMap((action) => {
+        return from(this.bookService.loadBooks(action.params)).pipe(
+          map((res) => BookActions.loadBooksByHashtagsSuccess({ result: res })),
+          catchError((error) => of(BookActions.loadBooksByHashtagsFailure({ error })))
+        )
+      })
+    )
+  });
+
+  loadBooksByHashtagsSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBooksByHashtagsSuccess),
+      tap((action) => {
+        console.log('Load books by hashtags success:', action.result);
+      })
+    )
+  }, { dispatch: false });
+
+  loadBooksByHashtagsFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.loadBooksByHashtagsFailure),
+      tap((action) => {
+        console.log('Load books by hashtags failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // ---------
   // find books by title
   // ---------
   findBooksByTitle$ = createEffect(() => {
@@ -342,6 +376,52 @@ export class BookEffects {
       ofType(BookActions.loadHashtagsFailure),
       tap((action) => {
         console.log('Load hashtags failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
+  // --------
+  // update hashtag
+  // --------
+  updateHashtag$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.updateHashtagById),
+      mergeMap((action) => {
+        return from(this.hashtagService.updateHashtag(
+          action.id,
+          action.name
+        )).pipe(
+          map((res) => BookActions.updateHashtagByIdSuccess({ result: res })),
+          catchError((error) => of(BookActions.updateHashtagByIdFailure({ error })))
+        )
+      })
+    )
+  });
+
+  updateHashtagSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.updateHashtagByIdSuccess),
+      tap(async (action) => {
+        console.log('Update hashtag success:', action.result);
+
+        const { connected } = await Network.getStatus();
+        const user = await this.supabaseService.getUser();
+
+        if (user && connected) {
+          try {
+            await this.backupService.syncAll();
+          } catch { /* error sudah di-emit lewat progress$ */ }
+        }
+      })
+    )
+  }, { dispatch: false });
+
+  updateHashtagFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.updateHashtagByIdFailure),
+      tap((action) => {
+        console.log('Update hashtag failure:', { error: action.error });
       })
     )
   }, { dispatch: false });

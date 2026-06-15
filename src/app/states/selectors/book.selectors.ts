@@ -64,3 +64,8 @@ export const selectHashtags = createSelector(
     selectBookState,
     (state) => state.hashtags
 );
+
+export const selectBooksByHashtags = createSelector(
+    selectBookState,
+    (state) => state.booksByHashtags
+);

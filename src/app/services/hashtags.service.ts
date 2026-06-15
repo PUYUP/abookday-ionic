@@ -97,6 +97,7 @@ export class HashtagService {
             `SELECT * FROM hashtags WHERE id = ? LIMIT 1`,
             [id]
         );
+
         return result.values?.[0] ?? null;
     }
 

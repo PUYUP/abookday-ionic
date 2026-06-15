@@ -1,9 +1,10 @@
-<div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-8/12 tw:xl:w-7/12 tw:mx-auto">
+<div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-7/12 tw:xl:w-5/12 tw:mx-auto">
   <div class="tw:px-3 tw:sm-px-2">
     @if (hashtags$ | async; as hashtags) {
-    <div class="tw:flex tw:gap-2 tw:flex-wrap">
+    <div class="tw:flex tw:gap-3 tw:flex-wrap">
       @for (h of hashtags.result.results; track h.id) {
-      <ion-chip class="ion-no-margin tw:shadow-sm" color="primary">
+      <ion-chip class="ion-no-margin tw:shadow-sm" color="primary" [routerLink]="['/hashtag', h.slug]"
+        [queryParams]="{'name': h.name, 'id': h.id}">
         {{ h.name }} &bull; {{ h.book_count }}
       </ion-chip>
       }

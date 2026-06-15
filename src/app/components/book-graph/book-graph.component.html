@@ -3,7 +3,7 @@
 <!-- loading -->
 } @else {
 <div class="tw:bg-linear-to-t tw:from-white tw:to-neutral-100 tw:pt-22 ion-padding-start ion-padding-end">
-  <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-8/12 tw:xl:w-7/12 tw:mx-auto">
+  <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-7/12 tw:xl:w-5/12 tw:mx-auto">
     <div class="tw:flex tw:gap-2 tw:md:gap-7 tw:justify-between" [style]="{'height': (wrapperHeight - 220) + 'px'}">
       @for(book of cl.graph.result.results.slice(0, 6); track book.id) {
       <div class="tw:flex tw:flex-col tw:items-center tw:h-full tw:w-12">
@@ -35,7 +35,7 @@
 </div>
 
 <div class="ion-padding-start ion-padding-end">
-  <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-8/12 tw:xl:w-7/12 tw:mx-auto">
+  <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-7/12 tw:xl:w-5/12 tw:mx-auto">
     <div class="tw:flex tw:gap-2 tw:justify-between">
       @for(book of cl.graph.result.results.slice(0, 6); track book.id) {
       <div class="tw:flex tw:flex-col tw:items-center tw:w-12" [routerLink]="['/archive', book.id]">

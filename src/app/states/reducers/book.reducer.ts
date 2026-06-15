@@ -7,7 +7,7 @@ import {
 import { BookActions } from '../actions/book.actions';
 import { Book } from 'src/app/db/models/book.model';
 import { on } from '@ngrx/store';
-import { BookListResponse, HashtagListResponse } from 'src/app/models/book.models';
+import { BookListResponse, Hashtag, HashtagListResponse } from 'src/app/models/book.models';
 import { SessionActions } from '../actions/session.actions';
 
 export const bookFeatureKey = 'book';
@@ -84,6 +84,18 @@ export interface BookState extends EntityState<Book> {
     error: unknown;
   }
 
+  booksByHashtags: {
+    result: BookListResponse;
+    loading: boolean;
+    error: unknown;
+  }
+
+  updateHashtag: {
+    result: Hashtag | null;
+    loading: boolean;
+    error: unknown;
+  }
+
   publicBooks: {
     result: BookListResponse;
     loading: boolean;
@@ -153,6 +165,18 @@ export const initialState: BookState = adapter.getInitialState({
     result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
     loading: false,
     error: null
+  },
+
+  booksByHashtags: {
+    result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
+    loading: false,
+    error: null
+  },
+
+  updateHashtag: {
+    result: null,
+    loading: false,
+    error: null,
   },
 
   publicBooks: {
@@ -609,6 +633,94 @@ export const bookReducer = createReducer(
       ...state,
       hashtags: {
         ...state.hashtags,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
+
+  // -------
+  // books by hashtags
+  // -------
+  on(BookActions.loadBooksByHashtags, (state) => {
+    return {
+      ...state,
+      booksByHashtags: {
+        ...state.booksByHashtags,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.loadBooksByHashtagsSuccess, (state, { result }) => {
+    return {
+      ...state,
+      booksByHashtags: {
+        ...state.booksByHashtags,
+        loading: false,
+        result: result,
+      }
+    }
+  }),
+  on(BookActions.loadBooksByHashtagsFailure, (state, { error }) => {
+    return {
+      ...state,
+      booksByHashtags: {
+        ...state.booksByHashtags,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
+
+  // ---------
+  // update hashtag
+  // ---------
+  on(BookActions.updateHashtagById, (state) => {
+    return {
+      ...state,
+      updateHashtag: {
+        ...state.updateHashtag,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.updateHashtagByIdSuccess, (state, { result }) => {
+    const currentResults = state.hashtags?.result?.results ?? [];
+    const hashtagIndex = currentResults.findIndex(o => o.id === (result as any).id);
+
+    const updatedResults = hashtagIndex === -1
+      ? currentResults
+      : [
+        ...currentResults.slice(0, hashtagIndex),
+        { ...currentResults[hashtagIndex], ...(result as any) },
+        ...currentResults.slice(hashtagIndex + 1),
+      ];
+
+    return {
+      ...state,
+      updateHashtag: {
+        ...state.updateHashtag,
+        loading: false,
+        result: result,
+      },
+      hashtags: {
+        ...state.hashtags,
+        result: {
+          ...state.hashtags?.result,
+          results: updatedResults,
+        }
+      }
+    };
+  }),
+  on(BookActions.updateHashtagByIdFailure, (state, { error }) => {
+    return {
+      ...state,
+      updateHashtag: {
+        ...state.updateHashtag,
         loading: false,
         error: error,
       }

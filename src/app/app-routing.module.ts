@@ -37,6 +37,15 @@ const routes: Routes = [
     ]
   },
   {
+    path: 'hashtag',
+    children: [
+      {
+        path: ':slug',
+        loadComponent: () => import('./pages/hashtag-detail/hashtag-detail.page').then(p => p.HashtagDetailPage)
+      }
+    ]
+  },
+  {
     path: 'progress-editor',
     children: [
       {

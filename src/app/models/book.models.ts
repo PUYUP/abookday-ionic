@@ -37,6 +37,7 @@ export interface BookListResponse {
 export interface BookListFilter {
     limit?: number;
     offset?: number;
+    hashtags?: string[];
 }
 
 export interface BookGPTResponse {

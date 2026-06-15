@@ -153,30 +153,48 @@ export class BookService {
      * @returns Promise<BookListResponse>
      */
     async loadBooks(params?: BookListFilter): Promise<BookListResponse> {
-        const { limit = 10, offset = 0 } = params || {};
+        const { limit = 10, offset = 0, hashtags } = params || {};
+
+        const hasHashtagFilter = hashtags && hashtags.length > 0;
+
+        const whereClause = hasHashtagFilter
+            ? `WHERE b.id IN (
+               SELECT bh.book_id
+               FROM book_hashtags bh
+               INNER JOIN hashtags h ON h.id = bh.hashtag_id
+               WHERE h.slug IN (${hashtags.map(() => '?').join(', ')})
+           )`
+            : '';
+
+        const filterValues = hasHashtagFilter ? hashtags : [];
 
         const result = await this.db.query(
-            'SELECT * FROM books ORDER BY start_date DESC LIMIT ? OFFSET ?;',
-            [limit, offset]
+            `SELECT b.*
+         FROM books b
+         ${whereClause}
+         ORDER BY b.start_date DESC
+         LIMIT ? OFFSET ?`,
+            [...filterValues, limit, offset]
         );
 
         const countResult = await this.db.query(
-            'SELECT COUNT(*) as total FROM books;'
+            `SELECT COUNT(*) as total
+         FROM books b
+         ${whereClause}`,
+            filterValues
         );
 
         const results = (result.values ?? []) as Book[];
         const count = countResult.values?.[0]?.total ?? 0;
 
-        // getting cover from index db
         const coverPromises = results.map(async (book) => {
             if (book.cover) {
                 return {
                     ...book,
                     cover_url: await this.coverService.getCoverWithFallback(book.cover, book.cover_url),
-                    progress_bar_color: book.progress_bar_color ?? '#dbeafe'
+                    progress_bar_color: book.progress_bar_color ?? '#dbeafe',
                 };
             }
-
             return book;
         });
 
