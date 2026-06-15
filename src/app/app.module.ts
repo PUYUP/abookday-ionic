@@ -29,6 +29,7 @@ import { appReducer } from './states/reducers/app.reducer';
 import { AppEffects } from './states/effects/app.effects';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { HashtagService } from './services/hashtags.service';
+import { AsyncPipe } from '@angular/common';
 
 
 // --> Below only required if you want to use a web platform
@@ -62,6 +63,7 @@ export function initializeFactory(init: InitializeAppService) {
     BrowserModule,
     IonicModule.forRoot({ mode: 'md' }),
     AppRoutingModule,
+    AsyncPipe,
     StoreModule.forRoot({
       book: bookReducer,
       session: sessionReducer,
@@ -86,8 +88,6 @@ export function initializeFactory(init: InitializeAppService) {
       // or after 30 seconds (whichever comes first).
       registrationStrategy: 'registerWhenStable:30000'
     })
-
-
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [

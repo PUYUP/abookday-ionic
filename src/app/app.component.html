@@ -24,13 +24,15 @@
             </ion-item>
           </ion-menu-toggle>
 
+          @if (profile$ | async; as profile) {
           <ion-menu-toggle auto-hide="true">
             <ion-item lines="none" button="true" detail="true"
-              [routerLink]="['/u', user()?.id ? user()?.id : 'profile']">
+              [routerLink]="['/u', profile.result?.data?.id ? profile.result?.data?.id : 'profile']">
               <ion-icon slot="start" name="person-outline"></ion-icon>
               <ion-label>Profile</ion-label>
             </ion-item>
           </ion-menu-toggle>
+          }
         </ion-list>
 
         <ion-list id="inbox-list" class="tw:w-full">

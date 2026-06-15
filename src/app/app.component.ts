@@ -1,11 +1,14 @@
 import { Component, inject, signal, WritableSignal } from '@angular/core';
 import { Platform } from '@ionic/angular';
 import { SocialLogin } from '@capgo/capacitor-social-login';
-import { Store } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import { AppActions } from './states/actions/app.actions';
 import { environment } from 'src/environments/environment';
 import { SupabaseService } from './services/supabase.service';
 import { Actions } from '@ngrx/effects';
+import { Observable } from 'rxjs';
+import { AppState } from './states/reducers/app.reducer';
+import { selectProfile } from './states/selectors/app.selectors';
 
 @Component({
   selector: 'app-root',
@@ -19,11 +22,13 @@ export class AppComponent {
   store = inject(Store);
   supabaseService = inject(SupabaseService);
   actions$ = inject(Actions);
+  profile$!: Observable<AppState['profile'] | null>;
 
   user: WritableSignal<any> = signal(null);
 
   constructor() {
     this.initializeApp();
+    this.profile$ = this.store.pipe(select(selectProfile));
   }
 
   initializeApp() {
@@ -32,6 +37,10 @@ export class AppComponent {
 
       const user = await this.supabaseService.getUser();
       this.user.set(user);
+
+      if (user) {
+        this.store.dispatch(AppActions.loadProfile({ userId: user?.id }));
+      }
     });
   }
 

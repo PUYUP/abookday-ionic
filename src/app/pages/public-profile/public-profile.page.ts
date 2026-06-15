@@ -153,6 +153,8 @@ export class PublicProfilePage implements OnInit {
             value: action.result.data.bio,
           },
         ];
+
+        this.user.set(action.result.data);
       }
     });
   }
@@ -236,7 +238,7 @@ export class PublicProfilePage implements OnInit {
     if (data && data.user) {
       this.isLoggedIn.set(true);
       this.loginLoading.set(false);
-
+      this.store.dispatch(AppActions.loadProfile({ userId: data.user.id }));
       this.router.navigate(['/u', data.user.id], { replaceUrl: true });
     }
 
