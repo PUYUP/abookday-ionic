@@ -3,9 +3,12 @@ import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { IonicModule, NavController } from '@ionic/angular';
+import { AlertController, IonicModule, NavController } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
 import { combineLatest, map } from 'rxjs';
+import { EntityUpgradeStatements } from 'src/app/db/upgrades/entity.upgrade.statements';
+import { SQLiteService } from 'src/app/services/sqlite.service';
+import { StorageService } from 'src/app/services/storage.service';
 import { AppActions } from 'src/app/states/actions/app.actions';
 import { selectConfigs } from 'src/app/states/selectors/app.selectors';
 
@@ -26,6 +29,9 @@ export class SettingsPage implements OnInit {
 
   store = inject(Store);
   navCtrl = inject(NavController);
+  sqlService = inject(SQLiteService);
+  alertCtrl = inject(AlertController);
+  storageService = inject(StorageService);
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   form: FormGroup = new FormGroup({
@@ -48,7 +54,9 @@ export class SettingsPage implements OnInit {
     });
   }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.store.dispatch(AppActions.loadConfigs());
+  }
 
   ionViewDidEnter() {
     this.showToolbarShadow.set(true);
@@ -64,6 +72,41 @@ export class SettingsPage implements OnInit {
     }));
 
     this.navCtrl.back();
+  }
+
+  /**
+   * Reset database
+   */
+  async resetDB() {
+    const alert = await this.alertCtrl.create({
+      header: 'Reset Database',
+      message: 'Are you sure you want to reset database?',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Reset',
+          handler: async () => {
+            try {
+              const entity = new EntityUpgradeStatements();
+
+              // 1. Reset database — drop semua tabel + migration ulang
+              const freshDb = await this.sqlService.resetDatabase('abookday_db', {
+                database: 'abookday_db',
+                upgrade: entity.userUpgrades,
+              });
+
+              // 2. Serahkan koneksi baru ke semua service
+              await this.storageService.reinitializeServices(freshDb);
+
+              console.log('[resetDB] done');
+            } catch (e) {
+              console.error('[resetDB] error:', e);
+            }
+          }
+        },
+      ],
+    });
+    await alert.present();
   }
 
 }

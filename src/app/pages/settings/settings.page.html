@@ -24,5 +24,19 @@
           label-placement="floating" fill="outline"></ion-input>
       </form>
     </div>
+
+    <ion-card color="light" class="tw:m-6">
+      <ion-card-header>
+        <ion-card-title>Danger Zone</ion-card-title>
+        <ion-card-subtitle class="tw:!text-red-500">
+          This will remove all your LOCAL data in this device. Backup first!!! Your data in the cloud is safe.
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-button expand="block" shape="round" color="danger" (click)="resetDB()">
+          Reset Database
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
   </div>
 </ion-content>

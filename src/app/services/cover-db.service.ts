@@ -13,7 +13,7 @@ interface CoverDB extends DBSchema {
 })
 export class CoverDbService {
 
-    private dbPromise = openDB<CoverDB>('abookday', 1, {
+    private dbPromise = openDB<CoverDB>('abookday_db', 1, {
         upgrade(db) {
             if (!db.objectStoreNames.contains('covers')) {
                 db.createObjectStore('covers');
