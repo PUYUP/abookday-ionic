@@ -48,13 +48,22 @@
               }}</ion-text>
             @if (getSelectedBook(cl.books.result.results)!.last_read_page) {
             <ion-text class="tw:text-sm tw:text-neutral-500">
+              @if (getSelectedBook(cl.books.result.results)!.format === 'audiobook') {
+              {{ (getSelectedBook(cl.books.result.results)!.last_read_page / 60 / 60) | number:'1.1-1' }} of {{
+              (getSelectedBook(cl.books.result.results)!.pages / 3600) | number:'1.1-1' }} hours
+              } @else {
               Page: {{ getSelectedBook(cl.books.result.results)!.last_read_page ?
               getSelectedBook(cl.books.result.results)!.last_read_page + ' of ' +
               getSelectedBook(cl.books.result.results)!.pages : 'Unread' }}
+              }
             </ion-text>
             } @else {
             <ion-text class="tw:text-sm tw:text-neutral-500">
-              Pages: {{ getSelectedBook(cl.books.result.results)!.pages }}
+              @if (getSelectedBook(cl.books.result.results)!.format == 'audiobook') {
+              {{ getSelectedBook(cl.books.result.results)!.pages / 3600 }} hours
+              } @else {
+              {{ getSelectedBook(cl.books.result.results)!.pages }} pages
+              }
             </ion-text>
             }
           </div>
@@ -94,9 +103,18 @@
                 <ion-text class="tw:text-base tw:leading-6">{{ book.title }}</ion-text>
                 <ion-text class="tw:text-sm tw:text-neutral-500">
                   @if (book.last_read_page) {
-                  Page: {{ book.last_read_page ? book.last_read_page + ' of ' + book.pages : 'Unread' }}
+                  @if (book.format == 'audiobook') {
+                  {{ (book.last_read_page / 60 / 60) | number:'1.1-1' }} of {{ (book.pages / 3600) | number:'1.1-1' }}
+                  hours
                   } @else {
-                  Pages: {{ book.pages }}
+                  Page: {{ book.last_read_page ? book.last_read_page + ' of ' + book.pages : 'Unread' }}
+                  }
+                  } @else {
+                  @if (book.format == 'audiobook') {
+                  {{ (book.pages / 3600) | number:'1.1-1' }} hours
+                  } @else {
+                  {{ book.pages }} pages
+                  }
                   }
                 </ion-text>
               </div>
@@ -130,6 +148,8 @@
         </ion-label>
       </ion-item>
 
+      @if (getSelectedBook(cl.books.result.results)) {
+      @if(getSelectedBook(cl.books.result.results)?.format != 'audiobook') {
       <div class="tw:flex tw:gap-0">
         <div class="tw:flex tw:flex-1 tw:w-full tw:py-4 tw:pt-5">
           <ion-item lines="none">
@@ -149,6 +169,8 @@
           </ion-item>
         </div>
       </div>
+      }
+      }
 
       <div class="tw:flex tw:gap-0 tw:border-t tw:border-neutral-200">
         <div class="tw:flex tw:flex-1 tw:w-full tw:py-4">

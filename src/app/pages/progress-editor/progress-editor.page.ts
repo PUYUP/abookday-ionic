@@ -19,6 +19,7 @@ import { selectConfigs } from 'src/app/states/selectors/app.selectors';
 import { selectCurrentSession } from 'src/app/states/selectors/session.selectors';
 import { Actions } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AppActions } from 'src/app/states/actions/app.actions';
 
 @Component({
   selector: 'app-progress-editor',
@@ -49,6 +50,7 @@ export class ProgressEditorPage implements OnInit {
   getInitial = getInitials;
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   selectedDate: string = new Date().toISOString();
+  selectedBook: Book | null = null;
 
   form: FormGroup = new FormGroup({
     book: new FormControl<number | null>(null, [Validators.required]),
@@ -90,6 +92,7 @@ export class ProgressEditorPage implements OnInit {
 
   ngOnInit() {
     this.store.dispatch(BookActions.loadUnfinishedBooks({ params: this.filter }));
+    this.store.dispatch(AppActions.loadConfigs());
 
     // date from url params
     const dateComing = this.route.snapshot.queryParamMap.get('date');
@@ -140,10 +143,17 @@ export class ProgressEditorPage implements OnInit {
 
   bookSelected(event: MatSelectChange, books: Book[]) {
     this.form.patchValue({ book: event.value });
-    const selectedBook = this.getSelectedBook(books);
+    this.selectedBook = this.getSelectedBook(books) as Book | null;
 
-    if (selectedBook) {
-      const last_read_page = selectedBook.last_read_page;
+    if (this.selectedBook) {
+      const last_read_page = this.selectedBook.last_read_page;
+
+      if (this.selectedBook.format == 'audiobook') {
+        this.form.patchValue({ from_page: 0 });
+        this.form.patchValue({ to_page: 0 });
+        return;
+      }
+
       if (last_read_page > 0) {
         this.form.patchValue({ from_page: last_read_page + 1 });
       } else {
@@ -175,12 +185,20 @@ export class ProgressEditorPage implements OnInit {
 
     if (this.sessionId) {
       // update
-      const payload = {
+      let payload = {
         from_page: this.form.value.from_page,
         to_page: this.form.value.to_page,
         seconds_read: seconds_read,
         end_time: this.selectedDate.toString(),
         start_time: start_time.toISOString(),
+      }
+
+      if (this.selectedBook?.format == 'audiobook') {
+        payload = {
+          ...payload,
+          from_page: this.selectedBook.last_read_page,
+          to_page: this.selectedBook.last_read_page + seconds_read,
+        }
       }
 
       this.store.dispatch(SessionActions.updateSession({
@@ -190,7 +208,7 @@ export class ProgressEditorPage implements OnInit {
       }));
     } else {
       // create
-      const payload = {
+      let payload = {
         id: crypto.randomUUID(),
         book_id: this.form.value.book,
         from_page: this.form.value.from_page,
@@ -199,6 +217,14 @@ export class ProgressEditorPage implements OnInit {
         end_time: this.selectedDate.toString(),
         start_time: start_time.toISOString(),
         target_seconds: dailyTargetSeconds,
+      }
+
+      if (this.selectedBook?.format == 'audiobook') {
+        payload = {
+          ...payload,
+          from_page: this.selectedBook.last_read_page,
+          to_page: this.selectedBook.last_read_page + seconds_read,
+        }
       }
 
       this.store.dispatch(SessionActions.addSession({ payload: payload }));

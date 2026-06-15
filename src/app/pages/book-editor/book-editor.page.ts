@@ -14,6 +14,7 @@ import { getTextColor } from 'src/app/utils/color-luminance';
 import { Actions } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getInitials } from 'src/app/utils/helpers';
+import { BOOK_FORMAT_OPTIONS } from 'src/app/models/book.models';
 
 @Component({
   selector: 'app-book-editor',
@@ -46,13 +47,16 @@ export class BookEditorPage implements OnInit {
   form: FormGroup = new FormGroup({
     title: new FormControl<string>('', [Validators.required]),
     type: new FormControl<string>('fiction', [Validators.required]),
+    format: new FormControl<string>('', [Validators.required]),
     pages: new FormControl<number | null>(null, [Validators.required]),
     progress_bar_color: new FormControl<string>('', []),
+    hashtags: new FormControl<string>('', []),
   });
 
   getInitial = getInitials;
   public compactControl = new ColorPickerControl();
   bookId: string | null = this.route.snapshot.paramMap.get('bookId');
+  bookFormats = BOOK_FORMAT_OPTIONS;
 
   constructor() {
     this.actions$.pipe(takeUntilDestroyed()).subscribe(async (action: any) => {
@@ -61,8 +65,10 @@ export class BookEditorPage implements OnInit {
         this.form.patchValue({
           title: action.result.title,
           type: action.result.type,
-          pages: action.result.pages,
+          format: action.result.format,
+          pages: action.result.format == 'audiobook' ? (action.result.pages / 60 / 60).toString().replaceAll(',', '.') : action.result.pages,
           progress_bar_color: action.result.progress_bar_color,
+          hashtags: action.result.hashtags,
         });
 
         if (action.result.cover) {
@@ -94,7 +100,11 @@ export class BookEditorPage implements OnInit {
    * Submit the form
    */
   async onSubmit() {
-    let payload = { ...this.form.value };
+    let payload = {
+      ...this.form.value,
+      // audiobook hours converted to seconds
+      pages: this.form.value.format == 'audiobook' ? this.form.value.pages * 60 * 60 : this.form.value.pages,
+    };
 
     if (this.coverBlob) {
       // save cover first

@@ -22,6 +22,8 @@ const TABLE_CONFIG: Record<string, TableConfig> = {
         columnMap: { book_id: 'book_id' },
     },
     configs: { label: 'Configs', conflictCol: 'user_id,key' },
+    hashtags: { label: 'Hashtags', conflictCol: 'id' },
+    book_hashtags: { label: 'Book Hashtags', conflictCol: 'book_id,hashtag_id' },
 };
 
 @Injectable({ providedIn: 'root' })
@@ -40,15 +42,19 @@ export class BackupService {
     // ─── Counts ───────────────────────────────────────────────────────────────
 
     async getUnsyncedCounts() {
-        const [books, sessions, configs] = await Promise.all([
+        const [books, sessions, configs, hashtags, book_hashtags] = await Promise.all([
             this.db.query(`SELECT COUNT(*) as c FROM books WHERE synced_at IS NULL`),
             this.db.query(`SELECT COUNT(*) as c FROM sessions WHERE synced_at IS NULL`),
             this.db.query(`SELECT COUNT(*) as c FROM configs WHERE synced_at IS NULL`),
+            this.db.query(`SELECT COUNT(*) as c FROM hashtags WHERE synced_at IS NULL`),
+            this.db.query(`SELECT COUNT(*) as c FROM book_hashtags WHERE synced_at IS NULL`),
         ]);
         return {
             books: books.values?.[0]?.c ?? 0,
             sessions: sessions.values?.[0]?.c ?? 0,
             configs: configs.values?.[0]?.c ?? 0,
+            hashtags: hashtags.values?.[0]?.c ?? 0,
+            book_hashtags: book_hashtags.values?.[0]?.c ?? 0,
         };
     }
 
@@ -56,23 +62,27 @@ export class BackupService {
      * Ambil jumlah data per tabel dari Supabase.
      * Pakai count: 'exact' + head: true — HTTP HEAD request, tidak fetch data.
      */
-    async getServerCounts(): Promise<{ books: number; sessions: number; configs: number }> {
+    async getServerCounts() {
         const userId = await this.resolveUserId();
 
-        const [books, sessions, configs] = await Promise.all([
+        const [books, sessions, configs, hashtags, book_hashtags] = await Promise.all([
             this.supabase.client.from('books').select('*', { count: 'exact', head: true }).eq('user_id', userId),
             this.supabase.client.from('sessions').select('*', { count: 'exact', head: true }).eq('user_id', userId),
             this.supabase.client.from('configs').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+            this.supabase.client.from('hashtags').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+            this.supabase.client.from('book_hashtags').select('*', { count: 'exact', head: true }).eq('user_id', userId),
         ]);
 
-        if (books.error) throw new Error(`Gagal cek server: ${books.error.message}`);
-        if (sessions.error) throw new Error(`Gagal cek server: ${sessions.error.message}`);
-        if (configs.error) throw new Error(`Gagal cek server: ${configs.error.message}`);
+        for (const res of [books, sessions, configs, hashtags, book_hashtags]) {
+            if (res.error) throw new Error(`Gagal cek server: ${res.error.message}`);
+        }
 
         return {
             books: books.count ?? 0,
             sessions: sessions.count ?? 0,
             configs: configs.count ?? 0,
+            hashtags: hashtags.count ?? 0,
+            book_hashtags: book_hashtags.count ?? 0,
         };
     }
 
@@ -80,6 +90,7 @@ export class BackupService {
 
     async syncAll() {
         const userId = await this.resolveUserId();
+        // Urutan penting: hashtags dulu sebelum book_hashtags (foreign key)
         for (const table of Object.keys(TABLE_CONFIG)) {
             await this.syncTable(table, userId);
         }
@@ -117,11 +128,18 @@ export class BackupService {
                 ? await Promise.all(slice.map(row => this.sanitizeBookRow(row, userId)))
                 : slice.map(row => this.sanitizeRow({ ...row, user_id: userId }, table));
 
-            const { error } = await this.supabase.client
+            const { error, status, statusText } = await this.supabase.client
                 .from(table)
                 .upsert(batch, { onConflict: cfg.conflictCol, ignoreDuplicates: false });
 
             if (error) {
+
+                console.error(`[BackupService] Error syncing ${table}:`, {
+                    status,
+                    statusText,
+                    error,
+                    payload: JSON.stringify(batch[0], null, 2)
+                });
                 this.progress$.next({ ...state, status: 'error', errorMsg: error.message });
                 throw new Error(`Sync failed ${cfg.label}: ${error.message}`);
             }
@@ -203,7 +221,7 @@ export class BackupService {
 
     async restoreAll() {
         const userId = await this.resolveUserId();
-        // Urutan penting: books dulu sebelum sessions (foreign key)
+        // Urutan penting: books & hashtags dulu sebelum book_hashtags (foreign key)
         for (const table of Object.keys(TABLE_CONFIG)) {
             await this.restoreTable(table, userId);
         }
@@ -310,6 +328,8 @@ export class BackupService {
         books: ['pages', 'last_read_page', 'seconds_read', 'active'],
         sessions: ['from_page', 'to_page', 'seconds_read', 'target_seconds'],
         configs: [],
+        hashtags: [],
+        book_hashtags: [],
     };
 
     private sanitizeRow(row: Record<string, any>, table: string): Record<string, any> {
@@ -347,7 +367,13 @@ export class BackupService {
 
     private iconFor(table: string): string {
         return (
-            ({ books: 'book-outline', sessions: 'time-outline', configs: 'settings-outline' } as Record<string, string>)[table]
+            ({
+                books: 'book-outline',
+                sessions: 'time-outline',
+                configs: 'settings-outline',
+                hashtags: 'pricetag-outline',
+                book_hashtags: 'pricetags-outline',
+            } as Record<string, string>)[table]
             ?? 'database'
         );
     }

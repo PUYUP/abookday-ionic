@@ -35,6 +35,8 @@ export class BackupPage implements OnInit {
     { table: 'books', label: 'Books', icon: 'book-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'sessions', label: 'Sessions', icon: 'time-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'configs', label: 'Configs', icon: 'settings-outline', total: 0, synced: 0, status: 'idle' },
+    { table: 'hashtags', label: 'Hashtags', icon: 'pricetag-outline', total: 0, synced: 0, status: 'idle' },
+    { table: 'book_hashtags', label: 'Book Hashtags', icon: 'pricetags-outline', total: 0, synced: 0, status: 'idle' },
   ]);
 
   isSyncing = signal(false);

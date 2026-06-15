@@ -70,6 +70,70 @@ export class EntityUpgradeStatements {
             statements: [
                 `ALTER TABLE books ADD COLUMN cover_url TEXT DEFAULT NULL;`
             ]
-        }
+        },
+        {
+            toVersion: 6,
+            statements: [
+                `ALTER TABLE books ADD COLUMN format TEXT DEFAULT 'paperback';`
+            ]
+        },
+        {
+            toVersion: 7,
+            statements: [
+                `ALTER TABLE books ADD COLUMN hashtags TEXT DEFAULT NULL;`
+            ]
+        },
+        {
+            toVersion: 8,
+            statements: [
+                `
+                CREATE TABLE IF NOT EXISTS hashtags(
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    slug TEXT NOT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    synced_at DATETIME DEFAULT NULL,
+                    UNIQUE(slug)
+                );
+                `,
+                `
+                CREATE INDEX IF NOT EXISTS idx_hashtags_slug
+                ON hashtags(slug);
+                `
+            ]
+        },
+        // ─── v9: buat tabel relasi book-hashtag ──────────────────────────────────────
+        {
+            toVersion: 9,
+            statements: [
+                `
+                CREATE TABLE IF NOT EXISTS book_hashtags(
+                    id TEXT PRIMARY KEY,
+                    book_id TEXT NOT NULL,
+                    hashtag_id TEXT NOT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    synced_at DATETIME DEFAULT NULL,
+                    UNIQUE(book_id, hashtag_id),
+
+                    FOREIGN KEY(book_id)
+                        REFERENCES books(id)
+                        ON DELETE CASCADE,
+
+                    FOREIGN KEY(hashtag_id)
+                        REFERENCES hashtags(id)
+                        ON DELETE CASCADE
+                );
+                `,
+                `
+                CREATE INDEX IF NOT EXISTS idx_book_hashtags_book_id
+                ON book_hashtags(book_id);
+                `,
+                `
+                CREATE INDEX IF NOT EXISTS idx_book_hashtags_hashtag_id
+                ON book_hashtags(hashtag_id);
+                `
+            ]
+        },
     ]
 }

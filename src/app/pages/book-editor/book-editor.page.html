@@ -19,7 +19,7 @@
     <form id="formSubmit" [formGroup]="form"
       class="tw:flex tw:flex-col tw:md:flex-row tw:pt-2 tw:sm:pt-14 tw:gap-6 tw:items-center" (ngSubmit)="onSubmit()">
       <div
-        class="tw:w-6/12 tw:sm:w-6/12 tw:md:w-5/12 tw:lg:w-4/12 tw:xl:w-4/12 tw:flex-none tw:mx-auto tw:flex-none tw:aspect-[1/1.4]">
+        class="tw:w-6/12 tw:sm:w-7/12 tw:md:w-6/12 tw:lg:w-5/12 tw:xl:w-5/12 tw:flex-none tw:mx-auto tw:flex-none tw:aspect-[1/1.4]">
         @if (coverPreview()) {
         <div class="tw:relative tw:flex tw:flex-1 tw:gap-2 tw:flex-col tw:w-full tw:justify-center tw:items-center">
           <ion-img [src]="coverPreview()"
@@ -50,10 +50,23 @@
               label-placement="stacked" label="Book Title*" placeholder="Enter title here"></ion-textarea>
           </ion-item>
 
-          <ion-item lines="none" class="tw:mb-2">
+          <ion-item lines="none" class="tw:mb-2 tw:-mt-2">
+            <ion-icon slot="start" name="clipboard-outline"></ion-icon>
+            <ion-select formControlName="format" label-placement="stacked" label="Book Format*"
+              placeholder="Select Format">
+              @for (opt of bookFormats; track opt.value) {
+              <ion-select-option [value]="opt.value">{{ opt.label }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+
+          <ion-item lines="none" class="tw:mb-2" [ngClass]="{'tw:hidden': !form.value.format}">
             <ion-icon slot="start" name="copy-outline"></ion-icon>
-            <ion-input type="number" formControlName="pages" label-placement="stacked" label="Total Pages*"
-              placeholder="Enter number of pages here"></ion-input>
+            <ion-input type="number" formControlName="pages" label-placement="stacked"
+              [label]="form.value.format == 'audiobook' ? 'Duration (hours)*' : 'Total Pages*'"
+              placeholder="Enter value here"
+              [helperText]="form.value.format == 'audiobook' ? 'Value like 7 or 7.5' : ''"
+              errorText="Can't empty"></ion-input>
           </ion-item>
 
           <ion-item lines="none" class="tw:mb-2">
@@ -64,7 +77,13 @@
             </ion-select>
           </ion-item>
 
-          <ion-item lines="none">
+          <ion-item lines="none" class="tw:mb-0">
+            <ion-icon slot="start" name="bookmark-outline"></ion-icon>
+            <ion-textarea formControlName="hashtags" [autoGrow]="true" autocapitalize="words" rows="1"
+              label-placement="stacked" label="Hashtags" placeholder="Separated by commas"></ion-textarea>
+          </ion-item>
+
+          <ion-item lines="none" class="tw:-mt-2">
             <ion-icon slot="start" name="color-palette-outline"></ion-icon>
             <ion-input formControlName="progress_bar_color" label-placement="stacked" label="Progress Bar Color"
               placeholder="Hex code (e.g. #F09a7)"></ion-input>

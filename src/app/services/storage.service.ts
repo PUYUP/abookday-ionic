@@ -6,6 +6,7 @@ import { BookService } from './book.service';
 import { SessionService } from './session.service';
 import { AppService } from './app.service';
 import { BackupService } from './backup.service';
+import { HashtagService } from './hashtags.service';
 
 @Injectable()
 export class StorageService {
@@ -16,11 +17,13 @@ export class StorageService {
 
     constructor(
         private sqliteService: SQLiteService,
+        private hashtagService: HashtagService,
         private dbVerService: DbnameVersionService,
         private bookService: BookService,
         private sessionService: SessionService,
         private backupService: BackupService,
         private appService: AppService,
+
     ) {
         this.versionUpgrades = this.entityUpdStmts.userUpgrades;
         this.loadToVersion = this.versionUpgrades[this.versionUpgrades.length - 1].toVersion;
@@ -45,12 +48,14 @@ export class StorageService {
         this.dbVerService.set(this.databaseName, this.loadToVersion);
 
         // Serahkan koneksi DB ke BookService
+        this.hashtagService.setDatabase(db);
         this.bookService.setDatabase(db);
         this.sessionService.setDatabase(db);
         this.backupService.setDatabase(db);
         this.appService.setDatabase(db);
 
         await Promise.all([
+            this.hashtagService.getAllHashtags(),
             this.bookService.getBooks(),
             this.sessionService.getSessions(),
             this.backupService.getUnsyncedCounts(),

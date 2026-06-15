@@ -8,6 +8,7 @@ export interface Book {
     cover?: string;
     cover_url?: string;
     type: string;
+    format: string;
     pages: number;
     status: BookStatus;
     start_date: string;
@@ -18,6 +19,7 @@ export interface Book {
     last_session_id: string;
     seconds_read: number;
     synced_at?: string | null;
+    hashtags?: string;
 }
 
 export interface Session {

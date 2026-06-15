@@ -4,6 +4,7 @@ import { Book } from '../db/models/book.model';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { BookListFilter, BookListResponse } from '../models/book.models';
 import { CoverDbService } from './cover-db.service';
+import { HashtagService } from './hashtags.service';
 
 export const BOOK_STATUS = {
     READING: 'reading',
@@ -19,6 +20,8 @@ export const BOOK_PROGRESS = {
 export class BookService {
 
     coverService = inject(CoverDbService);
+    hashtagService = inject(HashtagService);
+
     public bookList: BehaviorSubject<Book[]> = new BehaviorSubject<Book[]>([]);
     private isBookReady: BehaviorSubject<boolean> = new BehaviorSubject(false);
     private db!: SQLiteDBConnection;
@@ -272,9 +275,9 @@ export class BookService {
      * @returns Promise<Book | null>
      */
     async addBook(data: Book): Promise<Book | null> {
-        const { id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color } = data;
-        const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
-        await this.db.run(sql, [id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color]);
+        const { id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags } = data;
+        const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+        await this.db.run(sql, [id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags]);
         const book = await this.getBookById(id);
 
         return book;
@@ -288,25 +291,25 @@ export class BookService {
      * @returns Promise<Book | null>
      */
     async updateBookById(id: string, data: Partial<Book>): Promise<Book | null> {
-        // insert synced_at
         data = {
             ...data,
             synced_at: null,
         }
 
-        // Build dynamic SET clause based on provided fields
         const fields = Object.keys(data) as (keyof Book)[];
 
-        if (fields.length === 0) {
-            return this.getBookById(id);
+        if (fields.length > 0) {
+            const setClauses = fields.map(field => `${field} = ?`).join(', ');
+            const values = fields.map(field => data[field]);
+            const sql = `UPDATE books SET ${setClauses} WHERE id = ?`;
+            await this.db.run(sql, [...values, id]);
         }
 
-        const setClauses = fields.map(field => `${field} = ?`).join(', ');
-        const values = fields.map(field => data[field]);
+        // Panggil SETELAH db.run() selesai — transaction sudah closed
+        if (data.hashtags) {
+            await this.hashtagService.syncBookHashtags(id, data.hashtags);
+        }
 
-        const sql = `UPDATE books SET ${setClauses} WHERE id = ?`;
-
-        await this.db.run(sql, [...values, id]);
         return this.getBookById(id);
     }
 

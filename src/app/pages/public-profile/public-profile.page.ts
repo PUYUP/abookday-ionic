@@ -53,7 +53,7 @@ export class PublicProfilePage implements OnInit {
 
   // graph filter
   graphFilter: BookListFilter = {
-    limit: 6,
+    limit: 5,
     offset: 0,
   }
 

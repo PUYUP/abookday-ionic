@@ -39,6 +39,8 @@ export class RestorePage implements OnInit, OnDestroy {
     { table: 'books', label: 'Books', icon: 'book-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'sessions', label: 'Sessions', icon: 'time-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'configs', label: 'Configs', icon: 'settings-outline', total: 0, synced: 0, status: 'idle' },
+    { table: 'hashtags', label: 'Hashtags', icon: 'pricetag-outline', total: 0, synced: 0, status: 'idle' },
+    { table: 'book_hashtags', label: 'Book Hashtags', icon: 'pricetags-outline', total: 0, synced: 0, status: 'idle' },
   ]);
 
   private sub?: Subscription;
@@ -128,7 +130,11 @@ export class RestorePage implements OnInit, OnDestroy {
       provider: 'google',
       token: idToken,
     });
-    if (data) { this.isLoggedIn.set(true); this.loginLoading.set(false); }
+    if (data) {
+      this.isLoggedIn.set(true);
+      this.loginLoading.set(false);
+      this.loadCounts();
+    }
     if (error) { console.error(error); this.loginLoading.set(false); }
   }
 

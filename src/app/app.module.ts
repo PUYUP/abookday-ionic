@@ -28,6 +28,7 @@ import { AppService } from './services/app.service';
 import { appReducer } from './states/reducers/app.reducer';
 import { AppEffects } from './states/effects/app.effects';
 import { ServiceWorkerModule } from '@angular/service-worker';
+import { HashtagService } from './services/hashtags.service';
 
 
 // --> Below only required if you want to use a web platform
@@ -71,22 +72,22 @@ export function initializeFactory(init: InitializeAppService) {
       SessionEffects,
       AppEffects,
     ]),
-    
-      ServiceWorkerModule.register('ngsw-worker.js', {
-        enabled: !isDevMode(),
-        // Register the ServiceWorker as soon as the application is stable
-        // or after 30 seconds (whichever comes first).
-        registrationStrategy: 'registerWhenStable:30000'
-      }),
-           
-      ServiceWorkerModule.register('ngsw-worker.js', {
-        enabled: !isDevMode(),
-        // Register the ServiceWorker as soon as the application is stable
-        // or after 30 seconds (whichever comes first).
-        registrationStrategy: 'registerWhenStable:30000'
-      })
-    
-    
+
+    ServiceWorkerModule.register('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      // Register the ServiceWorker as soon as the application is stable
+      // or after 30 seconds (whichever comes first).
+      registrationStrategy: 'registerWhenStable:30000'
+    }),
+
+    ServiceWorkerModule.register('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      // Register the ServiceWorker as soon as the application is stable
+      // or after 30 seconds (whichever comes first).
+      registrationStrategy: 'registerWhenStable:30000'
+    })
+
+
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
@@ -100,6 +101,7 @@ export function initializeFactory(init: InitializeAppService) {
     SessionService,
     AppService,
     DbnameVersionService,
+    HashtagService,
     importProvidersFrom(ColorPickerModule),
     RouterModule,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },

@@ -117,7 +117,12 @@
             <ion-label>
               <ion-text class="tw:font-semibold">{{ session.book.title }}</ion-text>
               <p class="tw:!mt-1 tw:flex tw:gap-2">
-                <ion-text>{{ session.from_page }} to {{ session.to_page }}</ion-text>
+                @if (session.book.format === 'audiobook') {
+                {{ (session.from_page / 60 / 60) | number:'1.1-1' }} to {{ (session.to_page / 3600) | number:'1.1-1' }}
+                hours
+                } @else {
+                Page: {{ session.from_page }} to {{ session.to_page }}
+                }
               </p>
             </ion-label>
 

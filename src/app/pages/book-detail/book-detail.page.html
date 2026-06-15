@@ -48,9 +48,12 @@
 
         <div class="tw:flex tw:justify-center tw:gap-6 tw:mt-4">
           <div class="tw:block tw:py-2">
-            <ion-text class="tw:block ion-text-right tw:text-xl tw:font-semibold tw:leading-6">{{ cl.book.pages
-              }}</ion-text>
-            <ion-text class="tw:block ion-text-right tw:text-neutral-600">Pages</ion-text>
+            <ion-text class="tw:block ion-text-right tw:text-xl tw:font-semibold tw:leading-6">
+              {{ (cl.book.format == 'audiobook' ? (cl.book.pages / 3600) : cl.book.pages) | number }}
+            </ion-text>
+            <ion-text class="tw:block ion-text-right tw:text-neutral-600">
+              {{ cl.book.format == 'audiobook' ? 'Hours' : 'Pages' }}
+            </ion-text>
           </div>
 
           <div class="tw:w-0.5 tw:border-r tw:border-neutral-100"></div>
@@ -107,7 +110,13 @@
               <ion-icon slot="start" name="ellipse" color="success" class="tw:mr-3 tw:text-lg"></ion-icon>
               <ion-label>
                 <ion-text class="tw:font-semibold tw:text-base">
-                  Page {{ session.from_page }} to {{ session.to_page }}
+                  @if (session.book.format === 'audiobook') {
+                  {{ (session.from_page / 60 / 60) | number:'1.1-1' }} to {{ (session.to_page / 3600) | number:'1.1-1'
+                  }}
+                  hours
+                  } @else {
+                  Page: {{ session.from_page }} to {{ session.to_page }}
+                  }
                 </ion-text>
               </ion-label>
 

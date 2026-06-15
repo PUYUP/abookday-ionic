@@ -141,11 +141,11 @@ export const appReducer = createReducer(
       ...state,
       app: {
         ...state.app,
-        result: {
-          ...state.app?.result!,
-          todaySecondsRead: state.app?.result!.todaySecondsRead + result.seconds_read,
-          totalSecondsRead: state.app?.result!.totalSecondsRead + result.seconds_read,
-        }
+        result: state.app?.result ? {
+          ...state.app.result,
+          todaySecondsRead: state.app.result.todaySecondsRead + result.seconds_read,
+          totalSecondsRead: state.app.result.totalSecondsRead + result.seconds_read,
+        } : null
       }
     };
   }),
@@ -171,11 +171,11 @@ export const appReducer = createReducer(
       ...state,
       app: {
         ...state.app,
-        result: {
-          ...state.app?.result!,
-          todaySecondsRead: state.app?.result!.todaySecondsRead - current.seconds_read + result.seconds_read,
-          totalSecondsRead: state.app?.result!.totalSecondsRead - current.seconds_read + result.seconds_read,
-        }
+        result: state.app?.result ? {
+          ...state.app.result,
+          todaySecondsRead: state.app.result.todaySecondsRead - current.seconds_read + result.seconds_read,
+          totalSecondsRead: state.app.result.totalSecondsRead - current.seconds_read + result.seconds_read,
+        } : null
       }
     };
   }),
@@ -195,15 +195,15 @@ export const appReducer = createReducer(
   }),
 
 
-  // listen update book
-  on(BookActions.updateBookSuccess, (state, { result }) => {
+  // listen delete book
+  on(BookActions.deleteBookSuccess, (state, { id }) => {
     return {
       ...state,
       app: {
         ...state.app,
         result: {
           ...state.app?.result!,
-          totalBooksReading: state.app?.result!.totalBooksReading + 1
+          totalBooksReading: state.app?.result!.totalBooksReading - 1
         }
       }
     };
