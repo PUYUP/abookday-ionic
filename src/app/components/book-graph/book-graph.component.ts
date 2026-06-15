@@ -35,7 +35,7 @@ export class BookGraphComponent implements OnInit {
 
   placeholderLength: number = 6;
   filter: BookListFilter = {
-    limit: 5,
+    limit: 6,
     offset: 0,
   };
 

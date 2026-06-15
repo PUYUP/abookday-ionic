@@ -25,7 +25,8 @@
           </ion-menu-toggle>
 
           <ion-menu-toggle auto-hide="true">
-            <ion-item lines="none" button="true" detail="true" [routerLink]="['/u', user()?.id]">
+            <ion-item lines="none" button="true" detail="true"
+              [routerLink]="['/u', user()?.id ? user()?.id : 'profile']">
               <ion-icon slot="start" name="person-outline"></ion-icon>
               <ion-label>Profile</ion-label>
             </ion-item>

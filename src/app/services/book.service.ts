@@ -276,7 +276,7 @@ export class BookService {
      */
     async addBook(data: Book): Promise<Book | null> {
         const { id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags } = data;
-        const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+        const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
         await this.db.run(sql, [id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags]);
         const book = await this.getBookById(id);
 

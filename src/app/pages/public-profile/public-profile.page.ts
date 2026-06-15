@@ -1,7 +1,8 @@
 import { CommonModule, DecimalPipe, JsonPipe } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { SocialLogin } from '@capgo/capacitor-social-login';
 import { AlertButton, AlertInput, IonicModule } from '@ionic/angular';
 import { Actions } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
@@ -39,6 +40,7 @@ import groupByDate, { getInitials } from 'src/app/utils/helpers';
 export class PublicProfilePage implements OnInit {
 
   store = inject(Store);
+  router = inject(Router);
   route = inject(ActivatedRoute);
   supabaseService = inject(SupabaseService);
   actions$ = inject(Actions);
@@ -66,6 +68,8 @@ export class PublicProfilePage implements OnInit {
   // user detail
   isLoadingUser: WritableSignal<boolean> = signal(false);
   user: WritableSignal<any> = signal(null);
+  isLoggedIn: WritableSignal<boolean> = signal(false);
+  loginLoading: WritableSignal<boolean> = signal(false);
   showToolbarShadow: WritableSignal<boolean> = signal(false);
 
   // combine observable
@@ -191,6 +195,55 @@ export class PublicProfilePage implements OnInit {
     const values = event.detail.data?.values;
     if (!this.userId) return;
     this.store.dispatch(AppActions.updateProfile({ id: this.userId, payload: values }));
+  }
+
+  /**
+     * Login handler
+     */
+  async login() {
+    try {
+      const googleResult = await SocialLogin.login({
+        provider: 'google',
+        options: {}
+      });
+
+      if (googleResult && googleResult.result) {
+        const { result } = googleResult;
+        if (result.responseType === 'online') {
+          if (result.idToken) {
+            await this.handleSignInWithGoogle(result.idToken);
+          } else {
+            console.warn('Google online login returned without idToken');
+          }
+        } else {
+          console.log('Google offline login, server auth code:', (result as any).serverAuthCode);
+        }
+      }
+    } catch (error) {
+      console.error('googleResult', error);
+    }
+  }
+
+  /**
+   * Sign in with Supabase using Google idToken
+   */
+  async handleSignInWithGoogle(idToken: string) {
+    const { data, error } = await this.supabaseService.client.auth.signInWithIdToken({
+      provider: 'google',
+      token: idToken,
+    });
+
+    if (data && data.user) {
+      this.isLoggedIn.set(true);
+      this.loginLoading.set(false);
+
+      this.router.navigate(['/u', data.user.id], { replaceUrl: true });
+    }
+
+    if (error) {
+      console.error('error', error);
+      this.loginLoading.set(false);
+    }
   }
 
 }

@@ -1,17 +1,19 @@
-@if (userId == user()?.id) {
+@if (userId == user()?.id || userId === 'profile') {
 <ion-header [translucent]="true" class="ion-no-border">
   <ion-toolbar class="tw:bg-white">
     <ion-buttons class="button-menu tw:mt-3 tw:ml-3" slot="start">
       <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
     </ion-buttons>
 
-    <ion-title class="ion-text-center tw:mt-3">My Public Profile</ion-title>
+    <ion-title class="ion-text-center tw:mt-0 tw:absolute tw:left-0 tw:right-0">My Public Profile</ion-title>
 
+    @if (isLoggedIn() || userId == user()?.id) {
     <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
       <ion-button (click)="editProfile.present()" color="primary">
         <ion-icon slot="icon-only" name="pencil-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
     </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 }
@@ -22,8 +24,9 @@
   <div class="tw:p-10 tw:flex tw:justify-center">
     <ion-spinner></ion-spinner>
   </div>
-  } @else if (cl.profile.result) {
+  } @else if (cl.profile.result && cl.profile.result.data) {
   <!-- profile -->
+  @if (userId) {
   <div class="tw:bg-white tw:rounded-b-3xl tw:relative tw:z-10 tw:pb-5 tw:pt-3 tw:shadow-lg tw:shadow-neutral-200/50">
     <div class="tw:w-full tw:sm:w-8/12 tw:md:w-7/12 tw:lg:w-6/12 tw:xl:w-5/12 tw:mx-auto">
       <div class="tw:px-3 tw:pt-6 tw:pb-0">
@@ -75,7 +78,6 @@
     </div>
   </div>
 
-  @if (userId) {
   <div #graphWrapper class="tw:-mt-6">
     <!-- books graph list -->
     <app-public-book-graph></app-public-book-graph>
@@ -138,6 +140,19 @@
     }
   </div>
   }
+  } @else {
+  <div class="tw:block tw:text-center tw:pt-10 tw:px-10">
+    <ion-text class="ion-text-center tw:text-base">
+      Sign in with Google to share your reading journey to public.
+    </ion-text>
+  </div>
+
+  <div class="tw:flex tw:justify-center tw:mt-6">
+    <ion-button shape="round" (click)="login()">
+      <ion-icon slot="start" name="logo-google"></ion-icon>
+      <ion-text>Continue with Google</ion-text>
+    </ion-button>
+  </div>
   }
   }
 
