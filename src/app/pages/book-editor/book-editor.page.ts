@@ -57,10 +57,13 @@ export class BookEditorPage implements OnInit {
   public compactControl = new ColorPickerControl();
   bookId: string | null = this.route.snapshot.paramMap.get('bookId');
   bookFormats = BOOK_FORMAT_OPTIONS;
+  isPrivate: boolean = false;
 
   constructor() {
     this.actions$.pipe(takeUntilDestroyed()).subscribe(async (action: any) => {
       if (action.type === BookActions.loadBookByIdSuccess.type) {
+        this.isPrivate = action.result.private === 1;
+
         // fill the form
         this.form.patchValue({
           title: action.result.title,
@@ -102,6 +105,7 @@ export class BookEditorPage implements OnInit {
   async onSubmit() {
     let payload = {
       ...this.form.value,
+      private: this.isPrivate ? 1 : 0,
       // audiobook hours converted to seconds
       pages: this.form.value.format == 'audiobook' ? this.form.value.pages * 60 * 60 : this.form.value.pages,
     };

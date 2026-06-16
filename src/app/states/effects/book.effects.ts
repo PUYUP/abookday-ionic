@@ -506,6 +506,7 @@ export class BookEffects {
             .from('books')
             .select('*', { count: 'exact' })
             .eq('user_id', action.userId)
+            .eq('private', 0)
             .range(offset, offset + limit - 1)
             .order('created_at', { ascending: false })
         ).pipe(
@@ -562,6 +563,7 @@ export class BookEffects {
             .from('books')
             .select('*', { count: 'exact' })
             .eq('user_id', action.userId)
+            .eq('private', 0)
             .range(offset, offset + limit - 1)
             .order('created_at', { ascending: false })
         ).pipe(

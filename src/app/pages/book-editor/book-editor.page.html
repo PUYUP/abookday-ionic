@@ -6,7 +6,9 @@
       <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
     </ion-buttons>
 
-    <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
+    <ion-buttons class="button-menu tw:mt-3 tw:mr-3 tw:!flex tw:!items-center tw:gap-8" slot="end">
+      <ion-toggle labelPlacement="end" mode="ios" class="tw:mt-1" [(ngModel)]="isPrivate">Private</ion-toggle>
+
       <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid">
         <ion-icon slot="icon-only" name="checkmark-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
@@ -63,10 +65,8 @@
           <ion-item lines="none" class="tw:mb-2" [ngClass]="{'tw:hidden': !form.value.format}">
             <ion-icon slot="start" name="copy-outline"></ion-icon>
             <ion-input type="number" formControlName="pages" label-placement="stacked"
-              [label]="form.value.format == 'audiobook' ? 'Duration (hours)*' : 'Total Pages*'"
-              placeholder="Enter value here"
-              [helperText]="form.value.format == 'audiobook' ? 'Value like 7 or 7.5' : ''"
-              errorText="Can't empty"></ion-input>
+              [label]="form.value.format == 'audiobook' ? 'Duration (hours, ex: 6 or 6.5)*' : 'Total Pages*'"
+              placeholder="Enter value here"></ion-input>
           </ion-item>
 
           <ion-item lines="none" class="tw:mb-2">
