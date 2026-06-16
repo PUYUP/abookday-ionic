@@ -11,8 +11,8 @@
     </ion-title>
 
     <ion-buttons class="button-menu tw:mt-3 tw:mr-3 tw:relative tw:z-20" slot="end">
-      <ion-button color="primary" (click)="hashtagEditor.present()">
-        <ion-icon slot="icon-only" name="pencil-outline" class="tw:!text-3xl"></ion-icon>
+      <ion-button color="primary" (click)="hashtagTools.present()">
+        <ion-icon slot="icon-only" name="settings-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -44,7 +44,7 @@
 
           <ion-label>
             <ion-text class="tw:font-semibold">{{ book.title }}</ion-text>
-            <p class="tw:text-sm tw:text-neutral-500">
+            <p class="tw:text-sm tw:text-neutral-500 tw:!mt-1">
               @if (book.last_read_page) {
               @if (book.format == 'audiobook') {
               {{ (book.last_read_page / 60 / 60) | number:'1.1-1' }} of {{ (book.pages / 3600) | number:'1.1-1' }}
@@ -76,4 +76,6 @@
   </div>
 
   <ion-alert #hashtagEditor header="Edit Hashtag" [inputs]="inputs" [buttons]="buttons"></ion-alert>
+  <ion-action-sheet #hashtagTools trigger="open-action-sheet" header="Actions"
+    [buttons]="actionSheetButtons"></ion-action-sheet>
 </ion-content>

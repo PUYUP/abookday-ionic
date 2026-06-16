@@ -427,6 +427,49 @@ export class BookEffects {
   }, { dispatch: false });
 
 
+  // ---------
+  // delete hashtag
+  // ---------
+  deleteHashtag$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.deleteHashtagById),
+      mergeMap((action) => {
+        return from(this.hashtagService.deleteHashtag(action.id)).pipe(
+          map(() => BookActions.deleteHashtagByIdSuccess({ id: action.id })),
+          catchError((error) => of(BookActions.deleteHashtagByIdFailure({ error })))
+        )
+      })
+    )
+  });
+
+  deleteHashtagSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.deleteHashtagByIdSuccess),
+      tap(async (action) => {
+        console.log('Delete hashtag success:', action.id);
+
+        const { connected } = await Network.getStatus();
+        const user = await this.supabaseService.getUser();
+
+        if (user && connected) {
+          try {
+            await this.backupService.syncAll();
+          } catch { /* error sudah di-emit lewat progress$ */ }
+        }
+      })
+    )
+  }, { dispatch: false });
+
+  deleteHashtagFailure$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BookActions.deleteHashtagByIdFailure),
+      tap((action) => {
+        console.log('Delete hashtag failure:', { error: action.error });
+      })
+    )
+  }, { dispatch: false });
+
+
   // -------------------------------------------------
   // PUBLIC
   // -------------------------------------------------

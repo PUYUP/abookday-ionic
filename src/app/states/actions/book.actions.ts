@@ -49,6 +49,10 @@ export const BookActions = createActionGroup({
     'Update Hashtag By Id Success': props<{ result: Hashtag | null }>(),
     'Update Hashtag By Id Failure': props<{ error: unknown }>(),
 
+    'Delete Hashtag By Id': props<{ id: string }>(),
+    'Delete Hashtag By Id Success': props<{ id: string }>(),
+    'Delete Hashtag By Id Failure': props<{ error: unknown }>(),
+
     // for public profile
     'Public Load Books': props<{ userId: string; params: BookListFilter }>(),
     'Public Load Books Success': props<{ result: BookListResponse }>(),

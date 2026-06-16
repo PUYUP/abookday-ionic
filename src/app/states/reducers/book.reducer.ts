@@ -96,6 +96,12 @@ export interface BookState extends EntityState<Book> {
     error: unknown;
   }
 
+  deleteHashtag: {
+    result: string;
+    loading: boolean;
+    error: unknown;
+  }
+
   publicBooks: {
     result: BookListResponse;
     loading: boolean;
@@ -175,6 +181,12 @@ export const initialState: BookState = adapter.getInitialState({
 
   updateHashtag: {
     result: null,
+    loading: false,
+    error: null,
+  },
+
+  deleteHashtag: {
+    result: '',
     loading: false,
     error: null,
   },
@@ -721,6 +733,57 @@ export const bookReducer = createReducer(
       ...state,
       updateHashtag: {
         ...state.updateHashtag,
+        loading: false,
+        error: error,
+      }
+    }
+  }),
+
+
+  // ---------
+  // delete hashtag
+  // ---------
+  on(BookActions.deleteHashtagById, (state) => {
+    return {
+      ...state,
+      deleteHashtag: {
+        ...state.deleteHashtag,
+        loading: true,
+        error: null,
+      }
+    }
+  }),
+  on(BookActions.deleteHashtagByIdSuccess, (state, { id }) => {
+    const currentResults = state.hashtags?.result?.results ?? [];
+    const hashtagIndex = currentResults.findIndex(o => o.id === id);
+    const updatedResults = hashtagIndex === -1
+      ? currentResults
+      : [
+        ...currentResults.slice(0, hashtagIndex),
+        ...currentResults.slice(hashtagIndex + 1),
+      ];
+
+    return {
+      ...state,
+      deleteHashtag: {
+        ...state.deleteHashtag,
+        loading: false,
+        result: id,
+      },
+      hashtags: {
+        ...state.hashtags,
+        result: {
+          ...state.hashtags?.result,
+          results: updatedResults,
+        }
+      }
+    }
+  }),
+  on(BookActions.deleteHashtagByIdFailure, (state, { error }) => {
+    return {
+      ...state,
+      deleteHashtag: {
+        ...state.deleteHashtag,
         loading: false,
         error: error,
       }

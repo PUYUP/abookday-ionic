@@ -1,8 +1,8 @@
 import { AsyncPipe, CommonModule, DecimalPipe } from '@angular/common';
-import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { AlertButton, AlertInput, IonicModule } from '@ionic/angular';
+import { AlertButton, AlertController, AlertInput, IonActionSheet, IonAlert, IonicModule, NavController } from '@ionic/angular';
 import { Actions } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -31,9 +31,14 @@ import { getInitials } from 'src/app/utils/helpers';
 })
 export class HashtagDetailPage implements OnInit {
 
+  @ViewChild('hashtagEditor') hashtagEditor!: IonAlert;
+  @ViewChild('hashtagTools') hashtagTools!: IonActionSheet;
+
   private route = inject(ActivatedRoute);
   private store = inject(Store);
   private actions$ = inject(Actions);
+  private alertCtrl = inject(AlertController);
+  private navCtrl = inject(NavController);
 
   slug: string | null = this.route.snapshot.paramMap.get('slug');
   name: string | null = this.route.snapshot.queryParamMap.get('name');
@@ -75,7 +80,51 @@ export class HashtagDetailPage implements OnInit {
         this.store.dispatch(BookActions.updateHashtagById({ id: this.hashtagId!, name: data.name }));
       }
     }
-  ]
+  ];
+
+  public actionSheetButtons = [
+    {
+      text: 'Edit',
+      icon: 'pencil-outline',
+      data: { action: 'edit' },
+      handler: () => {
+        this.hashtagEditor.present();
+      }
+    },
+    {
+      text: 'Delete',
+      icon: 'trash-outline',
+      role: 'destructive',
+      data: { action: 'delete' },
+      handler: () => {
+        this.alertCtrl.create({
+          header: 'Delete Hashtag',
+          message: 'Are you sure you want to delete this hashtag?',
+          buttons: [
+            {
+              text: 'Cancel',
+              role: 'cancel',
+            },
+            {
+              text: 'Delete',
+              handler: () => {
+                this.store.dispatch(BookActions.deleteHashtagById({ id: this.hashtagId! }));
+                this.navCtrl.back();
+              }
+            }
+          ]
+        }).then(alert => alert.present());
+      }
+    },
+    {
+      text: 'Cancel',
+      role: 'cancel',
+      icon: 'close-outline',
+      data: {
+        action: 'cancel',
+      },
+    },
+  ];
 
   constructor() {
     this.books$ = this.store.pipe(select(selectBooksByHashtags));
