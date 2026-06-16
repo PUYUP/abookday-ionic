@@ -122,8 +122,19 @@ export class BookEffects {
   deleteBookSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BookActions.deleteBookSuccess),
-      tap((action) => {
+      tap(async (action) => {
         console.log('Delete book success:', action.id);
+
+        const { connected } = await Network.getStatus();
+        const user = await this.supabaseService.getUser();
+
+        if (user && connected) {
+          try {
+            await this.supabaseService.client.from('books')
+              .delete().eq('id', action.id)
+              .eq('user_id', user.id);
+          } catch { /* error sudah di-emit lewat progress$ */ }
+        }
       })
     )
   }, { dispatch: false });
@@ -455,6 +466,13 @@ export class BookEffects {
           try {
             await this.backupService.syncAll();
           } catch { /* error sudah di-emit lewat progress$ */ }
+
+          try {
+            await this.supabaseService.client.from('hashtags')
+              .delete()
+              .eq('id', action.id)
+              .eq('user_id', user.id);
+          } catch { /* error sudah di-emit lewat progress$ */ }
         }
       })
     )
@@ -463,7 +481,7 @@ export class BookEffects {
   deleteHashtagFailure$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BookActions.deleteHashtagByIdFailure),
-      tap((action) => {
+      tap(async (action) => {
         console.log('Delete hashtag failure:', { error: action.error });
       })
     )

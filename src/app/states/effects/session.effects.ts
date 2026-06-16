@@ -169,8 +169,19 @@ export class SessionEffects {
   deleteSessionSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SessionActions.deleteSessionSuccess),
-      tap((action) => {
+      tap(async (action) => {
         console.log('Delete session success:', action.id);
+
+        const { connected } = await Network.getStatus();
+        const user = await this.supabaseService.getUser();
+
+        if (user && connected) {
+          try {
+            await this.supabaseService.client.from('sessions')
+              .delete().eq('id', action.id)
+              .eq('user_id', user.id);
+          } catch { /* error sudah di-emit lewat progress$ */ }
+        }
       })
     )
   }, { dispatch: false });
