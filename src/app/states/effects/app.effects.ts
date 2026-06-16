@@ -6,6 +6,7 @@ import { AppActions } from '../actions/app.actions';
 import { SupabaseService } from 'src/app/services/supabase.service';
 import { BackupService } from 'src/app/services/backup.service';
 import { Network } from '@capacitor/network';
+import { Toast } from '@capacitor/toast';
 
 @Injectable()
 export class AppEffects {
@@ -198,8 +199,20 @@ export class AppEffects {
   updateProfileFailure$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(AppActions.updateProfileFailure),
-      tap((action) => {
+      tap(async (action: any) => {
         console.log('Update profile failure:', action.error);
+        const code = action.error.code;
+        if (code === '23505') {
+          await Toast.show({
+            text: 'Username already taken',
+            duration: 'short',
+          });
+        } else {
+          await Toast.show({
+            text: 'Failed to update profile',
+            duration: 'short',
+          });
+        }
       })
     )
   }, { dispatch: false });

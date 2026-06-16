@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-import { AlertController, IonicModule, NavController } from '@ionic/angular';
+import { Router, RouterModule } from '@angular/router';
+import { AlertController, IonicModule, LoadingController, NavController } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
 import { combineLatest, map } from 'rxjs';
 import { EntityUpgradeStatements } from 'src/app/db/upgrades/entity.upgrade.statements';
@@ -32,6 +32,8 @@ export class SettingsPage implements OnInit {
   sqlService = inject(SQLiteService);
   alertCtrl = inject(AlertController);
   storageService = inject(StorageService);
+  router = inject(Router);
+  loadingCtrl = inject(LoadingController);
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   form: FormGroup = new FormGroup({
@@ -83,30 +85,60 @@ export class SettingsPage implements OnInit {
       message: 'Are you sure you want to reset database?',
       buttons: [
         { text: 'Cancel', role: 'cancel' },
-        {
-          text: 'Reset',
-          handler: async () => {
-            try {
-              const entity = new EntityUpgradeStatements();
-
-              // 1. Reset database — drop semua tabel + migration ulang
-              const freshDb = await this.sqlService.resetDatabase('abookday_db', {
-                database: 'abookday_db',
-                upgrade: entity.userUpgrades,
-              });
-
-              // 2. Serahkan koneksi baru ke semua service
-              await this.storageService.reinitializeServices(freshDb);
-
-              console.log('[resetDB] done');
-            } catch (e) {
-              console.error('[resetDB] error:', e);
-            }
-          }
-        },
+        { text: 'Reset', role: 'confirm' },
       ],
     });
+
     await alert.present();
+    const { role } = await alert.onDidDismiss();
+
+    if (role !== 'confirm') return;
+
+    // Tampilkan loading dulu agar user tahu proses sedang berjalan
+    const loading = await this.loadingCtrl.create({ message: 'Resetting database...' });
+    await loading.present();
+
+    try {
+      const entity = new EntityUpgradeStatements();
+
+      const freshDb = await this.sqlService.resetDatabase('abookday_db', {
+        database: 'abookday_db',
+        upgrade: entity.userUpgrades,
+      });
+
+      await this.storageService.reinitializeServices(freshDb);
+      console.log('[resetDB] done');
+
+      await loading.dismiss();
+
+      const successAlert = await this.alertCtrl.create({
+        header: 'Reset Database',
+        message: 'Database has been reset successfully. You can restore your database from cloud backup if you have one.',
+        buttons: [{
+          text: 'OK',
+          handler: () => {
+            setTimeout(() => {
+              this.navCtrl.navigateRoot('/tabs/tab1', {
+                queryParams: { refresh: Date.now() },
+              });
+            }, 800);
+          }
+        }],
+      });
+
+      await successAlert.present();
+
+    } catch (e) {
+      await loading.dismiss();
+      console.error('[resetDB] error:', e);
+
+      const errorAlert = await this.alertCtrl.create({
+        header: 'Error',
+        message: 'Failed to reset database. Please try again.',
+        buttons: ['OK'],
+      });
+      await errorAlert.present();
+    }
   }
 
 }

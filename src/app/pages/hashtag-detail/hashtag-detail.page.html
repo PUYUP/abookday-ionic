@@ -30,44 +30,43 @@
       <ion-list lines="full">
         @for (book of books.result.results; track book.id; let last = $last) {
         <ion-item button="true" [lines]="last ? 'none' : 'full'" [routerLink]="['/archive', book.id]">
-          <div class="tw:flex tw:py-2 tw:gap-3 tw:items-center tw:w-full">
-            <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]"
-              [style.background-color]="book.progress_bar_color">
-              @if (book.cover) {
-              <ion-img [src]="book.cover_url" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
-              } @else {
-              <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
-                [style.color]="book.progress_bar_color | getTextColor">
-                {{ getInitial(book.title) }}
-              </div>
-              }
-            </div>
-            <div class="tw:block tw:flex-1 tw:flex tw:flex-col">
-              <ion-text class="tw:text-base tw:leading-6">{{ book.title }}</ion-text>
-              <ion-text class="tw:text-sm tw:text-neutral-500">
-                @if (book.last_read_page) {
-                @if (book.format == 'audiobook') {
-                {{ (book.last_read_page / 60 / 60) | number:'1.1-1' }} of {{ (book.pages / 3600) | number:'1.1-1' }}
-                hours
-                } @else {
-                Page: {{ book.last_read_page ? book.last_read_page + ' of ' + book.pages : 'Unread' }}
-                }
-                } @else {
-                @if (book.format == 'audiobook') {
-                {{ (book.pages / 3600) | number:'1.1-1' }} hours
-                } @else {
-                {{ book.pages }} pages
-                }
-                }
-              </ion-text>
-            </div>
-
-            @if (book.progress) {
-            <ion-badge class="tw:shadow-md">{{ book.progress | floor:1 | number:'1.1-1' }}%</ion-badge>
+          <ion-thumbnail slot="start" class="tw:relative tw:h-auto tw:w-12 tw:aspect-[1/1.4] tw:shadow-sm"
+            [style.background-color]="book.progress_bar_color">
+            @if (book.cover) {
+            <ion-img [src]="book.cover_url" class="cover tw:object-cover tw:h-full tw:w-full"></ion-img>
             } @else {
-            <ion-badge color="light" class="tw:shadow-md">Unread</ion-badge>
+            <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
+              [style.color]="book.progress_bar_color | getTextColor">
+              {{ getInitial(book.title) }}
+            </div>
             }
-          </div>
+          </ion-thumbnail>
+
+          <ion-label>
+            <ion-text class="tw:font-semibold">{{ book.title }}</ion-text>
+            <p class="tw:text-sm tw:text-neutral-500">
+              @if (book.last_read_page) {
+              @if (book.format == 'audiobook') {
+              {{ (book.last_read_page / 60 / 60) | number:'1.1-1' }} of {{ (book.pages / 3600) | number:'1.1-1' }}
+              hours
+              } @else {
+              Page: {{ book.last_read_page ? book.last_read_page + ' of ' + book.pages : 'Unread' }}
+              }
+              } @else {
+              @if (book.format == 'audiobook') {
+              {{ (book.pages / 3600) | number:'1.1-1' }} hours
+              } @else {
+              {{ book.pages }} pages
+              }
+              }
+            </p>
+          </ion-label>
+
+          @if (book.progress) {
+          <ion-badge class="tw:shadow-md">{{ book.progress | floor:1 | number:'1.1-1' }}%</ion-badge>
+          } @else {
+          <ion-badge color="light" class="tw:shadow-md">Unread</ion-badge>
+          }
         </ion-item>
         }
       </ion-list>

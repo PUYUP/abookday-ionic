@@ -157,6 +157,11 @@ export class PublicProfilePage implements OnInit {
 
         this.user.set(action.result.data);
       }
+
+      // update profile success
+      if (action.type === AppActions.updateProfileSuccess.type) {
+
+      }
     });
   }
 

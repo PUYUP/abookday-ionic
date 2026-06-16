@@ -94,7 +94,7 @@ export const appReducer = createReducer(
 
   // update profile
   on(AppActions.updateProfile, (state) => {
-    return { ...state, profile: { ...state.profile, loading: true } };
+    return { ...state, profile: { ...state.profile, loading: false } };
   }),
   on(AppActions.updateProfileSuccess, (state, { result }) => {
     return { ...state, profile: { ...state.profile, result, loading: false, error: null } };
