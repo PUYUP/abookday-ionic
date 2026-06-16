@@ -21,6 +21,7 @@ import { selectProfile, selectPublicStats } from 'src/app/states/selectors/app.s
 import { selectPublicBooks, selectPublicGraph } from 'src/app/states/selectors/book.selectors';
 import { selectPublicSessions } from 'src/app/states/selectors/session.selectors';
 import groupByDate, { getInitials } from 'src/app/utils/helpers';
+import { Share } from '@capacitor/share';
 
 @Component({
   selector: 'app-public-profile',
@@ -246,6 +247,23 @@ export class PublicProfilePage implements OnInit {
       console.error('error', error);
       this.loginLoading.set(false);
     }
+  }
+
+  /**
+   * Share profile
+   */
+  async shareProfile() {
+    const user = this.user();
+    if (!user || !this.userId) return;
+    const title = `${user.display_name}'s profile on A Book Day`;
+    const url = `${window.location.origin}/u/${this.userId}`;
+
+    await Share.share({
+      title,
+      text: `${user.display_name}'s profile on A Book Day - ${url}`,
+      url,
+    });
+
   }
 
 }
