@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { SQLiteService } from './sqlite.service';
 import { StorageService } from './storage.service';
+import { claimDatabase } from './pwa.service';
 import { Toast } from '@capacitor/toast';
 
 @Injectable()
@@ -17,6 +18,7 @@ export class InitializeAppService {
     }
 
     async initializeApp() {
+        await claimDatabase();
         await this.sqliteService.initializePlugin().then(async (ret) => {
             this.platform = this.sqliteService.platform;
             try {

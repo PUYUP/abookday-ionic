@@ -1,6 +1,6 @@
 import { capSQLiteSet } from '@capacitor-community/sqlite';
 
-export type SyncedTable = 'books' | 'sessions' | 'hashtags' | 'book_hashtags';
+export type SyncedTable = 'books' | 'sessions' | 'hashtags' | 'book_hashtags' | 'notes';
 
 /**
  * Remembers a deleted row until the deletion has reached the server.

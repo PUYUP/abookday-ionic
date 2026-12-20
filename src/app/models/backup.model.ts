@@ -11,8 +11,5 @@ export interface TableSyncState {
   errorMsg?: string;
 }
 
-export interface DataCounts {
-  books: number;
-  sessions: number;
-  configs: number;
-}
+/** Number of rows per table */
+export type DataCounts = Record<string, number>;

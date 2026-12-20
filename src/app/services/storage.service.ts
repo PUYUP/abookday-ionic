@@ -6,6 +6,7 @@ import { BookService } from './book.service';
 import { SessionService } from './session.service';
 import { AppService } from './app.service';
 import { BackupService } from './backup.service';
+import { NoteService } from './note.service';
 import { HashtagService } from './hashtags.service';
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 
@@ -24,6 +25,7 @@ export class StorageService {
         private sessionService: SessionService,
         private backupService: BackupService,
         private appService: AppService,
+        private noteService: NoteService,
 
     ) {
         this.versionUpgrades = this.entityUpdStmts.userUpgrades;
@@ -61,5 +63,6 @@ export class StorageService {
         this.sessionService.setDatabase(db);
         this.backupService.setDatabase(db);
         this.appService.setDatabase(db);
+        this.noteService.setDatabase(db);
     }
 }

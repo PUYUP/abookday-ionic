@@ -308,15 +308,16 @@ export class BookService {
     }
 
     /**
-     * Delete book by id, including its sessions (sessions has no FK to books)
+     * Delete book by id, including its sessions and notes (they have no FK to books)
      * 
      * @param id string
      * @returns Promise<void>
      */
     async deleteBookById(id: string): Promise<void> {
-        // executeSet runs both deletes in a single transaction
+        // executeSet runs everything in a single transaction
         await this.db.executeSet([
             { statement: `DELETE FROM sessions WHERE book_id = ?`, values: [id] },
+            { statement: `DELETE FROM notes WHERE book_id = ?`, values: [id] },
             { statement: `DELETE FROM books WHERE id = ?`, values: [id] },
             recordDeletion('books', id),
         ]);

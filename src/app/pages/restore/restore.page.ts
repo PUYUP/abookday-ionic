@@ -43,6 +43,7 @@ export class RestorePage implements OnInit, OnDestroy {
     { table: 'configs', label: 'Configs', icon: 'settings-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'hashtags', label: 'Hashtags', icon: 'pricetag-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'book_hashtags', label: 'Book Hashtags', icon: 'pricetags-outline', total: 0, synced: 0, status: 'idle' },
+    { table: 'notes', label: 'Notes', icon: 'chatbox-ellipses-outline', total: 0, synced: 0, status: 'idle' },
   ]);
 
   private sub?: Subscription;
@@ -87,14 +88,14 @@ export class RestorePage implements OnInit, OnDestroy {
   private async loadCounts() {
     const [local, server] = await Promise.all([
       this.backupService.getUnsyncedCounts(),
-      this.backupService.getServerCounts().catch(() => ({ books: 0, sessions: 0, configs: 0 })),
+      this.backupService.getServerCounts().catch((): DataCounts => ({})),
     ]);
     this.localCounts.set(local);
     this.serverCounts.set(server);
 
     this.tables.update(ts => ts.map(t => ({
       ...t,
-      total: server[t.table as keyof DataCounts] ?? 0,
+      total: server[t.table] ?? 0,
     })));
   }
 
@@ -105,7 +106,7 @@ export class RestorePage implements OnInit, OnDestroy {
       this.serverCounts.set(server);
       this.tables.update(ts => ts.map(t => ({
         ...t,
-        total: server[t.table as keyof DataCounts] ?? 0,
+        total: server[t.table] ?? 0,
       })));
     } catch (e: any) {
       await Toast.show({ text: e.message, duration: 'short' });

@@ -39,6 +39,7 @@ export class BackupPage implements OnInit {
     { table: 'configs', label: 'Configs', icon: 'settings-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'hashtags', label: 'Hashtags', icon: 'pricetag-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'book_hashtags', label: 'Book Hashtags', icon: 'pricetags-outline', total: 0, synced: 0, status: 'idle' },
+    { table: 'notes', label: 'Notes', icon: 'chatbox-ellipses-outline', total: 0, synced: 0, status: 'idle' },
   ]);
 
   isSyncing = signal(false);
@@ -64,7 +65,7 @@ export class BackupPage implements OnInit {
     }
 
     const counts = await this.backupService.getUnsyncedCounts();
-    this.tables.update(ts => ts.map(t => ({ ...t, total: counts[t.table as keyof typeof counts] ?? 0 })));
+    this.tables.update(ts => ts.map(t => ({ ...t, total: counts[t.table] ?? 0 })));
   }
 
   ionViewDidEnter() {

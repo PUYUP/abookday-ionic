@@ -7,10 +7,11 @@ import { SupabaseService } from './supabase.service';
 
 /** Minimal in-memory stand-in for the Supabase client. Returns at most `maxRows` per request. */
 class FakeServer {
-  tables: Record<string, any[]> = { books: [], sessions: [], configs: [], hashtags: [], book_hashtags: [] };
+  tables: Record<string, any[]> = { books: [], sessions: [], configs: [], hashtags: [], book_hashtags: [], notes: [] };
   uploads: string[] = [];
   failUpload = false;
   failTable = '';
+  missingTable = '';
   maxRows = 2;
   beforeUpsert: (table: string, rows: any[]) => void | Promise<void> = () => undefined;
 
@@ -47,6 +48,7 @@ class FakeServer {
       in: (col: string, values: unknown[]) => { filters.push(r => values.includes(r[col])); return query; },
       range: (from: number, to: number) => { range = [from, to]; return query; },
       upsert: async (rows: any[]) => {
+        if (table === this.missingTable) return { error: { code: 'PGRST205', message: 'missing' } };
         await this.beforeUpsert(table, rows);
         const id = table === 'configs' ? 'key' : 'id';
         for (const row of rows) {
@@ -58,7 +60,9 @@ class FakeServer {
       then: (resolve: any, reject: any) => {
         const matches = (r: any) => filters.every(f => f(r));
         let result: any;
-        if (table === this.failTable) {
+        if (table === this.missingTable) {
+          result = { data: null, error: { code: 'PGRST205', message: 'missing' } };
+        } else if (table === this.failTable) {
           result = { data: null, error: { message: 'server error' } };
         } else if (remove) {
           this.tables[table] = this.tables[table].filter(r => !matches(r));
@@ -282,5 +286,43 @@ describe('BackupService', () => {
     addBook('local');
     await backup.restoreAll();
     expect(rows(`SELECT id FROM books`)).toEqual([['local']]);
+  });
+
+  const addNote = (id: string, book_id: string) => db.run(
+    `INSERT INTO notes (id, book_id, text, created_at, updated_at) VALUES (?, ?, ?, '2026-01-01', '2026-01-01')`, [id, book_id, id]
+  );
+
+  it('backs up and restores notes, and deletes them with their book', async () => {
+    addBook('b1');
+    addBook('b2');
+    addNote('n1', 'b1');
+    addNote('n2', 'b2');
+    await backup.syncAll();
+    expect(onServer('notes')).toEqual(['n1', 'n2']);
+
+    db.run(`DELETE FROM notes WHERE book_id = 'b2'; DELETE FROM books WHERE id = 'b2'; INSERT INTO deletions VALUES ('books', 'b2');`);
+    await backup.syncAll();
+    expect(onServer('notes')).toEqual(['n1']);
+
+    db.run('DELETE FROM notes');
+    await backup.restoreAll();
+    expect(rows('SELECT id FROM notes')).toEqual([['n1']]);
+  });
+
+  it('keeps notes on the device while the server has no table for them', async () => {
+    server.missingTable = 'notes';
+    addBook('b1');
+    addNote('n1', 'b1');
+    db.run(`INSERT INTO deletions VALUES ('books', 'old')`);
+    await backup.syncAll();
+    expect(onServer('books')).toEqual(['b1']);
+    expect(rows('SELECT COUNT(*) FROM notes WHERE synced_at IS NULL')).toEqual([[1]]);
+
+    await backup.restoreAll();
+    expect(rows('SELECT id FROM notes')).toEqual([['n1']]);
+
+    server.missingTable = '';
+    await backup.syncAll();
+    expect(onServer('notes')).toEqual(['n1']);
   });
 });

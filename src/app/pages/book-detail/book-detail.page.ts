@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SessionActions } from 'src/app/states/actions/session.actions';
 import { selectAllSessionsByBookId } from 'src/app/states/selectors/session.selectors';
 import groupByDate, { getInitials } from 'src/app/utils/helpers';
+import { NotesListComponent } from 'src/app/components/notes/notes-list.component';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { format } from 'date-fns';
 import { toLocalDate } from 'src/app/utils/dates';
@@ -31,6 +32,7 @@ Chart.register(...registerables);
     RouterModule,
     FloorPipe,
     GetTextColorPipe,
+    NotesListComponent,
   ]
 })
 export class BookDetailPage implements OnInit {

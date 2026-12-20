@@ -8,6 +8,7 @@ import { AppService } from '../services/app.service';
 import { BackupService } from '../services/backup.service';
 import { BookService } from '../services/book.service';
 import { HashtagService } from '../services/hashtags.service';
+import { NoteService } from '../services/note.service';
 import { SessionService } from '../services/session.service';
 import { SQLiteService } from '../services/sqlite.service';
 import { StorageService } from '../services/storage.service';
@@ -32,6 +33,7 @@ export const appTestingProviders = () => [
     provide: BackupService,
     useValue: { progress$: new Subject(), autoSync: async () => undefined, getUnsyncedCounts: counts, getServerCounts: counts },
   },
+  { provide: NoteService, useValue: { list: async () => [] } },
   ...[AppService, BookService, HashtagService, SessionService, SQLiteService, StorageService]
     .map(service => ({ provide: service, useValue: {} })),
 ];

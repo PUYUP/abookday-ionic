@@ -3,7 +3,7 @@ import { BookGPTResponse } from '../models/book.models';
 import { findExactMatch, prepareVoiceSession } from './voice-session';
 
 const info = (changes: Partial<BookGPTResponse>): BookGPTResponse =>
-  ({ title: 'Laskar Pelangi', from_page: null, to_page: null, pages_read: null, reading_time_minutes: 20, ...changes });
+  ({ title: 'Laskar Pelangi', from_page: null, to_page: null, pages_read: null, note: null, reading_time_minutes: 20, ...changes });
 const book = (title: string, changes: Partial<Book> = {}) =>
   ({ id: title, title, pages: 300, last_read_page: 0, ...changes } as Book);
 

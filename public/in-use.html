@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>A Book Day</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.5 system-ui, sans-serif; color: #404040; text-align: center }
+    main { padding: 24px; max-width: 360px }
+    img { width: 72px }
+    button { font: inherit; font-weight: 600; color: #fff; background: #f05c53; border: 0; border-radius: 24px; padding: 12px 28px; cursor: pointer }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon-192.png" alt="">
+    <h1>Open in another window</h1>
+    <p>A Book Day is already open in another tab or window. Using one at a time keeps your reading data safe.</p>
+    <button type="button">Use it here</button>
+  </main>
+  <script>
+    document.querySelector('button').addEventListener('click', function () {
+      sessionStorage.setItem('takeover', '1');
+      location.replace(sessionStorage.getItem('returnTo') || '/');
+    });
+  </script>
+</body>
+</html>

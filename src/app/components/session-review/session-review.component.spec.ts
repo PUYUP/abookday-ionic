@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 import { Book } from 'src/app/db/models/book.model';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { SessionActions } from 'src/app/states/actions/session.actions';
+import { NoteService } from 'src/app/services/note.service';
 import { BookCatalogService } from 'src/app/services/book-catalog.service';
 import { appTestingProviders } from 'src/app/testing/providers';
 import { SessionReviewComponent } from './session-review.component';
@@ -22,7 +23,7 @@ describe('SessionReviewComponent', () => {
 
   const open = (title: string, transcript: string, books: Book[], similarCount: number, changes = {}) => {
     Object.assign(component, {
-      info: { title, from_page: 11, to_page: 15, reading_time_minutes: 20, pages_read: null, ...changes }, transcript, books, similarCount,
+      info: { title, from_page: 11, to_page: 15, reading_time_minutes: 20, pages_read: null, note: null, ...changes }, transcript, books, similarCount,
     });
     fixture.detectChanges();
   };
@@ -96,6 +97,21 @@ describe('SessionReviewComponent', () => {
     component.useFoundBook({ title: 'Laskar Pelangi', author: 'Andrea Hirata', year: 2005, pages: 529, cover_id: 7 });
     await component.save();
     expect(sent[0].payload).toEqual(jasmine.objectContaining({ author: 'Andrea Hirata', pages: 529, cover: 'cover-key' }));
+    expect(saved).toBe(1);
+  });
+
+  it('saves what was said about the book as a note of the session', async () => {
+    const add = jasmine.createSpy('add').and.resolveTo({});
+    Object.assign(TestBed.inject(NoteService), { add });
+    open('Laskar Pelangi', 'x', [laskar], 1, { note: { kind: 'quote', text: 'Bermimpilah' } });
+    await component.save();
+    expect(add).toHaveBeenCalledOnceWith({ book_id: 'b1', session_id: sent[0].payload.id, kind: 'quote', text: 'Bermimpilah', page: 15 });
+  });
+
+  it('does not ask to save the session again when only the note fails', async () => {
+    Object.assign(TestBed.inject(NoteService), { add: async () => { throw new Error('x'); } });
+    open('Laskar Pelangi', 'x', [laskar], 1, { note: { kind: 'note', text: 'Bagus' } });
+    await component.save();
     expect(saved).toBe(1);
   });
 });

@@ -1,4 +1,5 @@
 import { Book } from "../db/models/book.model";
+import { NoteKind } from "./note.model";
 
 export interface BookStats {
     id: string;
@@ -47,6 +48,7 @@ export interface BookGPTResponse {
     from_page: number | null;
     to_page: number | null;
     pages_read: number | null;
+    note: { kind: NoteKind; text: string } | null;
 }
 
 export const BOOK_FORMATS = [

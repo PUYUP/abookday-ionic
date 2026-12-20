@@ -1,0 +1,51 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title class="tw:!font-extrabold">{{ note ? 'Edit' : 'Add' }} {{ kind }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancelled.emit()" aria-label="Close">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-segment [(ngModel)]="kind" class="tw:mb-3">
+    <ion-segment-button value="note"><ion-label>My thought</ion-label></ion-segment-button>
+    <ion-segment-button value="quote"><ion-label>Quote</ion-label></ion-segment-button>
+  </ion-segment>
+
+  <ion-item lines="full">
+    <ion-textarea [(ngModel)]="text" [autoGrow]="true" rows="5" autocapitalize="sentences" labelPlacement="stacked"
+      [label]="kind === 'quote' ? 'Passage from the book' : 'What do you want to remember?'"></ion-textarea>
+  </ion-item>
+
+  @if (hearing()) {
+  <p class="tw:px-4 tw:italic tw:text-neutral-500">{{ hearing() }}</p>
+  }
+
+  @if (canDictate) {
+  <div class="tw:flex tw:justify-center tw:py-3">
+    <ion-button [color]="dictating() ? 'danger' : 'light'" shape="round" (click)="toggleDictation()">
+      <ion-icon slot="start" [name]="dictating() ? 'stop' : 'mic'"></ion-icon>
+      {{ dictating() ? 'Stop' : 'Speak instead' }}
+    </ion-button>
+  </div>
+  }
+
+  <ion-item lines="full">
+    <ion-input [(ngModel)]="page" type="number" inputmode="numeric" min="1" label="Page (optional)"
+      labelPlacement="stacked"></ion-input>
+  </ion-item>
+</ion-content>
+
+<ion-footer class="ion-no-border ion-padding">
+  @if (failed()) {
+  <ion-text color="danger" role="alert" class="tw:block tw:mb-2 tw:text-center">
+    {{ speech.errorMessage() || 'Something went wrong. Please try again.' }}
+  </ion-text>
+  }
+  <ion-button expand="block" shape="round" [disabled]="saving() || (!text.trim() && !hearing())" (click)="save()">
+    Save
+  </ion-button>
+</ion-footer>

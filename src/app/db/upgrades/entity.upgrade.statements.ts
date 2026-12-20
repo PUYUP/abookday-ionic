@@ -145,5 +145,24 @@ export class EntityUpgradeStatements {
                 `UPDATE books SET synced_at = NULL WHERE private = 1 AND cover IS NOT NULL;`
             ]
         },
+        {
+            toVersion: 13,
+            statements: [
+                `
+                CREATE TABLE IF NOT EXISTS notes(
+                    id TEXT PRIMARY KEY,
+                    book_id TEXT NOT NULL,
+                    session_id TEXT,
+                    kind TEXT NOT NULL DEFAULT 'note',
+                    text TEXT NOT NULL,
+                    page INTEGER,
+                    created_at DATETIME NOT NULL,
+                    updated_at DATETIME NOT NULL,
+                    synced_at DATETIME DEFAULT NULL
+                );
+                `,
+                `CREATE INDEX IF NOT EXISTS idx_notes_book ON notes(book_id, created_at);`
+            ]
+        },
     ]
 }

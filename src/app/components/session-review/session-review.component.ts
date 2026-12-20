@@ -1,6 +1,9 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Toast } from '@capacitor/toast';
 import { IonicModule } from '@ionic/angular';
+import { NoteKind } from 'src/app/models/note.model';
+import { NoteService } from 'src/app/services/note.service';
 import { Actions, ofType } from '@ngrx/effects';
 import { Action, ActionCreator, Store } from '@ngrx/store';
 import { subSeconds } from 'date-fns';
@@ -38,6 +41,7 @@ export class SessionReviewComponent implements OnInit {
   private store = inject(Store);
   private actions$ = inject(Actions);
   private catalog = inject(BookCatalogService);
+  private notes = inject(NoteService);
 
   readonly NEW_BOOK = NEW_BOOK;
   readonly formats = BOOK_FORMAT_OPTIONS;
@@ -55,6 +59,8 @@ export class SessionReviewComponent implements OnInit {
     from_page: new FormControl<number | null>(null),
     to_page: new FormControl<number | null>(null),
     minutes: new FormControl<number | null>(null),
+    note: new FormControl('', { nonNullable: true }),
+    noteKind: new FormControl<NoteKind>('note', { nonNullable: true }),
   });
 
   ngOnInit() {
@@ -62,7 +68,8 @@ export class SessionReviewComponent implements OnInit {
     const { title, ...session } = prepareVoiceSession(this.info, match);
     // only a title we don't know at all is assumed to be a new book
     const book = match?.id ?? (title && this.similarCount === 0 ? NEW_BOOK : null);
-    this.form.patchValue({ ...session, title, book });
+    const note = this.info?.note;
+    this.form.patchValue({ ...session, title, book, note: note?.text ?? '', noteKind: note?.kind ?? 'note' });
   }
 
   get selectedBook(): Book | null {
@@ -121,7 +128,10 @@ export class SessionReviewComponent implements OnInit {
     this.saving.set(true);
     try {
       if (this.isNew && !(await this.createBook())) return;
-      if (await this.createSession()) this.saved.emit();
+      const sessionId = await this.createSession();
+      if (!sessionId) return;
+      await this.createNote(sessionId);
+      this.saved.emit();
     } finally {
       this.saving.set(false);
     }
@@ -157,7 +167,7 @@ export class SessionReviewComponent implements OnInit {
     return true;
   }
 
-  private async createSession(): Promise<boolean> {
+  private async createSession(): Promise<string | null> {
     const { from_page, to_page, minutes } = this.form.getRawValue();
     const configs = await firstValueFrom(this.store.select(selectConfigs));
     const book = this.selectedBook!;
@@ -165,10 +175,12 @@ export class SessionReviewComponent implements OnInit {
     const end_time = new Date();
     const start = book.last_read_page || 0;
 
+    const id = crypto.randomUUID();
+
     const result = await this.run(
       SessionActions.addSession({
         payload: {
-          id: crypto.randomUUID(),
+          id,
           book_id: book.id,
           from_page: this.isAudiobook ? start : Number(from_page),
           to_page: this.isAudiobook ? Math.min(start + seconds_read, book.pages) : Number(to_page),
@@ -180,7 +192,25 @@ export class SessionReviewComponent implements OnInit {
       }),
       SessionActions.addSessionSuccess, SessionActions.addSessionFailure
     );
-    return result.type === SessionActions.addSessionSuccess.type;
+    return result.type === SessionActions.addSessionSuccess.type ? id : null;
+  }
+
+  /** The session is already saved here, so a failing note must not make the reader save it again. */
+  private async createNote(session_id: string) {
+    const { note, noteKind, to_page } = this.form.getRawValue();
+    if (!note.trim()) return;
+    try {
+      await this.notes.add({
+        book_id: this.selectedBook!.id,
+        session_id,
+        kind: noteKind,
+        text: note,
+        page: this.isAudiobook ? null : Number(to_page),
+      });
+    } catch (error) {
+      console.error('Saving the note failed:', error);
+      await Toast.show({ text: 'The session is saved, but the note is not. You can add it on the book page.', duration: 'long' });
+    }
   }
 
   /** Dispatch an action and wait for its outcome. */

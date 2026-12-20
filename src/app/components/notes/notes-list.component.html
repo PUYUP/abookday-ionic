@@ -1,0 +1,49 @@
+@if (bookId) {
+<div class="tw:flex tw:items-center tw:justify-between tw:px-3 tw:pt-4">
+  <ion-badge class="tw:font-bold tw:shadow-md tw:!text-neutral-600" color="white">Notes & quotes</ion-badge>
+  <ion-button fill="clear" size="small" (click)="editing.set({ note: null })">
+    <ion-icon slot="start" name="add-outline"></ion-icon>
+    Add
+  </ion-button>
+</div>
+}
+
+@if (loaded() && notes().length === 0) {
+<p class="tw:px-4 tw:py-2 tw:text-neutral-500" [class.tw:text-center]="!bookId">
+  @if (search) { No notes match your search. }
+  @else { Nothing here yet. Keep the thoughts and passages you want to remember. }
+</p>
+}
+
+@for (note of notes(); track note.id) {
+<article class="tw:mx-3 tw:my-3 tw:p-4 tw:rounded-2xl tw:bg-neutral-50">
+  <p class="tw:m-0 tw:whitespace-pre-wrap tw:break-words" [class.tw:italic]="note.kind === 'quote'">{{
+    note.kind === 'quote' ? '“' + note.text + '”' : note.text }}</p>
+  <div class="tw:flex tw:items-center tw:justify-between tw:mt-2">
+    <span class="tw:text-xs tw:text-neutral-500">
+      @if (!bookId) {
+      <a [routerLink]="['/archive', note.book_id]" class="tw:font-semibold">{{ note.book_title }}</a> ·
+      }
+      @if (note.page) { Page {{ note.page }} · }
+      {{ note.created_at | date: 'd MMM yyyy' }}
+    </span>
+    <span class="tw:flex tw:flex-none">
+      <ion-button fill="clear" size="small" color="medium" aria-label="Edit" (click)="editing.set({ note })">
+        <ion-icon slot="icon-only" name="pencil-outline"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" size="small" color="medium" aria-label="Delete" (click)="remove(note)">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </span>
+  </div>
+</article>
+}
+
+<ion-modal [isOpen]="!!editing()" (didDismiss)="editing.set(null)">
+  <ng-template>
+    @if (editing(); as data) {
+    <app-note-editor class="ion-page" [bookId]="data.note?.book_id ?? bookId ?? ''" [note]="data.note"
+      (saved)="onSaved()" (cancelled)="editing.set(null)"></app-note-editor>
+    }
+  </ng-template>
+</ion-modal>

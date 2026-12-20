@@ -58,8 +58,12 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
     this.isNative ? this.capacitorListening() : this.webSpeech.status() === 'listening'
   );
 
+  /** Typing works everywhere, also where the browser has no speech recognition */
+  readonly typing = signal(false);
+  readonly typed = signal('');
+
   readonly speechResult = computed(() =>
-    this.isNative ? this._nativeResult() : this.webSpeech.displayTranscript()
+    this.typing() ? this.typed() : this.isNative ? this._nativeResult() : this.webSpeech.displayTranscript()
   );
 
   readonly hasError = computed(() =>
@@ -239,14 +243,14 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
 
   private async startWeb() {
     if (!WebSpeechService.isSupported()) {
-      await this.showToast('Your browser does not support Speech Recognition.');
-      this.navCtrl.back();
+      this.startTyping();
       return;
     }
 
     // Trigger permission prompt early for a better UX
     const granted = await this.webSpeech.requestMicPermission();
     if (!granted) {
+      this.startTyping();
       await this.showToast(this.webSpeech.errorMessage(), 'warning');
       return;
     }
@@ -270,7 +274,17 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   // Controls
   // ─────────────────────────────────────────────────────────────────────
 
+  readonly canSpeak = this.isNative || WebSpeechService.isSupported();
+
+  startTyping() {
+    this.typed.set(this.speechResult());
+    this.typing.set(true);
+    if (this.isNative) this.stopCapacitor();
+    else this.webSpeech.stop();
+  }
+
   async restart() {
+    this.typing.set(false);
     if (this.isNative) {
       this.isIgnoringNativeResults = true;  // start ignoring stale buffer
       await this.stopCapacitor();
@@ -292,6 +306,8 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   }
 
   async reset() {
+    this.typed.set('');
+    if (this.typing()) return;
     if (this.isNative) {
       this.isIgnoringNativeResults = true;  // block stale buffer during stop
       await this.stopCapacitor();

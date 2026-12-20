@@ -14,6 +14,13 @@
           }
 
           <ion-menu-toggle auto-hide="true">
+            <ion-item button="true" detail="true" routerLink="/journal">
+              <ion-icon slot="start" name="chatbox-ellipses-outline"></ion-icon>
+              <ion-label>Reading Journal</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+
+          <ion-menu-toggle auto-hide="true">
             <ion-item button="true" detail="true" routerLink="/settings">
               <ion-icon slot="start" name="settings-outline"></ion-icon>
               <ion-label>Settings</ion-label>
@@ -36,6 +43,15 @@
         </ion-list>
 
         <ion-list id="inbox-list" class="tw:w-full">
+          @if (pwa.canInstall()) {
+          <ion-menu-toggle auto-hide="true">
+            <ion-item lines="none" button="true" detail="false" (click)="pwa.install()">
+              <ion-icon slot="start" name="download-outline"></ion-icon>
+              <ion-label>Install app</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+          }
+
           <ion-menu-toggle auto-hide="true">
             <ion-item lines="none">
               <ion-icon slot="start" name="information-circle-outline"></ion-icon>

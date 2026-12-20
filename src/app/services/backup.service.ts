@@ -3,14 +3,13 @@ import { Subject } from 'rxjs';
 import { SupabaseService } from './supabase.service';
 import { CoverDbService } from './cover-db.service';
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
-import { TableSyncState } from '../models/backup.model';
+import { DataCounts, TableSyncState } from '../models/backup.model';
 import { Network } from '@capacitor/network';
 import { SyncedTable } from '../db/deletions';
 import { downloadCover, getCoverUrl, isPrivateCoverUrl, PRIVATE_COVER_BUCKET, PUBLIC_COVER_BUCKET } from '../utils/cover-storage';
 
 const BATCH_SIZE = 50;
 const PAGE_SIZE = 500;
-// Sessions without a book (left by older versions) are never sent
 const HAS_BOOK = `book_id IN (SELECT id FROM books)`;
 
 interface TableConfig {
@@ -29,7 +28,15 @@ const TABLE_CONFIG: Record<string, TableConfig> = {
     configs: { label: 'Configs', conflictCol: 'user_id,key' },
     hashtags: { label: 'Hashtags', conflictCol: 'id' },
     book_hashtags: { label: 'Book Hashtags', conflictCol: 'book_id,hashtag_id' },
+    notes: { label: 'Notes', conflictCol: 'id' },
 };
+
+/** The notes table is newer than the others and may not exist on the server yet. */
+const OPTIONAL_TABLES = ['notes'];
+
+function isMissingTable(table: string, error: { code?: string } | null): boolean {
+    return !!error && OPTIONAL_TABLES.includes(table) && ['PGRST205', '42P01'].includes(error.code ?? '');
+}
 
 @Injectable({ providedIn: 'root' })
 export class BackupService {
@@ -50,49 +57,36 @@ export class BackupService {
 
     // ─── Counts ───────────────────────────────────────────────────────────────
 
-    async getUnsyncedCounts() {
-        const [books, sessions, configs, hashtags, book_hashtags] = await Promise.all([
-            this.db.query(`SELECT COUNT(*) as c FROM books WHERE synced_at IS NULL`),
-            this.db.query(`SELECT COUNT(*) as c FROM sessions WHERE synced_at IS NULL AND ${HAS_BOOK}`),
-            this.db.query(`SELECT COUNT(*) as c FROM configs WHERE synced_at IS NULL`),
-            this.db.query(`SELECT COUNT(*) as c FROM hashtags WHERE synced_at IS NULL`),
-            this.db.query(`SELECT COUNT(*) as c FROM book_hashtags WHERE synced_at IS NULL`),
-        ]);
-        return {
-            books: books.values?.[0]?.c ?? 0,
-            sessions: sessions.values?.[0]?.c ?? 0,
-            configs: configs.values?.[0]?.c ?? 0,
-            hashtags: hashtags.values?.[0]?.c ?? 0,
-            book_hashtags: book_hashtags.values?.[0]?.c ?? 0,
-        };
+    async getUnsyncedCounts(): Promise<DataCounts> {
+        const counts: Record<string, number> = {};
+        for (const table of Object.keys(TABLE_CONFIG)) {
+            const result = await this.db.query(
+                `SELECT COUNT(*) as c FROM ${table} WHERE synced_at IS NULL ${this.sendable(table)}`
+            );
+            counts[table] = result.values?.[0]?.c ?? 0;
+        }
+        return counts;
     }
 
     /**
      * Ambil jumlah data per tabel dari Supabase.
      * Pakai count: 'exact' + head: true — HTTP HEAD request, tidak fetch data.
      */
-    async getServerCounts() {
+    async getServerCounts(): Promise<DataCounts> {
         const userId = await this.resolveUserId();
+        const entries = await Promise.all(Object.keys(TABLE_CONFIG).map(async (table) => {
+            const { count, error } = await this.supabase.client
+                .from(table).select('*', { count: 'exact', head: true }).eq('user_id', userId);
+            // a HEAD response has no body, so the reason of an error is unknown here
+            if (error && !OPTIONAL_TABLES.includes(table)) throw new Error(`Gagal cek server: ${error.message}`);
+            return [table, count ?? 0] as const;
+        }));
+        return Object.fromEntries(entries);
+    }
 
-        const [books, sessions, configs, hashtags, book_hashtags] = await Promise.all([
-            this.supabase.client.from('books').select('*', { count: 'exact', head: true }).eq('user_id', userId),
-            this.supabase.client.from('sessions').select('*', { count: 'exact', head: true }).eq('user_id', userId),
-            this.supabase.client.from('configs').select('*', { count: 'exact', head: true }).eq('user_id', userId),
-            this.supabase.client.from('hashtags').select('*', { count: 'exact', head: true }).eq('user_id', userId),
-            this.supabase.client.from('book_hashtags').select('*', { count: 'exact', head: true }).eq('user_id', userId),
-        ]);
-
-        for (const res of [books, sessions, configs, hashtags, book_hashtags]) {
-            if (res.error) throw new Error(`Gagal cek server: ${res.error.message}`);
-        }
-
-        return {
-            books: books.count ?? 0,
-            sessions: sessions.count ?? 0,
-            configs: configs.count ?? 0,
-            hashtags: hashtags.count ?? 0,
-            book_hashtags: book_hashtags.count ?? 0,
-        };
+    /** Rows without a book (left by older versions) are never sent */
+    private sendable(table: string): string {
+        return ['sessions', 'notes'].includes(table) ? `AND ${HAS_BOOK}` : '';
     }
 
     // ─── BACKUP: SQLite → Supabase ────────────────────────────────────────────
@@ -132,9 +126,10 @@ export class BackupService {
     private async pushDeletions(userId: string) {
         const order: { table: SyncedTable; children: [SyncedTable, string][] }[] = [
             { table: 'book_hashtags', children: [] },
+            { table: 'notes', children: [] },
             { table: 'sessions', children: [] },
             { table: 'hashtags', children: [['book_hashtags', 'hashtag_id']] },
-            { table: 'books', children: [['sessions', 'book_id'], ['book_hashtags', 'book_id']] },
+            { table: 'books', children: [['sessions', 'book_id'], ['notes', 'book_id'], ['book_hashtags', 'book_id']] },
         ];
         const result = await this.db.query(`SELECT table_name, row_id FROM deletions`);
         const rows: { table_name: string; row_id: string }[] = result.values ?? [];
@@ -147,7 +142,7 @@ export class BackupService {
                 for (const [target, column] of [...children, [table, 'id'] as const]) {
                     const { error } = await this.supabase.client
                         .from(target).delete().in(column, ids).eq('user_id', userId);
-                    if (error) {
+                    if (error && !isMissingTable(target, error)) {
                         this.emit(table, { total: allIds.length, status: 'error', errorMsg: error.message });
                         throw new Error(`Delete failed ${target}: ${error.message}`);
                     }
@@ -175,9 +170,8 @@ export class BackupService {
 
     private async syncTable(table: string, userId: string) {
         const cfg = TABLE_CONFIG[table];
-        const hasBook = table === 'sessions' ? `AND ${HAS_BOOK}` : '';
 
-        const result = await this.db.query(`SELECT * FROM ${table} WHERE synced_at IS NULL ${hasBook}`);
+        const result = await this.db.query(`SELECT * FROM ${table} WHERE synced_at IS NULL ${this.sendable(table)}`);
         const rows: any[] = result.values ?? [];
         const total = rows.length;
 
@@ -209,6 +203,10 @@ export class BackupService {
                     .from(table)
                     .upsert(batch, { onConflict: cfg.conflictCol, ignoreDuplicates: false });
 
+                if (isMissingTable(table, error)) {
+                    this.progress$.next({ ...state, status: 'error', errorMsg: 'Not available on the server yet. Your notes are safe on this device.' });
+                    return;
+                }
                 if (error) {
                     console.error(`[BackupService] Error syncing ${table}:`, { status, statusText, error });
                     this.progress$.next({ ...state, status: 'error', errorMsg: error.message });
@@ -325,12 +323,15 @@ export class BackupService {
             const userId = await this.resolveUserId();
             const tables = Object.keys(TABLE_CONFIG);
             const remote: Record<string, any[]> = {};
+            const missing: string[] = [];
             let active = tables[0];
 
             try {
                 for (active of tables) {
                     this.emit(active, {});
-                    remote[active] = await this.fetchAllRows(active, userId);
+                    const rows = await this.fetchAllRows(active, userId);
+                    if (!rows) missing.push(active);
+                    remote[active] = rows ?? [];
                     this.emit(active, { total: remote[active].length });
                 }
 
@@ -339,7 +340,7 @@ export class BackupService {
                     this.removeBrokenReferences(remote);
                     active = 'books';
                     remote['books'] = await this.restoreCovers(remote['books']);
-                    await this.replaceLocalData(remote);
+                    await this.replaceLocalData(remote, missing);
                 }
             } catch (e: any) {
                 this.emit(active, { total: remote[active]?.length ?? 0, status: 'error', errorMsg: e.message });
@@ -353,8 +354,8 @@ export class BackupService {
         });
     }
 
-    /** The server limits rows per response, so keep asking until nothing is left. */
-    private async fetchAllRows(table: string, userId: string): Promise<any[]> {
+    /** The server limits rows per response, so keep asking until nothing is left. null: no such table. */
+    private async fetchAllRows(table: string, userId: string): Promise<any[] | null> {
         const rows: any[] = [];
         while (true) {
             const { data, error } = await this.supabase.client
@@ -363,6 +364,7 @@ export class BackupService {
                 .eq('user_id', userId)
                 .order(table === 'configs' ? 'key' : 'id')
                 .range(rows.length, rows.length + PAGE_SIZE - 1);
+            if (isMissingTable(table, error)) return null;
             if (error) throw new Error(error.message);
             if (!data?.length) return rows;
             rows.push(...data);
@@ -378,6 +380,7 @@ export class BackupService {
 
         remote['hashtags'] = remote['hashtags'].filter(h => keptId.get(h.id) === h.id);
         remote['sessions'] = remote['sessions'].filter(s => bookIds.has(s.book_id));
+        remote['notes'] = remote['notes'].filter(n => bookIds.has(n.book_id));
         remote['book_hashtags'] = remote['book_hashtags']
             .filter(link => bookIds.has(link.book_id) && keptId.has(link.hashtag_id))
             .map(link => ({ ...link, hashtag_id: keptId.get(link.hashtag_id) }));
@@ -393,11 +396,13 @@ export class BackupService {
         return restored;
     }
 
-    private async replaceLocalData(remote: Record<string, any[]>) {
+    private async replaceLocalData(remote: Record<string, any[]>, missing: string[]) {
         const synced_at = new Date().toISOString();
         const deletes = ['book_hashtags', 'sessions', 'hashtags', 'books', 'deletions'];
         // keep the local settings when the server has none
         if (remote['configs'].length > 0) deletes.push('configs');
+        // and the local notes when the server cannot store them
+        if (!missing.includes('notes')) deletes.push('notes');
 
         const statements = deletes.map(table => ({ statement: `DELETE FROM ${table}`, values: [] as any[] }));
 
@@ -462,6 +467,7 @@ export class BackupService {
         configs: [],
         hashtags: [],
         book_hashtags: [],
+        notes: ['page'],
     };
 
     private sanitizeRow(row: Record<string, any>, table: string): Record<string, any> {
@@ -505,6 +511,7 @@ export class BackupService {
                 configs: 'settings-outline',
                 hashtags: 'pricetag-outline',
                 book_hashtags: 'pricetags-outline',
+                notes: 'chatbox-ellipses-outline',
             } as Record<string, string>)[table]
             ?? 'database'
         );

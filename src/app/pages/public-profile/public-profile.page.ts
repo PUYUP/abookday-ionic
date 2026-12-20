@@ -22,6 +22,7 @@ import { selectPublicBooks, selectPublicGraph } from 'src/app/states/selectors/b
 import { selectPublicSessions } from 'src/app/states/selectors/session.selectors';
 import groupByDate, { getInitials } from 'src/app/utils/helpers';
 import { Share } from '@capacitor/share';
+import { Toast } from '@capacitor/toast';
 
 @Component({
   selector: 'app-public-profile',
@@ -261,11 +262,19 @@ export class PublicProfilePage implements OnInit {
     const title = `${user.display_name}'s profile on A Book Day`;
     const url = `${window.location.origin}/u/${this.userId}`;
 
-    await Share.share({
-      title,
-      text: `${user.display_name}'s profile on A Book Day - ${url}`,
-      url,
-    });
+    const text = `${title} - ${url}`;
+    try {
+      // not every browser can share, for example Firefox on a computer
+      if ((await Share.canShare()).value) {
+        await Share.share({ title, text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      await Toast.show({ text: 'Link copied', duration: 'short' });
+    } catch (error: any) {
+      // closing the share sheet is reported as an error
+      if (error?.name !== 'AbortError' && !/cancel/i.test(error?.message ?? '')) console.error('Sharing failed:', error);
+    }
 
   }
 

@@ -68,6 +68,11 @@
       <ion-input formControlName="minutes" type="number" inputmode="numeric" min="1" label="Minutes read"
         labelPlacement="stacked" [placeholder]="info ? 'Not heard' : ''"></ion-input>
     </ion-item>
+    <ion-item lines="full">
+      <ion-textarea formControlName="note" [autoGrow]="true" rows="2" autocapitalize="sentences"
+        labelPlacement="stacked" [label]="form.value.noteKind === 'quote' ? 'Quote (optional)' : 'Note (optional)'"
+        placeholder="A thought or passage to remember"></ion-textarea>
+    </ion-item>
   </form>
 </ion-content>
 

@@ -66,7 +66,9 @@
       }
 
       <ion-text class="tw:block tw:px-3 tw:pt-2 tw:opacity-50 tw:text-sm">
-        @if (!isListening()) {
+        @if (typing()) {
+        For example: Dune, page 11 to 15, 20 minutes
+        } @else if (!isListening()) {
         Press the mic button then start speaking
         } @else {
         Speak now about reading session...
@@ -75,7 +77,7 @@
     </div>
 
     <!-- Error banner -->
-    @if (hasError()) {
+    @if (hasError() && !typing()) {
     <ion-card color="danger">
       <ion-card-content>
         <ion-icon name="warning-outline" /> {{ errorMessage() }}
@@ -84,7 +86,12 @@
     }
 
     <!-- Transcript display -->
-    @if (speechResult()) {
+    @if (typing()) {
+    <div class="tw:w-full tw:max-w-md tw:px-6">
+      <ion-textarea [value]="typed()" (ionInput)="typed.set($event.detail.value ?? '')" [autoGrow]="true" rows="3"
+        fill="outline" aria-label="What did you read?" placeholder="What did you read?"></ion-textarea>
+    </div>
+    } @else if (speechResult()) {
     <div class="tw:flex tw:justify-center tw:px-8">
       <ion-text class="tw:text-2xl tw:text-center tw:italic tw:font-bold">{{ speechResult() }}</ion-text>
     </div>
@@ -93,12 +100,17 @@
 </ion-content>
 
 <ion-footer class="ion-no-border ion-padding">
+  @if (!typing()) {
+  <div class="tw:flex tw:justify-center tw:mb-3">
+    <ion-button fill="clear" size="small" shape="round" (click)="startTyping()">Type instead</ion-button>
+  </div>
+  }
   <div class="tw:flex tw:gap-4 tw:justify-center">
     <ion-button color="light" (click)="reset()" [disabled]="!hasContent()" shape="round" size="large">
       <ion-icon name="trash-outline" slot="icon-only" />
     </ion-button>
 
-    <ion-button color="success" (click)="restart()" shape="round" size="large" [disabled]="isListening()">
+    <ion-button color="success" (click)="restart()" shape="round" size="large" [disabled]="!canSpeak || isListening()">
       <ion-icon name="mic" slot="icon-only" />
     </ion-button>
 

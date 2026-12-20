@@ -8,11 +8,15 @@
       "resources": {
         "files": [
           "/favicon.ico",
-          "/index.csr.html",
           "/index.html",
+          "/in-use.html",
           "/manifest.webmanifest",
           "/*.css",
-          "/*.js"
+          "/*.js",
+          "/media/**",
+          "/icons/icon-192.png",
+          "/assets/sql-wasm.wasm",
+          "/assets/ISO-639-1-language.json"
         ]
       }
     },
@@ -22,6 +26,7 @@
       "updateMode": "prefetch",
       "resources": {
         "files": [
+          "/assets/zxing_reader.wasm",
           "/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2)"
         ]
       }

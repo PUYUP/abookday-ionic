@@ -5,6 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { AppActions } from './states/actions/app.actions';
 import { environment } from 'src/environments/environment';
 import { SupabaseService } from './services/supabase.service';
+import { PwaService } from './services/pwa.service';
 import { BackupService } from './services/backup.service';
 import { Network } from '@capacitor/network';
 import { Actions } from '@ngrx/effects';
@@ -24,6 +25,7 @@ export class AppComponent {
   store = inject(Store);
   supabaseService = inject(SupabaseService);
   backupService = inject(BackupService);
+  pwa = inject(PwaService);
   actions$ = inject(Actions);
   profile$!: Observable<AppState['profile'] | null>;
 
@@ -31,6 +33,7 @@ export class AppComponent {
 
   constructor() {
     this.initializeApp();
+    this.pwa.init();
     this.profile$ = this.store.pipe(select(selectProfile));
   }
 

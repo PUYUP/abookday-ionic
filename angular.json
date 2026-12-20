@@ -37,19 +37,13 @@
                 "output": "assets"
               },
               {
-                "glob": "**/*.svg",
-                "ignore": [
-                  "*-sharp.svg"
-                ],
-                "input": "node_modules/ionicons/dist/ionicons/svg",
-                "output": "./svg"
-              },
-              {
                 "glob": "**/*",
                 "input": "public"
               }
             ],
             "styles": [
+              "node_modules/@fontsource-variable/nunito/wght.css",
+              "node_modules/@fontsource-variable/nunito/wght-italic.css",
               "src/global.scss",
               "src/theme/variables.scss"
             ],
@@ -132,14 +126,6 @@
                 "glob": "zxing_reader.wasm",
                 "input": "node_modules/zxing-wasm/dist/reader",
                 "output": "assets"
-              },
-              {
-                "glob": "**/*.svg",
-                "ignore": [
-                  "*-sharp.svg"
-                ],
-                "input": "node_modules/ionicons/dist/ionicons/svg",
-                "output": "./svg"
               }
             ],
             "styles": [

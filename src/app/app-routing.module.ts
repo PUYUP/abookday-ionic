@@ -73,6 +73,10 @@ const routes: Routes = [
     ]
   },
   {
+    path: 'journal',
+    loadComponent: () => import('./pages/journal/journal.page').then(p => p.JournalPage)
+  },
+  {
     path: 'settings',
     loadComponent: () => import('./pages/settings/settings.page').then(p => p.SettingsPage)
   },
