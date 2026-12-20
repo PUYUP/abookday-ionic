@@ -316,11 +316,11 @@ describe('BackupService', () => {
     server.tables['sessions'] = [remoteSession('s1', '01'), remoteSession('s2', '05')];
     const old = { user_id: 'u1', kind: 'note', text: 'x', created_at: '2026', updated_at: '2026' };
     server.tables['notes'] = [
-      { ...old, id: 'n1', book_id: 'r1', session_id: null }, { ...old, id: 'n2', book_id: 'r1', session_id: 's1' },
+      { ...old, id: 'n1', book_id: 'r1', session_id: null }, { ...old, id: 'n2', book_id: 'r1', session_id: 's1', kind: 'quote' },
       { ...old, id: 'n3', session_id: 'gone' },
     ];
     await backup.restoreAll();
-    expect(rows('SELECT id, session_id FROM notes ORDER BY id')).toEqual([['n1', 's2'], ['n2', 's1']]);
+    expect(rows('SELECT id, session_id, text FROM notes ORDER BY id')).toEqual([['n1', 's2', 'x'], ['n2', 's1', '“x”']]);
   });
 
   it('keeps notes on the device while the server has no table for them', async () => {

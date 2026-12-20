@@ -1,11 +1,7 @@
-export type NoteKind = 'note' | 'quote';
-
-/** Belongs to a reading session (progress), which knows the book and the pages. */
+/** A thought or passage to remember. Belongs to a reading session (progress), which knows the book and the pages. */
 export interface Note {
     id: string;
     session_id: string;
-    /** 'quote' is a passage from the book, 'note' the reader's own thought */
-    kind: NoteKind;
     text: string;
     /** Only when the reader wants to point at one exact page */
     page: number | null;

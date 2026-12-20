@@ -1,6 +1,6 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title class="tw:!font-extrabold">{{ note ? 'Edit' : 'Add' }} {{ kind }}</ion-title>
+    <ion-title class="tw:!font-extrabold">{{ note ? 'Edit' : 'Add' }} thought</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="cancelled.emit()" aria-label="Close">
         <ion-icon name="close-outline" slot="icon-only"></ion-icon>
@@ -10,14 +10,9 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-segment [(ngModel)]="kind" class="tw:mb-3">
-    <ion-segment-button value="note"><ion-label>My thought</ion-label></ion-segment-button>
-    <ion-segment-button value="quote"><ion-label>Quote</ion-label></ion-segment-button>
-  </ion-segment>
-
   <ion-item lines="full">
     <ion-textarea [(ngModel)]="text" [autoGrow]="true" rows="5" autocapitalize="sentences" labelPlacement="stacked"
-      [label]="kind === 'quote' ? 'Passage from the book' : 'What do you want to remember?'"></ion-textarea>
+      label="What do you want to remember?" placeholder="A thought, or a passage from the book"></ion-textarea>
   </ion-item>
 
   @if (hearing()) {

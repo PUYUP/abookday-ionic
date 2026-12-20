@@ -5,7 +5,7 @@ import { NoteService } from 'src/app/services/note.service';
 import { NoteCardComponent } from './note-card.component';
 import { NoteEditorComponent } from './note-editor.component';
 
-/** The notes of every book, newest reading first. */
+/** The thoughts of every book, newest reading first. */
 @Component({
   selector: 'app-notes-list',
   standalone: true,
@@ -13,8 +13,8 @@ import { NoteEditorComponent } from './note-editor.component';
   template: `
     @if (loaded() && notes().length === 0) {
     <p class="tw:px-4 tw:py-2 tw:text-center tw:text-neutral-600">
-      @if (search) { No notes match your search. }
-      @else { Nothing here yet. Add a thought or passage when you log your reading, or to any progress on a book page. }
+      @if (search) { No thoughts match your search. }
+      @else { Nothing here yet. Add a thought when you log your reading, or to any progress on a book page. }
     </p>
     }
     @for (note of notes(); track note.id) {

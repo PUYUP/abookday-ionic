@@ -23,12 +23,12 @@ describe('NoteService', () => {
   afterEach(() => db.close());
 
   it('adds, edits and deletes a note, and syncs each change', async () => {
-    const note = await notes.add({ session_id: 's-b1', kind: 'quote', text: '  Fear is the mind-killer. ', page: 12 });
+    const note = await notes.add({ session_id: 's-b1', text: '  Fear is the mind-killer. ', page: 12 });
     expect((await notes.list())[0]).toEqual(jasmine.objectContaining({ text: 'Fear is the mind-killer.', page: 12, book_title: 'Dune', book_id: 'b1', to_page: 9 }));
 
     db.run(`UPDATE notes SET synced_at = '2026-01-01'`);
-    await notes.update(note.id, { kind: 'note', text: 'Changed', page: null });
-    expect((await notes.list())[0]).toEqual(jasmine.objectContaining({ kind: 'note', text: 'Changed', page: null, synced_at: null }));
+    await notes.update(note.id, { text: 'Changed', page: null });
+    expect((await notes.list())[0]).toEqual(jasmine.objectContaining({ text: 'Changed', page: null, synced_at: null }));
 
     await notes.delete(note.id);
     expect(await notes.list()).toEqual([]);
@@ -37,8 +37,8 @@ describe('NoteService', () => {
   });
 
   it('filters by book and searches text and titles literally', async () => {
-    await notes.add({ session_id: 's-b1', kind: 'note', text: 'The desert' });
-    await notes.add({ session_id: 's-b2', kind: 'note', text: 'Something else' });
+    await notes.add({ session_id: 's-b1', text: 'The desert' });
+    await notes.add({ session_id: 's-b2', text: 'Something else' });
     const texts = async (filter: object) => (await notes.list(filter)).map(n => n.text);
     expect(await texts({ book_id: 'b1' })).toEqual(['The desert']);
     expect(await texts({ search: 'DESERT' })).toEqual(['The desert']);
@@ -68,7 +68,7 @@ describe('moving notes to sessions (version 14)', () => {
     note('no-session', 'empty', '03', null, 7);
     note('no-session-2', 'empty', '04');
 
-    migrate(db, 13);
+    migrate(db, 13, 14);
 
     const rows = db.exec('SELECT n.id, n.session_id, n.synced_at FROM notes n ORDER BY n.id')[0].values;
     expect(rows).toEqual([
@@ -77,6 +77,16 @@ describe('moving notes to sessions (version 14)', () => {
     ]);
     expect(db.exec(`SELECT book_id, to_page, seconds_read FROM sessions WHERE id = 'no-session'`)[0].values).toEqual([['empty', 7, 0]]);
     expect(db.exec('PRAGMA table_info(notes)')[0].values.map((column: any[]) => column[1])).not.toContain('book_id');
+    db.close();
+  });
+
+  it('turns quotes into text with quotation marks (version 15)', async () => {
+    const db = await createTestDatabase(14);
+    for (const kind of ['note', 'quote']) {
+      db.run(`INSERT INTO notes (id, session_id, kind, text, created_at, updated_at, synced_at) VALUES (?, 's1', ?, 'Hello', '2026-01-01', '2026-01-01', '2026-01-02')`, [kind, kind]);
+    }
+    migrate(db, 14);
+    expect(db.exec('SELECT id, text, synced_at FROM notes ORDER BY id')[0].values).toEqual([['note', 'Hello', '2026-01-02'], ['quote', '“Hello”', null]]);
     db.close();
   });
 });

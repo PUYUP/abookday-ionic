@@ -93,7 +93,7 @@ export class BookDetailPage implements OnInit {
   public actionSheetButtons = [
     {
       icon: 'chatbox-ellipses-outline',
-      text: 'Add note or quote',
+      text: 'Add thought',
       handler: () => {
         if (this.selectedSession) this.noteEditor.set({ sessionId: this.selectedSession.id, note: null });
       }
@@ -119,7 +119,7 @@ export class BookDetailPage implements OnInit {
         const alert = await this.alertCtrl.create({
           header: 'Delete Session',
           message: this.notesBySession().has(this.selectedSession?.id ?? '')
-            ? 'This also deletes the notes and quotes of this session.'
+            ? 'This also deletes the thoughts of this session.'
             : 'Are you sure you want to delete this session?',
           buttons: [
             {

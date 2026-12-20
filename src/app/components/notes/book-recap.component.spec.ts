@@ -8,7 +8,7 @@ import { BookRecapComponent } from './book-recap.component';
 describe('BookRecapComponent', () => {
   let fixture: ComponentFixture<BookRecapComponent>;
   let getRecap: jasmine.Spy;
-  const note = (text: string, page: number | null) => ({ id: text, text, page, kind: 'note', to_page: 30, format: 'paperback' });
+  const note = (text: string, page: number | null) => ({ id: text, text, page, to_page: 30, format: 'paperback' });
 
   beforeEach(async () => {
     await Preferences.set({ key: 'recapConsent', value: 'yes' });
@@ -30,7 +30,7 @@ describe('BookRecapComponent', () => {
   it('reminds the reader from the notes, oldest first', async () => {
     await fixture.componentInstance.whereWasI();
     fixture.detectChanges();
-    expect(getRecap).toHaveBeenCalledOnceWith('Dune', [{ kind: 'note', text: 'old', page: 2 }, { kind: 'note', text: 'new', page: 30 }]);
+    expect(getRecap).toHaveBeenCalledOnceWith('Dune', [{ text: 'old', page: 2 }, { text: 'new', page: 30 }]);
     expect(fixture.nativeElement.textContent).toContain('You met Paul.');
   });
 

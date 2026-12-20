@@ -20,7 +20,6 @@ import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { selectConfigs } from 'src/app/states/selectors/app.selectors';
 import { selectCurrentSession } from 'src/app/states/selectors/session.selectors';
 import { Actions, ofType } from '@ngrx/effects';
-import { NoteKind } from 'src/app/models/note.model';
 import { NoteService } from 'src/app/services/note.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppActions } from 'src/app/states/actions/app.actions';
@@ -65,7 +64,6 @@ export class ProgressEditorPage implements OnInit {
     seconds_read: new FormControl<number | null>(null, [Validators.required]),
     seconds_readUnit: new FormControl<string>('minutes', [Validators.required]),
     note: new FormControl<string>(''),
-    noteKind: new FormControl<NoteKind>('note'),
   }, { validators: this.to_pageValidator });
 
   sessionId: string | null = this.route.snapshot.paramMap.get('sessionId');
@@ -258,11 +256,11 @@ export class ProgressEditorPage implements OnInit {
       this.store.dispatch(SessionActions.addSession({ payload }));
       if ((await outcome).type !== SessionActions.addSessionSuccess.type) return false;
 
-      const { note, noteKind } = this.form.value;
+      const { note } = this.form.value;
       if (note?.trim()) {
-        await this.notes.add({ session_id: payload.id, kind: noteKind, text: note }).catch(async (error) => {
+        await this.notes.add({ session_id: payload.id, text: note }).catch(async (error) => {
           console.error('Saving the note failed:', error);
-          await Toast.show({ text: 'The progress is saved, but the note is not. You can add it on the book page.', duration: 'long' });
+          await Toast.show({ text: 'The progress is saved, but the thought is not. You can add it on the book page.', duration: 'long' });
         });
       }
       return true;

@@ -1,12 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { recordDeletion } from '../db/deletions';
-import { Note, NoteKind, NoteWithProgress } from '../models/note.model';
+import { Note, NoteWithProgress } from '../models/note.model';
 import { BackupService } from './backup.service';
 
 export interface NoteInput {
     session_id: string;
-    kind: NoteKind;
     text: string;
     page?: number | null;
 }
@@ -54,24 +53,23 @@ export class NoteService {
         const note: Note = {
             id: crypto.randomUUID(),
             session_id: input.session_id,
-            kind: input.kind,
             text: input.text.trim(),
             page: input.page ?? null,
             created_at: now,
             updated_at: now,
         };
         await this.db.run(
-            `INSERT INTO notes (id, session_id, kind, text, page, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [note.id, note.session_id, note.kind, note.text, note.page, now, now]
+            `INSERT INTO notes (id, session_id, text, page, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`,
+            [note.id, note.session_id, note.text, note.page, now, now]
         );
         this.backup.autoSync();
         return note;
     }
 
-    async update(id: string, changes: Pick<NoteInput, 'kind' | 'text' | 'page'>): Promise<void> {
+    async update(id: string, changes: Pick<NoteInput, 'text' | 'page'>): Promise<void> {
         await this.db.run(
-            `UPDATE notes SET kind = ?, text = ?, page = ?, updated_at = ?, synced_at = NULL WHERE id = ?`,
-            [changes.kind, changes.text.trim(), changes.page ?? null, new Date().toISOString(), id]
+            `UPDATE notes SET text = ?, page = ?, updated_at = ?, synced_at = NULL WHERE id = ?`,
+            [changes.text.trim(), changes.page ?? null, new Date().toISOString(), id]
         );
         this.backup.autoSync();
     }

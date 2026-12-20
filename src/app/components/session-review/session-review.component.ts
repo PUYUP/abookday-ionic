@@ -2,7 +2,6 @@ import { Component, EventEmitter, inject, Input, OnInit, Output, signal } from '
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Toast } from '@capacitor/toast';
 import { IonicModule } from '@ionic/angular';
-import { NoteKind } from 'src/app/models/note.model';
 import { NoteService } from 'src/app/services/note.service';
 import { Actions, ofType } from '@ngrx/effects';
 import { Action, ActionCreator, Store } from '@ngrx/store';
@@ -60,7 +59,6 @@ export class SessionReviewComponent implements OnInit {
     to_page: new FormControl<number | null>(null),
     minutes: new FormControl<number | null>(null),
     note: new FormControl('', { nonNullable: true }),
-    noteKind: new FormControl<NoteKind>('note', { nonNullable: true }),
   });
 
   ngOnInit() {
@@ -69,7 +67,7 @@ export class SessionReviewComponent implements OnInit {
     // only a title we don't know at all is assumed to be a new book
     const book = match?.id ?? (title && this.similarCount === 0 ? NEW_BOOK : null);
     const note = this.info?.note;
-    this.form.patchValue({ ...session, title, book, note: note?.text ?? '', noteKind: note?.kind ?? 'note' });
+    this.form.patchValue({ ...session, title, book, note: note?.kind === 'quote' ? `“${note.text}”` : note?.text ?? '' });
   }
 
   get selectedBook(): Book | null {
@@ -197,13 +195,13 @@ export class SessionReviewComponent implements OnInit {
 
   /** The session is already saved here, so a failing note must not make the reader save it again. */
   private async createNote(session_id: string) {
-    const { note, noteKind } = this.form.getRawValue();
+    const { note } = this.form.getRawValue();
     if (!note.trim()) return;
     try {
-      await this.notes.add({ session_id, kind: noteKind, text: note });
+      await this.notes.add({ session_id, text: note });
     } catch (error) {
       console.error('Saving the note failed:', error);
-      await Toast.show({ text: 'The session is saved, but the note is not. You can add it to the progress on the book page.', duration: 'long' });
+      await Toast.show({ text: 'The session is saved, but the thought is not. You can add it to the progress on the book page.', duration: 'long' });
     }
   }
 

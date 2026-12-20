@@ -43,7 +43,7 @@ export class RestorePage implements OnInit, OnDestroy {
     { table: 'configs', label: 'Configs', icon: 'settings-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'hashtags', label: 'Hashtags', icon: 'pricetag-outline', total: 0, synced: 0, status: 'idle' },
     { table: 'book_hashtags', label: 'Book Hashtags', icon: 'pricetags-outline', total: 0, synced: 0, status: 'idle' },
-    { table: 'notes', label: 'Notes', icon: 'chatbox-ellipses-outline', total: 0, synced: 0, status: 'idle' },
+    { table: 'notes', label: 'Thoughts', icon: 'chatbox-ellipses-outline', total: 0, synced: 0, status: 'idle' },
   ]);
 
   private sub?: Subscription;

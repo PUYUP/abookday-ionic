@@ -202,5 +202,31 @@ export class EntityUpgradeStatements {
                 `CREATE INDEX IF NOT EXISTS idx_notes_session ON notes(session_id);`
             ]
         },
+        {
+            // One kind of note only. What used to be a quote keeps its quotation marks.
+            toVersion: 15,
+            statements: [
+                `
+                CREATE TABLE IF NOT EXISTS notes_new(
+                    id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    text TEXT NOT NULL,
+                    page INTEGER,
+                    created_at DATETIME NOT NULL,
+                    updated_at DATETIME NOT NULL,
+                    synced_at DATETIME DEFAULT NULL
+                );
+                `,
+                `INSERT INTO notes_new (id, session_id, text, page, created_at, updated_at, synced_at)
+                    SELECT id, session_id,
+                        CASE WHEN kind = 'quote' THEN '“' || text || '”' ELSE text END,
+                        page, created_at, updated_at,
+                        CASE WHEN kind = 'quote' THEN NULL ELSE synced_at END
+                    FROM notes;`,
+                `DROP TABLE notes;`,
+                `ALTER TABLE notes_new RENAME TO notes;`,
+                `CREATE INDEX IF NOT EXISTS idx_notes_session ON notes(session_id);`
+            ]
+        },
     ]
 }

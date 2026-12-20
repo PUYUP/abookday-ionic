@@ -28,7 +28,7 @@ const TABLE_CONFIG: Record<string, TableConfig> = {
     configs: { label: 'Configs', conflictCol: 'user_id,key' },
     hashtags: { label: 'Hashtags', conflictCol: 'id' },
     book_hashtags: { label: 'Book Hashtags', conflictCol: 'book_id,hashtag_id' },
-    notes: { label: 'Notes', conflictCol: 'id' },
+    notes: { label: 'Thoughts', conflictCol: 'id' },
 };
 
 /** The notes table is newer than the others: the server may not have it, or still its first version. */
@@ -206,7 +206,7 @@ export class BackupService {
                     .upsert(batch, { onConflict: cfg.conflictCol, ignoreDuplicates: false });
 
                 if (isMissingTable(table, error)) {
-                    this.progress$.next({ ...state, status: 'error', errorMsg: 'Not available on the server yet. Your notes are safe on this device.' });
+                    this.progress$.next({ ...state, status: 'error', errorMsg: 'Not available on the server yet. Your thoughts are safe on this device.' });
                     return;
                 }
                 if (error) {
@@ -398,7 +398,9 @@ export class BackupService {
         }
         return notes
             .map(note => ids.has(note.session_id) ? note : { ...note, session_id: latest.get(note.book_id)?.id })
-            .filter(note => note.session_id);
+            .filter(note => note.session_id)
+            // quotes were a separate kind in the first version
+            .map(note => note.kind === 'quote' && !/^[“"]/.test(note.text) ? { ...note, text: `“${note.text}”` } : note);
     }
 
     private async restoreCovers(books: any[]): Promise<any[]> {

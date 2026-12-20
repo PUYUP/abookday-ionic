@@ -5,15 +5,14 @@ import { AlertController, IonicModule } from '@ionic/angular';
 import { NoteWithProgress } from 'src/app/models/note.model';
 import { NoteService } from 'src/app/services/note.service';
 
-/** One note or quote. */
+/** One thought. */
 @Component({
   selector: 'app-note-card',
   standalone: true,
   imports: [IonicModule, RouterModule, DatePipe],
   template: `
     <article class="tw:p-4 tw:rounded-2xl tw:bg-neutral-50">
-      <p class="tw:m-0 tw:whitespace-pre-wrap tw:break-words" [class.tw:italic]="note.kind === 'quote'">{{
-        note.kind === 'quote' ? '“' + note.text + '”' : note.text }}</p>
+      <p class="tw:m-0 tw:whitespace-pre-wrap tw:break-words">{{ note.text }}</p>
       <div class="tw:flex tw:items-center tw:justify-between tw:mt-1">
         <span class="tw:text-xs tw:text-neutral-600">
           @if (showProgress) {
@@ -54,7 +53,7 @@ export class NoteCardComponent {
 
   async remove() {
     const alert = await this.alertCtrl.create({
-      header: `Delete this ${this.note.kind}?`,
+      header: 'Delete this thought?',
       message: 'This action cannot be undone.',
       buttons: [{ text: 'Cancel', role: 'cancel' }, { text: 'Delete', role: 'destructive' }],
     });

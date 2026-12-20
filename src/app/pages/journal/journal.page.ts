@@ -18,7 +18,7 @@ import { NotesListComponent } from 'src/app/components/notes/notes-list.componen
     </ion-header>
     <ion-content>
       <div class="tw:w-full tw:md:w-10/12 tw:lg:w-7/12 tw:xl:w-5/12 tw:mx-auto tw:pt-3">
-        <ion-searchbar [debounce]="300" placeholder="Search notes, quotes and titles"
+        <ion-searchbar [debounce]="300" placeholder="Search thoughts and titles"
           (ionInput)="search.set($event.detail.value ?? '')"></ion-searchbar>
         <app-notes-list [search]="search()"></app-notes-list>
       </div>

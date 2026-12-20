@@ -23,7 +23,7 @@ export class AbdGptService {
   }
 
   /** A short reminder of a book, made only from the reader's own notes (oldest first). */
-  getRecap(title: string, notes: Pick<Note, 'kind' | 'text' | 'page'>[]): Observable<{ recap: string }> {
+  getRecap(title: string, notes: Pick<Note, 'text' | 'page'>[]): Observable<{ recap: string }> {
     return this.http.post<{ recap: string }>(`${environment.abdGptApiUrl}/recap`, { title, notes });
   }
 

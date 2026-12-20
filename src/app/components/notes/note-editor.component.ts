@@ -4,11 +4,11 @@ import { Capacitor } from '@capacitor/core';
 import { Device } from '@capacitor/device';
 import { Preferences } from '@capacitor/preferences';
 import { IonicModule } from '@ionic/angular';
-import { Note, NoteKind } from 'src/app/models/note.model';
+import { Note } from 'src/app/models/note.model';
 import { NoteService } from 'src/app/services/note.service';
 import { WebSpeechService } from 'src/app/services/web-speech.service';
 
-/** Write or dictate a note or quote. */
+/** Write or dictate a thought. */
 @Component({
   selector: 'app-note-editor',
   templateUrl: './note-editor.component.html',
@@ -26,7 +26,6 @@ export class NoteEditorComponent implements OnInit, OnDestroy {
   private notes = inject(NoteService);
   speech = inject(WebSpeechService);
 
-  kind: NoteKind = 'note';
   text = '';
   page: number | null = null;
 
@@ -39,7 +38,6 @@ export class NoteEditorComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     if (!this.note) return;
-    this.kind = this.note.kind;
     this.text = this.note.text;
     this.page = this.note.page;
   }
@@ -75,7 +73,7 @@ export class NoteEditorComponent implements OnInit, OnDestroy {
 
     this.saving.set(true);
     this.failed.set(false);
-    const data = { kind: this.kind, text: this.text, page: Number(this.page) > 0 ? Number(this.page) : null };
+    const data = { text: this.text, page: Number(this.page) > 0 ? Number(this.page) : null };
     try {
       if (this.note) await this.notes.update(this.note.id, data);
       else await this.notes.add({ ...data, session_id: this.sessionId });
