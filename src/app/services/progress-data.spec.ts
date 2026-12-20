@@ -43,6 +43,7 @@ describe('Book and session data (SQLite)', () => {
   let books: BookService;
   let sessions: SessionService;
   let app: AppService;
+  let query: jasmine.Spy;
 
   beforeEach(async () => {
     const SQL = await initSqlJs({ locateFile: () => '/assets/sql-wasm.wasm' });
@@ -60,6 +61,7 @@ describe('Book and session data (SQLite)', () => {
     sessions = TestBed.inject(SessionService);
     app = TestBed.inject(AppService);
     const connection = createConnection(db);
+    query = spyOn(connection, 'query').and.callThrough();
     [books, sessions, app, TestBed.inject(HashtagService)].forEach(s => s.setDatabase(connection));
   });
 
@@ -83,10 +85,13 @@ describe('Book and session data (SQLite)', () => {
   });
 
   it('skips sessions whose book no longer exists', async () => {
-    db.run(`INSERT INTO sessions (id, book_id, from_page, to_page) VALUES ('orphan', 'gone', 1, 2)`);
+    db.run(`INSERT INTO sessions (id, book_id, from_page, to_page, start_time, seconds_read)
+      VALUES ('orphan', 'gone', 1, 2, '2026-01-05T05:00:00.000Z', 600)`);
     const result = await sessions.loadSessions();
     expect(result.results).toEqual([]);
     expect(result.count).toBe(0);
+    expect((await app.loadAppData()).totalSecondsRead).toBe(0);
+    expect((await app.loadStreaks('2026-01-05', '2026-01-05')).days[0].seconds_read).toBe(0);
   });
 
   it('recalculates book progress after a session is deleted', async () => {
@@ -127,5 +132,41 @@ describe('Book and session data (SQLite)', () => {
 
     expect(result.todaySecondsRead).toBe(1200);
     expect(result.totalSecondsRead).toBe(2400);
+  });
+
+  it('loads sessions with their books in a fixed number of queries', async () => {
+    await books.addBook(book());
+    await books.addBook(book({ id: 'b2', title: 'Bumi Manusia' }));
+    for (let i = 1; i <= 8; i++) {
+      await sessions.addSession(session(`s${i}`, i, i + 1, i, i % 2 ? 'b1' : 'b2'));
+    }
+    query.calls.reset();
+
+    const result = await sessions.loadSessions({ limit: 100 });
+
+    expect(query).toHaveBeenCalledTimes(3);
+    expect(result.results.map(s => `${s.id}:${s.book.id}`)).toEqual(
+      ['s8:b2', 's7:b1', 's6:b2', 's5:b1', 's4:b2', 's3:b1', 's2:b2', 's1:b1']
+    );
+  });
+
+  it('filters sessions by month and by year, including December', async () => {
+    await books.addBook(book());
+    const times = ['2025-11-30T23:59:59.999Z', '2025-12-01T00:00:00.000Z', '2025-12-31T23:59:59.999Z', '2026-01-01T00:00:00.000Z'];
+    for (const [i, start_time] of times.entries()) {
+      await sessions.addSession({ ...session(`s${i}`, i * 10 + 1, i * 10 + 10, 1), start_time });
+    }
+    const ids = async (filter: object) => (await sessions.loadSessions(filter)).results.map(s => s.id);
+
+    expect(await ids({ year: 2025, month: 12 })).toEqual(['s2', 's1']);
+    expect(await ids({ year: 2025 })).toEqual(['s2', 's1', 's0']);
+    expect(await ids({ month: 1 })).toEqual(['s3']);
+  });
+
+  it('uses the session indexes', () => {
+    const plan = (where: string) =>
+      JSON.stringify(db.exec(`EXPLAIN QUERY PLAN SELECT * FROM sessions WHERE ${where} ORDER BY start_time DESC`)[0].values);
+    expect(plan(`book_id = 'b1'`)).toContain('idx_sessions_book_start');
+    expect(plan(`start_time >= '2026-01-01' AND start_time < '2026-02-01'`)).toContain('idx_sessions_start_time');
   });
 });

@@ -114,5 +114,12 @@ export class EntityUpgradeStatements {
                 `CREATE INDEX IF NOT EXISTS idx_book_hashtags_hashtag_id ON book_hashtags(hashtag_id);`
             ]
         },
+        {
+            toVersion: 10,
+            statements: [
+                `CREATE INDEX IF NOT EXISTS idx_sessions_book_start ON sessions(book_id, start_time);`,
+                `CREATE INDEX IF NOT EXISTS idx_sessions_start_time ON sessions(start_time);`
+            ]
+        },
     ]
 }

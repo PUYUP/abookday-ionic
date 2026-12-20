@@ -1,7 +1,6 @@
 import { DBSQLiteValues, SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { inject, Injectable } from '@angular/core';
 import { Book } from '../db/models/book.model';
-import { BehaviorSubject, Observable } from 'rxjs';
 import { BookListFilter, BookListResponse } from '../models/book.models';
 import { CoverDbService } from './cover-db.service';
 import { HashtagService } from './hashtags.service';
@@ -22,8 +21,6 @@ export class BookService {
     coverService = inject(CoverDbService);
     hashtagService = inject(HashtagService);
 
-    public bookList: BehaviorSubject<Book[]> = new BehaviorSubject<Book[]>([]);
-    private isBookReady: BehaviorSubject<boolean> = new BehaviorSubject(false);
     private db!: SQLiteDBConnection;
 
     private readonly finishedCondition = `
@@ -45,19 +42,6 @@ export class BookService {
         this.db = db;
     }
 
-    bookState(): Observable<boolean> {
-        return this.isBookReady.asObservable();
-    }
-
-    fetchBooks(): Observable<Book[]> {
-        return this.bookList.asObservable();
-    }
-
-    async getBooks(): Promise<void> {
-        await this.loadBooks();
-        this.isBookReady.next(true);
-    }
-
     /**
      * Get book by id
      * 
@@ -76,19 +60,35 @@ export class BookService {
             const hashtags = await this.hashtagService.getHashtagsByBookId(book.id);
             book.hashtags_list = hashtags;
 
-            if (book.cover) {
-                return {
-                    ...book,
-                    cover_url: await this.coverService.getCoverWithFallback(book.cover, book.cover_url),
-                    progress_bar_color: book.progress_bar_color ?? '#dbeafe'
-                };
-            }
-
-
-            return book;
+            return this.withCover(book);
         }
 
         return null;
+    }
+
+    /**
+     * Get several books in one query, keyed by id. Without hashtags_list.
+     */
+    async getBooksByIds(ids: string[]): Promise<Map<string, Book>> {
+        const uniqueIds = [...new Set(ids)];
+        if (uniqueIds.length === 0) return new Map();
+
+        const result = await this.db.query(
+            `SELECT * FROM books WHERE id IN (${uniqueIds.map(() => '?').join(', ')})`,
+            uniqueIds
+        );
+        const books = await Promise.all(
+            ((result.values ?? []) as Book[]).map((book) => this.withCover(book))
+        );
+        return new Map(books.map((book) => [book.id, book]));
+    }
+
+    private async withCover(book: Book): Promise<Book> {
+        const result = { ...book, progress_bar_color: book.progress_bar_color ?? '#dbeafe' };
+        if (book.cover) {
+            result.cover_url = await this.coverService.getCoverWithFallback(book.cover, book.cover_url) ?? undefined;
+        }
+        return result;
     }
 
     /**
@@ -122,20 +122,9 @@ export class BookService {
             [...params, ...params] // params duplikat: 1x WHERE, 1x match_score
         );
 
-        const books = bookResult.values ? bookResult.values : [];
+        const books = (bookResult.values ?? []) as Book[];
 
-        const coverPromises = books.map(async (book) => {
-            if (book.cover) {
-                return {
-                    ...book,
-                    cover_url: await this.coverService.getCoverWithFallback(book.cover, book.cover_url),
-                    progress_bar_color: book.progress_bar_color ?? '#dbeafe'
-                };
-            }
-            return book;
-        });
-
-        const bookResults = (await Promise.all(coverPromises)) as Book[];
+        const bookResults = await Promise.all(books.map((book) => this.withCover(book)));
 
         return {
             results: bookResults,
@@ -187,18 +176,7 @@ export class BookService {
         const results = (result.values ?? []) as Book[];
         const count = countResult.values?.[0]?.total ?? 0;
 
-        const coverPromises = results.map(async (book) => {
-            if (book.cover) {
-                return {
-                    ...book,
-                    cover_url: await this.coverService.getCoverWithFallback(book.cover, book.cover_url),
-                    progress_bar_color: book.progress_bar_color ?? '#dbeafe',
-                };
-            }
-            return book;
-        });
-
-        const bookResults = (await Promise.all(coverPromises)) as Book[];
+        const bookResults = await Promise.all(results.map((book) => this.withCover(book)));
 
         return {
             results: bookResults,
@@ -265,26 +243,10 @@ export class BookService {
         const results = (result.values ?? []) as Book[];
         const count = countResult.values?.[0]?.total ?? 0;
 
-        const coverPromises = results.map(async (book) => {
-            if (book.cover) {
-                return {
-                    ...book,
-                    cover_url: await this.coverService.getCoverWithFallback(book.cover, book.cover_url),
-                    progress_bar_color: book.progress_bar_color ?? '#dbeafe'
-                };
-            }
-
-            return {
-                ...book,
-                progress_bar_color:
-                    book.progress_bar_color ?? '#dbeafe'
-            };
-        });
-
-        const bookResults = await Promise.all(coverPromises);
+        const bookResults = await Promise.all(results.map((book) => this.withCover(book)));
 
         return {
-            results: bookResults as Book[],
+            results: bookResults,
             limit,
             offset,
             count,

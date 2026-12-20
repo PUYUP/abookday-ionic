@@ -225,7 +225,7 @@ export class PublicCalendarComponent implements OnInit {
       }
 
       const covers = byDate.get(date)!;
-      const alreadyAdded = covers.some(c => c.cover_url === session.book.cover_url);
+      const alreadyAdded = covers.some(c => c.bookId === String(session.book.id));
 
       if (!alreadyAdded) {
         covers.push({

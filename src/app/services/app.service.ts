@@ -4,6 +4,9 @@ import { AppResponse } from '../models/app.model';
 import { DayStreak, StreakResult } from '../models/session.model';
 import { format } from 'date-fns';
 
+// Sessions of books deleted in older versions may still exist; don't count them
+const hasBook = `book_id IN (SELECT id FROM books)`;
+
 @Injectable()
 export class AppService {
 
@@ -63,12 +66,13 @@ export class AppService {
             (
                 SELECT COALESCE(SUM(seconds_read), 0)
                 FROM sessions
+                WHERE ${hasBook}
             ) AS totalSecondsRead,
 
             (
                 SELECT COALESCE(SUM(seconds_read), 0)
                 FROM sessions
-                WHERE ${rangeFilter}
+                WHERE ${rangeFilter} AND ${hasBook}
             ) AS todaySecondsRead
         `, rangeValues);
 
@@ -159,7 +163,7 @@ export class AppService {
                 COALESCE(SUM(seconds_read), 0)          AS seconds_read,
                 COALESCE(MAX(target_seconds), 0)        AS target_seconds
             FROM sessions
-            WHERE DATE(start_time) BETWEEN ? AND ?
+            WHERE DATE(start_time) BETWEEN ? AND ? AND ${hasBook}
             GROUP BY DATE(start_time)
             ORDER BY date ASC
         `, [start_date, end_date]);

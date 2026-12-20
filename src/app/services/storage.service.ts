@@ -51,25 +51,15 @@ export class StorageService {
     }
 
     /**
-     * Serahkan koneksi DB baru ke semua service lalu reload data.
+     * Serahkan koneksi DB baru ke semua service.
+     * Data dimuat oleh masing-masing halaman, bukan di sini.
      * Dipanggil saat init pertama atau setelah reset database.
      */
     async reinitializeServices(db: SQLiteDBConnection): Promise<void> {
-        // 1. Set koneksi baru ke semua service
         this.hashtagService.setDatabase(db);
         this.bookService.setDatabase(db);
         this.sessionService.setDatabase(db);
         this.backupService.setDatabase(db);
         this.appService.setDatabase(db);
-
-        // 2. Reload semua data
-        await Promise.all([
-            this.hashtagService.getAllHashtags(),
-            this.bookService.getBooks(),
-            this.sessionService.getSessions(),
-            this.backupService.getUnsyncedCounts(),
-            this.appService.loadAppData(),
-            this.appService.loadConfigs(),
-        ]);
     }
 }

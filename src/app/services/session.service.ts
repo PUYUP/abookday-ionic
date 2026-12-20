@@ -1,37 +1,19 @@
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { inject, Injectable } from '@angular/core';
 import { Book, Session } from '../db/models/book.model';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { CoverDbService } from './cover-db.service';
 import { SessionListFilter, SessionListResponse, SessionResponse } from '../models/session.model';
 import { BookService } from './book.service';
 
 @Injectable()
 export class SessionService {
 
-    coverService = inject(CoverDbService);
     bookService = inject(BookService);
 
-    public sessionList: BehaviorSubject<Session[]> = new BehaviorSubject<Session[]>([]);
-    private isSessionReady: BehaviorSubject<boolean> = new BehaviorSubject(false);
     private db!: SQLiteDBConnection;
 
     // Dipanggil oleh StorageService setelah DB siap
     setDatabase(db: SQLiteDBConnection): void {
         this.db = db;
-    }
-
-    sessionState(): Observable<boolean> {
-        return this.isSessionReady.asObservable();
-    }
-
-    fetchSessions(): Observable<Session[]> {
-        return this.sessionList.asObservable();
-    }
-
-    async getSessions(): Promise<void> {
-        await this.loadSessions();
-        this.isSessionReady.next(true);
     }
 
     /**
@@ -82,13 +64,13 @@ export class SessionService {
         const whereClauses = filterFields.map(field => `${field} = ?`);
         const whereValues: unknown[] = filterFields.map(field => filters[field]);
 
-        // Handle year/month filter via strftime on start_time
+        // A range on start_time, so the index can be used
         if (year !== undefined) {
-            whereClauses.push(`strftime('%Y', start_time) = ?`);
-            whereValues.push(String(year).padStart(4, '0'));
-        }
-
-        if (month !== undefined) {
+            const from = new Date(Date.UTC(year, month ? month - 1 : 0, 1));
+            const to = new Date(Date.UTC(month ? year : year + 1, month ?? 0, 1));
+            whereClauses.push(`start_time >= ?`, `start_time < ?`);
+            whereValues.push(from.toISOString().substring(0, 10), to.toISOString().substring(0, 10));
+        } else if (month !== undefined) {
             whereClauses.push(`strftime('%m', start_time) = ?`);
             whereValues.push(String(month).padStart(2, '0'));
         }
@@ -126,13 +108,11 @@ export class SessionService {
         const results = (result.values ?? []) as Session[];
         const count = countResult.values?.[0]?.total ?? 0;
 
-        const sessionResults = await Promise.all(results.map(async (session) => {
-            const book = await this.bookService.getBookById(session.book_id);
-            return {
-                ...session,
-                book: book
-            } as SessionResponse;
-        }));
+        const books = await this.bookService.getBooksByIds(results.map(session => session.book_id));
+        const sessionResults = results.map(session => ({
+            ...session,
+            book: books.get(session.book_id),
+        } as SessionResponse));
 
         return {
             results: sessionResults,
@@ -157,16 +137,11 @@ export class SessionService {
         if (!bookData) return null;
 
         // sessions validation
-        const filter: SessionListFilter = {
-            book_id: bookData.id,
-            limit: 1,
-            offset: 0,
-            orderBy: 'id',
-            orderDir: 'DESC',
-        }
-
-        const sessions = await this.loadSessions(filter);
-        if (sessions.results.length > 0) {
+        const existing = await this.db.query(
+            `SELECT 1 FROM sessions WHERE book_id = ? LIMIT 1`,
+            [bookData.id]
+        );
+        if (existing.values?.length) {
             // from page must be smaller than to page
             if (from_page >= to_page) {
                 throw new Error('From page must be smaller than to page');
