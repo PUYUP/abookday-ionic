@@ -19,6 +19,9 @@
 </ion-header>
 
 <ion-content>
+  @if (scanning()) {
+  <app-barcode-scanner (scanned)="onScanned($event)" (closed)="scanning.set(false)"></app-barcode-scanner>
+  } @else {
   @if (message()) {
   <p class="tw:px-4 tw:text-center" role="alert">{{ message() }}</p>
   }
@@ -71,6 +74,7 @@
   <p class="tw:text-center tw:text-xs tw:text-neutral-500 tw:pb-6">
     Book data from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>
   </p>
+  }
   }
   }
 </ion-content>

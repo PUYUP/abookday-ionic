@@ -1,5 +1,7 @@
 import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { IonicModule } from '@ionic/angular';
+import { BarcodeScannerComponent, isBookBarcode } from 'src/app/components/barcode-scanner/barcode-scanner.component';
 import { catchError, map, of, startWith, Subject, Subscription, switchMap } from 'rxjs';
 import { BookCatalogService, FoundBook } from 'src/app/services/book-catalog.service';
 
@@ -10,7 +12,7 @@ type State = 'idle' | 'loading' | 'done' | 'busy' | 'failed';
   selector: 'app-book-search',
   templateUrl: './book-search.component.html',
   standalone: true,
-  imports: [IonicModule],
+  imports: [IonicModule, BarcodeScannerComponent],
 })
 export class BookSearchComponent implements OnInit, OnDestroy {
 
@@ -23,6 +25,7 @@ export class BookSearchComponent implements OnInit, OnDestroy {
   readonly state = signal<State>('idle');
   readonly books = signal<FoundBook[]>([]);
   readonly message = signal('');
+  readonly scanning = signal(false);
 
   private searches = new Subject<string>();
   private subscription?: Subscription;
@@ -57,11 +60,15 @@ export class BookSearchComponent implements OnInit, OnDestroy {
 
   async scan() {
     this.message.set('');
+    if (!Capacitor.isNativePlatform()) {
+      this.scanning.set(true);
+      return;
+    }
     try {
       const code = await this.catalog.scanBarcode();
       if (!code) return;
       // other products carry the same kind of barcode
-      if (!/^97[89]\d{10}$/.test(code)) {
+      if (!isBookBarcode(code)) {
         this.message.set('That is not a book barcode. Look for the one starting with 978 or 979.');
         return;
       }
@@ -70,5 +77,10 @@ export class BookSearchComponent implements OnInit, OnDestroy {
       console.error('Barcode scan failed:', error);
       this.message.set('The camera could not be used. You can type the ISBN instead.');
     }
+  }
+
+  onScanned(isbn: string) {
+    this.scanning.set(false);
+    this.search(isbn);
   }
 }

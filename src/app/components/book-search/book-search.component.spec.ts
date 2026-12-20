@@ -10,7 +10,6 @@ describe('BookSearchComponent', () => {
   let fixture: ComponentFixture<BookSearchComponent>;
   let component: BookSearchComponent;
   let answers: Record<string, Subject<FoundBook[]>>;
-  let scanned: string | null;
   const text = () => { fixture.detectChanges(); return fixture.nativeElement.textContent as string; };
 
   beforeEach(() => {
@@ -20,7 +19,6 @@ describe('BookSearchComponent', () => {
       providers: [...appTestingProviders(), {
         provide: BookCatalogService, useValue: {
           search: (query: string) => answers[query] = new Subject(),
-          scanBarcode: async () => scanned,
         }
       }],
     });
@@ -54,13 +52,10 @@ describe('BookSearchComponent', () => {
     expect(text()).toContain('Bumi');
   });
 
-  it('searches a scanned ISBN and refuses other barcodes', async () => {
+  it('searches a scanned ISBN', () => {
     fixture.detectChanges();
-    scanned = '8991234567890';
-    await component.scan();
-    expect(text()).toContain('not a book barcode');
-    scanned = '9786020633176';
-    await component.scan();
+    component.onScanned('9786020633176');
     expect(answers['9786020633176']).toBeDefined();
+    expect(component.scanning()).toBeFalse();
   });
 });

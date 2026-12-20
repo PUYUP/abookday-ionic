@@ -32,6 +32,11 @@
                 "output": "assets"
               },
               {
+                "glob": "zxing_reader.wasm",
+                "input": "node_modules/zxing-wasm/dist/reader",
+                "output": "assets"
+              },
+              {
                 "glob": "**/*.svg",
                 "ignore": [
                   "*-sharp.svg"
@@ -121,6 +126,11 @@
               {
                 "glob": "**/*",
                 "input": "src/assets",
+                "output": "assets"
+              },
+              {
+                "glob": "zxing_reader.wasm",
+                "input": "node_modules/zxing-wasm/dist/reader",
                 "output": "assets"
               },
               {

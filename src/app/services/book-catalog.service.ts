@@ -53,14 +53,14 @@ export class BookCatalogService {
     return key;
   }
 
-  /** The scanned code, or null when the reader closed the scanner. */
+  /** Native apps only. The scanned code, or null when the reader closed the scanner. */
   async scanBarcode(): Promise<string | null> {
-    const { CapacitorBarcodeScanner, CapacitorBarcodeScannerTypeHint } = await import('@capacitor/barcode-scanner');
+    const { CapacitorBarcodeScanner, CapacitorBarcodeScannerCameraDirection, CapacitorBarcodeScannerTypeHint } = await import('@capacitor/barcode-scanner');
     try {
       const { ScanResult } = await CapacitorBarcodeScanner.scanBarcode({
         hint: CapacitorBarcodeScannerTypeHint.EAN_13,
         scanInstructions: 'Point the camera at the barcode on the back of the book',
-        web: { showCameraSelection: false, scannerFPS: 10 },
+        cameraDirection: CapacitorBarcodeScannerCameraDirection.BACK,
       });
       return ScanResult || null;
     } catch (error: any) {
