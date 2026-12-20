@@ -77,8 +77,8 @@ export function initializeFactory(init: InitializeAppService) {
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: !isDevMode(),
       // Register the ServiceWorker as soon as the application is stable
-      // or after 30 seconds (whichever comes first).
-      registrationStrategy: 'registerWhenStable:30000'
+      // or after 5 seconds (whichever comes first), so it soon works offline.
+      registrationStrategy: 'registerWhenStable:5000'
     })
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
