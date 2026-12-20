@@ -5,6 +5,8 @@ import { select, Store } from '@ngrx/store';
 import { AppActions } from './states/actions/app.actions';
 import { environment } from 'src/environments/environment';
 import { SupabaseService } from './services/supabase.service';
+import { BackupService } from './services/backup.service';
+import { Network } from '@capacitor/network';
 import { Actions } from '@ngrx/effects';
 import { Observable } from 'rxjs';
 import { AppState } from './states/reducers/app.reducer';
@@ -21,6 +23,7 @@ export class AppComponent {
   platform = inject(Platform);
   store = inject(Store);
   supabaseService = inject(SupabaseService);
+  backupService = inject(BackupService);
   actions$ = inject(Actions);
   profile$!: Observable<AppState['profile'] | null>;
 
@@ -41,6 +44,12 @@ export class AppComponent {
       if (user) {
         this.store.dispatch(AppActions.loadProfile({ userId: user?.id }));
       }
+
+      // send changes made while offline
+      this.backupService.autoSync();
+      Network.addListener('networkStatusChange', ({ connected }) => {
+        if (connected) this.backupService.autoSync();
+      });
     });
   }
 

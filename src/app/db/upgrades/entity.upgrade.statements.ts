@@ -58,7 +58,8 @@ export class EntityUpgradeStatements {
                     synced_at DATETIME DEFAULT NULL   -- ← pindah dari v4
                 );
                 `,
-                `INSERT INTO configs (key, value) VALUES ('dailyTargetSeconds', 2700);`
+                // Marked as synced: a default must not overwrite the user's own setting on the server
+                `INSERT INTO configs (key, value, synced_at) VALUES ('dailyTargetSeconds', 2700, datetime('now'));`
             ]
         },
         // v4-v7 jadi no-op agar nomor versi tidak loncat
@@ -119,6 +120,22 @@ export class EntityUpgradeStatements {
             statements: [
                 `CREATE INDEX IF NOT EXISTS idx_sessions_book_start ON sessions(book_id, start_time);`,
                 `CREATE INDEX IF NOT EXISTS idx_sessions_start_time ON sessions(start_time);`
+            ]
+        },
+        {
+            toVersion: 11,
+            statements: [
+                `
+                CREATE TABLE IF NOT EXISTS deletions(
+                    table_name TEXT NOT NULL,
+                    row_id TEXT NOT NULL,
+                    PRIMARY KEY(table_name, row_id)
+                );
+                `,
+                // cover_url now means "this cover is uploaded". Covers replaced after a restore
+                // still carry the old URL, so clear it to have them uploaded once more.
+                `UPDATE books SET cover_url = NULL, synced_at = NULL
+                    WHERE cover IS NOT NULL AND cover <> id AND cover NOT LIKE 'http%' AND cover_url IS NOT NULL;`
             ]
         },
     ]

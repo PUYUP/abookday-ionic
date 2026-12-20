@@ -118,6 +118,7 @@ export class BookEditorPage implements OnInit {
       payload = {
         ...payload,
         cover: coverId,
+        cover_url: null, // not uploaded yet
       }
     }
 

@@ -4,6 +4,7 @@ import { Book } from '../db/models/book.model';
 import { BookListFilter, BookListResponse } from '../models/book.models';
 import { CoverDbService } from './cover-db.service';
 import { HashtagService } from './hashtags.service';
+import { recordDeletion } from '../db/deletions';
 
 export const BOOK_STATUS = {
     READING: 'reading',
@@ -317,6 +318,7 @@ export class BookService {
         await this.db.executeSet([
             { statement: `DELETE FROM sessions WHERE book_id = ?`, values: [id] },
             { statement: `DELETE FROM books WHERE id = ?`, values: [id] },
+            recordDeletion('books', id),
         ]);
     }
 

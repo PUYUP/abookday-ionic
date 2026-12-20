@@ -2,7 +2,8 @@ import { AsyncPipe, CommonModule, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import * as ProgressBar from 'progressbar.js';
-import { endOfWeek, format, startOfWeek } from 'date-fns';
+import { endOfWeek, startOfWeek } from 'date-fns';
+import { toLocalDate } from 'src/app/utils/dates';
 import { RouterModule } from '@angular/router';
 import { combineLatest, map } from 'rxjs';
 import { select, Store } from '@ngrx/store';
@@ -41,9 +42,6 @@ export class StreakComponent implements OnInit {
 
   currentValue = 500;
   isAnimating = false;
-  today: string = new Date().toISOString();
-  weekStart: string = startOfWeek(this.today, { weekStartsOn: 1 }).toISOString();
-  weekEnd: string = endOfWeek(this.today, { weekStartsOn: 1 }).toISOString();
 
   streaks: DayStreak[] = [];
   placeholdersLength: number = 0;
@@ -90,8 +88,12 @@ export class StreakComponent implements OnInit {
   }
 
   private loadStats() {
-    const today = format(new Date(), 'yyyy-MM-dd');
-    this.store.dispatch(SessionActions.loadStreaks({ start_date: this.weekStart, end_date: this.weekEnd }));
+    const now = new Date();
+    const today = toLocalDate(now);
+    this.store.dispatch(SessionActions.loadStreaks({
+      start_date: toLocalDate(startOfWeek(now, { weekStartsOn: 1 })),
+      end_date: toLocalDate(endOfWeek(now, { weekStartsOn: 1 })),
+    }));
     this.store.dispatch(AppActions.loadApps({ params: { fromDate: today, toDate: today } }));
   }
 

@@ -9,9 +9,10 @@ import { combineLatest, firstValueFrom, map } from 'rxjs';
 import { select, Store } from '@ngrx/store';
 import { selectUnfinishedBooks } from 'src/app/states/selectors/book.selectors';
 import { BookActions } from 'src/app/states/actions/book.actions';
-import { Book } from 'src/app/db/models/book.model';
+import { Book, Session } from 'src/app/db/models/book.model';
 import { SessionActions } from 'src/app/states/actions/session.actions';
-import { add, subSeconds } from 'date-fns';
+import { add, addSeconds, format, parseISO, subSeconds } from 'date-fns';
+import { toLocalDate } from 'src/app/utils/dates';
 import { FloorPipe } from 'src/app/pipes/floor.pipe';
 import { getInitials } from 'src/app/utils/helpers';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
@@ -49,7 +50,7 @@ export class ProgressEditorPage implements OnInit {
 
   getInitial = getInitials;
   showToolbarShadow: WritableSignal<boolean> = signal(false);
-  selectedDate: string = new Date().toISOString();
+  selectedDate: string = this.toPickerValue(new Date()); // local time, as ion-datetime expects
   selectedBook: Book | null = null;
 
   form: FormGroup = new FormGroup({
@@ -61,7 +62,7 @@ export class ProgressEditorPage implements OnInit {
   }, { validators: this.to_pageValidator });
 
   sessionId: string | null = this.route.snapshot.paramMap.get('sessionId');
-  today = new Date().toISOString().substring(0, 10);
+  today = toLocalDate();
   filter: BookListFilter = {
     limit: 6,
     offset: 0,
@@ -85,7 +86,7 @@ export class ProgressEditorPage implements OnInit {
           book: action.result.book.id,
         });
 
-        this.selectedDate = action.result.start_time;
+        this.selectedDate = this.getEndTime(action.result);
       }
     });
   }
@@ -130,8 +131,17 @@ export class ProgressEditorPage implements OnInit {
         book: session.book.id,
       });
 
-      this.selectedDate = session.start_time;
+      this.selectedDate = this.getEndTime(session);
     }
+  }
+
+  private toPickerValue(date: Date): string {
+    return format(date, "yyyy-MM-dd'T'HH:mm:ss");
+  }
+
+  // Derived from start_time: older sessions may have end_time saved without a timezone
+  private getEndTime(session: Session): string {
+    return this.toPickerValue(addSeconds(new Date(session.start_time), session.seconds_read));
   }
 
   getSelectedBook(books: Book[]) {
@@ -171,17 +181,11 @@ export class ProgressEditorPage implements OnInit {
       : this.form.value.seconds_read * 60 * 60;
 
     const hasTime = /T\d{2}:\d{2}:\d{2}/.test(this.selectedDate);
-
-    // add time to date
-    if (!hasTime) {
-      const now = new Date();
-      this.selectedDate = add(new Date(this.selectedDate), {
-        hours: now.getHours(),
-        minutes: now.getMinutes(),
-      }).toISOString();
-    }
-
-    const start_time = subSeconds(this.selectedDate, seconds_read);
+    const now = new Date();
+    const end_time = hasTime
+      ? new Date(this.selectedDate)
+      : add(parseISO(this.selectedDate), { hours: now.getHours(), minutes: now.getMinutes() });
+    const start_time = subSeconds(end_time, seconds_read);
 
     if (this.sessionId) {
       // update
@@ -189,7 +193,7 @@ export class ProgressEditorPage implements OnInit {
         from_page: this.form.value.from_page,
         to_page: this.form.value.to_page,
         seconds_read: seconds_read,
-        end_time: this.selectedDate.toString(),
+        end_time: end_time.toISOString(),
         start_time: start_time.toISOString(),
       }
 
@@ -215,7 +219,7 @@ export class ProgressEditorPage implements OnInit {
         from_page: this.form.value.from_page,
         to_page: this.form.value.to_page,
         seconds_read: seconds_read,
-        end_time: this.selectedDate.toString(),
+        end_time: end_time.toISOString(),
         start_time: start_time.toISOString(),
         target_seconds: dailyTargetSeconds,
       }
@@ -243,7 +247,7 @@ export class ProgressEditorPage implements OnInit {
   }
 
   selectDateChange(event: CustomEvent) {
-    this.selectedDate = event.detail?.value || new Date().toISOString();
+    this.selectedDate = event.detail?.value || this.toPickerValue(new Date());
 
     if (event.target) {
       // @ts-ignore

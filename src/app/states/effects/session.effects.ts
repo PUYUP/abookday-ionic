@@ -9,7 +9,6 @@ import { Toast } from '@capacitor/toast';
 import { AppService } from 'src/app/services/app.service';
 import { SupabaseService } from 'src/app/services/supabase.service';
 import { BackupService } from 'src/app/services/backup.service';
-import { Network } from '@capacitor/network';
 
 @Injectable()
 export class SessionEffects {
@@ -42,14 +41,7 @@ export class SessionEffects {
       tap(async (action) => {
         console.log('Add session success:', { session: action.result });
 
-        const { connected } = await Network.getStatus();
-        const user = await this.supabaseService.getUser();
-
-        if (user && connected) {
-          try {
-            await this.backupService.syncAll();
-          } catch { /* error sudah di-emit lewat progress$ */ }
-        }
+        await this.backupService.autoSync();
       })
     )
   }, { dispatch: false });
@@ -90,14 +82,7 @@ export class SessionEffects {
       tap(async (action) => {
         console.log('Update session success:', action.result);
 
-        const { connected } = await Network.getStatus();
-        const user = await this.supabaseService.getUser();
-
-        if (user && connected) {
-          try {
-            await this.backupService.syncAll();
-          } catch { /* error sudah di-emit lewat progress$ */ }
-        }
+        await this.backupService.autoSync();
       })
     )
   }, { dispatch: false });
@@ -177,19 +162,7 @@ export class SessionEffects {
       tap(async (action) => {
         console.log('Delete session success:', action.id);
 
-        const { connected } = await Network.getStatus();
-        const user = await this.supabaseService.getUser();
-
-        if (user && connected) {
-          try {
-            await this.supabaseService.client.from('sessions')
-              .delete().eq('id', action.id)
-              .eq('user_id', user.id);
-
-            // push the recalculated book progress
-            await this.backupService.syncAll();
-          } catch { /* error sudah di-emit lewat progress$ */ }
-        }
+        await this.backupService.autoSync();
       })
     )
   }, { dispatch: false });
@@ -456,19 +429,19 @@ export class SessionEffects {
           const end = new Date(year, month, 1);
 
           query = query
-            .gte('created_at', start.toISOString())
-            .lt('created_at', end.toISOString());
+            .gte('start_time', start.toISOString())
+            .lt('start_time', end.toISOString());
         } else if (year) {
           const start = new Date(year, 0, 1);
           const end = new Date(year + 1, 0, 1);
 
           query = query
-            .gte('created_at', start.toISOString())
-            .lt('created_at', end.toISOString());
+            .gte('start_time', start.toISOString())
+            .lt('start_time', end.toISOString());
         }
 
         query = query
-          .order('created_at', { ascending: false })
+          .order('start_time', { ascending: false })
           .range(offset, offset + limit - 1);
 
         return from(query).pipe(

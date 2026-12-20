@@ -16,6 +16,7 @@ import { selectAllSessionsByBookId } from 'src/app/states/selectors/session.sele
 import groupByDate, { getInitials } from 'src/app/utils/helpers';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { format } from 'date-fns';
+import { toLocalDate } from 'src/app/utils/dates';
 
 Chart.register(...registerables);
 
@@ -175,7 +176,7 @@ export class BookDetailPage implements OnInit {
    * Chart
    */
   private getDayKey(isoString: string): string {
-    return isoString.slice(0, 10);
+    return toLocalDate(isoString);
   }
 
   private groupByDay(sessions: SessionResponse[]): Record<string, number> {

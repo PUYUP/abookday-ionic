@@ -7,7 +7,6 @@ import { Book } from 'src/app/db/models/book.model';
 import { SupabaseService } from 'src/app/services/supabase.service';
 import { BackupService } from 'src/app/services/backup.service';
 import { HashtagService } from 'src/app/services/hashtags.service';
-import { Network } from '@capacitor/network';
 
 @Injectable()
 export class BookEffects {
@@ -39,14 +38,7 @@ export class BookEffects {
       tap(async (action) => {
         console.log('Add book success:', { book: action.result });
 
-        const { connected } = await Network.getStatus();
-        const user = await this.supabaseService.getUser();
-
-        if (user && connected) {
-          try {
-            await this.backupService.syncAll();
-          } catch { /* error sudah di-emit lewat progress$ */ }
-        }
+        await this.backupService.autoSync();
       })
     )
   }, { dispatch: false });
@@ -82,14 +74,7 @@ export class BookEffects {
       tap(async (action) => {
         console.log('Update book success:', action.result);
 
-        const { connected } = await Network.getStatus();
-        const user = await this.supabaseService.getUser();
-
-        if (user && connected) {
-          try {
-            await this.backupService.syncAll();
-          } catch { /* error sudah di-emit lewat progress$ */ }
-        }
+        await this.backupService.autoSync();
       })
     )
   }, { dispatch: false });
@@ -125,20 +110,7 @@ export class BookEffects {
       tap(async (action) => {
         console.log('Delete book success:', action.id);
 
-        const { connected } = await Network.getStatus();
-        const user = await this.supabaseService.getUser();
-
-        if (user && connected) {
-          try {
-            // sessions first, so a restore never brings back sessions without a book
-            await this.supabaseService.client.from('sessions')
-              .delete().eq('book_id', action.id)
-              .eq('user_id', user.id);
-            await this.supabaseService.client.from('books')
-              .delete().eq('id', action.id)
-              .eq('user_id', user.id);
-          } catch { /* error sudah di-emit lewat progress$ */ }
-        }
+        await this.backupService.autoSync();
       })
     )
   }, { dispatch: false });
@@ -420,14 +392,7 @@ export class BookEffects {
       tap(async (action) => {
         console.log('Update hashtag success:', action.result);
 
-        const { connected } = await Network.getStatus();
-        const user = await this.supabaseService.getUser();
-
-        if (user && connected) {
-          try {
-            await this.backupService.syncAll();
-          } catch { /* error sudah di-emit lewat progress$ */ }
-        }
+        await this.backupService.autoSync();
       })
     )
   }, { dispatch: false });
@@ -463,21 +428,7 @@ export class BookEffects {
       tap(async (action) => {
         console.log('Delete hashtag success:', action.id);
 
-        const { connected } = await Network.getStatus();
-        const user = await this.supabaseService.getUser();
-
-        if (user && connected) {
-          try {
-            await this.backupService.syncAll();
-          } catch { /* error sudah di-emit lewat progress$ */ }
-
-          try {
-            await this.supabaseService.client.from('hashtags')
-              .delete()
-              .eq('id', action.id)
-              .eq('user_id', user.id);
-          } catch { /* error sudah di-emit lewat progress$ */ }
-        }
+        await this.backupService.autoSync();
       })
     )
   }, { dispatch: false });

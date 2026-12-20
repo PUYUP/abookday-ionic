@@ -1,5 +1,6 @@
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { inject, Injectable } from '@angular/core';
+import { recordDeletion } from '../db/deletions';
 import { Hashtag, HashtagListResponse, HashtagWithCount } from '../models/book.models';
 
 @Injectable()
@@ -106,10 +107,10 @@ export class HashtagService {
      * Cascade will remove related book_hashtags rows automatically.
      */
     async deleteHashtag(id: string): Promise<void> {
-        await this.db.run(
-            `DELETE FROM hashtags WHERE id = ?`,
-            [id]
-        );
+        await this.db.executeSet([
+            { statement: `DELETE FROM hashtags WHERE id = ?`, values: [id] },
+            recordDeletion('hashtags', id),
+        ]);
     }
 
     /**
@@ -164,10 +165,17 @@ export class HashtagService {
      * Detach a hashtag from a book.
      */
     async detachHashtagFromBook(bookId: string, hashtagId: string): Promise<void> {
-        await this.db.run(
-            `DELETE FROM book_hashtags WHERE book_id = ? AND hashtag_id = ?`,
-            [bookId, hashtagId]
-        );
+        await this.db.executeSet([
+            {
+                statement: `INSERT OR REPLACE INTO deletions (table_name, row_id)
+                    SELECT 'book_hashtags', id FROM book_hashtags WHERE book_id = ? AND hashtag_id = ?`,
+                values: [bookId, hashtagId],
+            },
+            {
+                statement: `DELETE FROM book_hashtags WHERE book_id = ? AND hashtag_id = ?`,
+                values: [bookId, hashtagId],
+            },
+        ]);
     }
 
     /**

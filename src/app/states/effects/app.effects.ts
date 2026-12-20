@@ -5,7 +5,6 @@ import { AppService } from 'src/app/services/app.service';
 import { AppActions } from '../actions/app.actions';
 import { SupabaseService } from 'src/app/services/supabase.service';
 import { BackupService } from 'src/app/services/backup.service';
-import { Network } from '@capacitor/network';
 import { Toast } from '@capacitor/toast';
 
 @Injectable()
@@ -102,14 +101,7 @@ export class AppEffects {
       tap(async (action) => {
         console.log('Update configs success:', action.result);
 
-        const { connected } = await Network.getStatus();
-        const user = await this.supabaseService.getUser();
-
-        if (user && connected) {
-          try {
-            await this.backupService.syncAll();
-          } catch { /* error sudah di-emit lewat progress$ */ }
-        }
+        await this.backupService.autoSync();
       })
     )
   }, { dispatch: false });

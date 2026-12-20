@@ -12,7 +12,8 @@ import { SessionResponse } from 'src/app/models/session.model';
 import { Router, RouterModule } from '@angular/router';
 import { BookListFilter } from 'src/app/models/book.models';
 import { BookActions } from 'src/app/states/actions/book.actions';
-import { addDays, subDays } from 'date-fns';
+import { addDays } from 'date-fns';
+import { dateRange, toLocalDate } from 'src/app/utils/dates';
 import { combineLatest, map } from 'rxjs';
 import { selectLoadAll } from 'src/app/states/selectors/book.selectors';
 import { selectSessionsCalendar } from 'src/app/states/selectors/session.selectors';
@@ -57,14 +58,13 @@ export class ArchivePage implements OnInit {
     offset: 0,
   }
 
-  private today = new Date().toISOString().substring(0, 10);
   readonly PLACEHOLDER_COVER = 'https://ionicframework.com/docs/img/demos/thumbnail.svg';
 
   calendarOptions: WritableSignal<CalendarOptions> = signal({
     initialView: 'dayGridMonth',
     plugins: [dayGridPlugin],
     validRange: {
-      end: addDays(this.today, 0),
+      end: toLocalDate(addDays(new Date(), 1)), // exclusive, so today is the last day
     },
     height: 'auto',
     timeZone: 'local',
@@ -155,8 +155,8 @@ export class ArchivePage implements OnInit {
       }
     },
     datesSet: (info) => {
-      this.currentRangeStart = addDays(info.view.currentStart, 1).toISOString().substring(0, 10);
-      this.currentRangeEnd = addDays(info.view.currentEnd, 0).toISOString().substring(0, 10);
+      this.currentRangeStart = toLocalDate(info.view.currentStart);
+      this.currentRangeEnd = toLocalDate(info.view.currentEnd);
 
       // Langsung tampilkan skeleton di semua cell sebelum fetch data
       const skeletonEvents = this.generateSkeletonEvents(
@@ -228,24 +228,11 @@ export class ArchivePage implements OnInit {
     this.store.dispatch(BookActions.loadBooks({ params: this.filter }));
   }
 
-  private generateDateRange(startStr: string, endStr: string): string[] {
-    const dates: string[] = [];
-    const current = new Date(startStr);
-    const end = new Date(endStr);
-
-    while (current < end) {
-      dates.push(current.toISOString().substring(0, 10));
-      current.setDate(current.getDate() + 1);
-    }
-
-    return dates;
-  }
-
   // Generate skeleton placeholder untuk semua cell saat loading
   private generateSkeletonEvents(rangeStart: string, rangeEnd: string): EventInput[] {
     if (!rangeStart || !rangeEnd) return [];
 
-    const allDates = this.generateDateRange(rangeStart, rangeEnd);
+    const allDates = dateRange(rangeStart, rangeEnd);
 
     return allDates.map(date => ({
       start: date,
@@ -270,7 +257,7 @@ export class ArchivePage implements OnInit {
     const byDate = new Map<string, { cover_url: string; bookId: string; title: string; progress_bar_color: string }[]>();
 
     for (const session of sessions) {
-      const date = session.start_time.substring(0, 10);
+      const date = toLocalDate(session.start_time);
 
       if (!byDate.has(date)) {
         byDate.set(date, []);
@@ -291,7 +278,7 @@ export class ArchivePage implements OnInit {
 
     // Tanggal tanpa sesi → tampilkan tombol "add"
     if (rangeStart && rangeEnd) {
-      const allDates = this.generateDateRange(rangeStart, addDays(this.today, 1).toDateString());
+      const allDates = dateRange(rangeStart, toLocalDate(addDays(new Date(), 1)));
       for (const date of allDates) {
         if (!byDate.has(date)) {
           byDate.set(date, [{ cover_url: this.PLACEHOLDER_COVER, bookId: '', title: '', progress_bar_color: '' }]);

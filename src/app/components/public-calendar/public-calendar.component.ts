@@ -9,6 +9,7 @@ import { IonicModule } from '@ionic/angular';
 import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { addDays } from 'date-fns';
+import { dateRange, toLocalDate } from 'src/app/utils/dates';
 import { SessionResponse } from 'src/app/models/session.model';
 import { SessionActions } from 'src/app/states/actions/session.actions';
 import { getTextColor } from 'src/app/utils/color-luminance';
@@ -39,7 +40,6 @@ export class PublicCalendarComponent implements OnInit {
   private currentRangeEnd: string = '';
   private currentSessions: SessionResponse[] = [];
 
-  private today = new Date().toISOString().substring(0, 10);
   private year = new Date().getFullYear();
   private month = new Date().getMonth() + 1;
 
@@ -49,7 +49,7 @@ export class PublicCalendarComponent implements OnInit {
     initialView: 'dayGridMonth',
     plugins: [dayGridPlugin],
     validRange: {
-      end: addDays(this.today, 0),
+      end: toLocalDate(addDays(new Date(), 1)), // exclusive, so today is the last day
     },
     height: 'auto',
     timeZone: 'local',
@@ -132,8 +132,8 @@ export class PublicCalendarComponent implements OnInit {
       });
     },
     datesSet: async (info) => {
-      this.currentRangeStart = addDays(info.view.currentStart, 1).toISOString().substring(0, 10);
-      this.currentRangeEnd = addDays(info.view.currentEnd, 0).toISOString().substring(0, 10);
+      this.currentRangeStart = toLocalDate(info.view.currentStart);
+      this.currentRangeEnd = toLocalDate(info.view.currentEnd);
 
       // Langsung tampilkan skeleton di semua cell sebelum fetch data
       const skeletonEvents = this.generateSkeletonEvents(
@@ -176,24 +176,11 @@ export class PublicCalendarComponent implements OnInit {
     this.hideOtherMonthRows();
   }
 
-  private generateDateRange(startStr: string, endStr: string): string[] {
-    const dates: string[] = [];
-    const current = new Date(startStr);
-    const end = new Date(endStr);
-
-    while (current < end) {
-      dates.push(current.toISOString().substring(0, 10));
-      current.setDate(current.getDate() + 1);
-    }
-
-    return dates;
-  }
-
   // Generate skeleton placeholder untuk semua cell saat loading
   private generateSkeletonEvents(rangeStart: string, rangeEnd: string): EventInput[] {
     if (!rangeStart || !rangeEnd) return [];
 
-    const allDates = this.generateDateRange(rangeStart, rangeEnd);
+    const allDates = dateRange(rangeStart, rangeEnd);
 
     return allDates.map(date => ({
       start: date,
@@ -218,7 +205,7 @@ export class PublicCalendarComponent implements OnInit {
     const byDate = new Map<string, { cover_url: string; bookId: string; title: string; progress_bar_color: string }[]>();
 
     for (const session of sessions) {
-      const date = session.start_time.substring(0, 10);
+      const date = toLocalDate(session.start_time);
 
       if (!byDate.has(date)) {
         byDate.set(date, []);
@@ -239,7 +226,7 @@ export class PublicCalendarComponent implements OnInit {
 
     // Tanggal tanpa sesi → tampilkan tombol "add"
     if (rangeStart && rangeEnd) {
-      const allDates = this.generateDateRange(rangeStart, addDays(this.today, 1).toDateString());
+      const allDates = dateRange(rangeStart, toLocalDate(addDays(new Date(), 1)));
       for (const date of allDates) {
         if (!byDate.has(date)) {
           byDate.set(date, [{ cover_url: this.PLACEHOLDER_COVER, bookId: '', title: '', progress_bar_color: '' }]);

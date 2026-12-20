@@ -1,31 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { EntityUpgradeStatements } from '../db/upgrades/entity.upgrade.statements';
+import { createConnection, createTestDatabase } from '../testing/sqlite';
 import { Book, Session } from '../db/models/book.model';
 import { AppService } from './app.service';
 import { BookService } from './book.service';
 import { CoverDbService } from './cover-db.service';
 import { HashtagService } from './hashtags.service';
 import { SessionService } from './session.service';
-
-// Global from sql.js, loaded through the test `scripts` in angular.json
-declare const initSqlJs: (config: { locateFile: () => string }) => Promise<any>;
-
-/** The parts of SQLiteDBConnection the services use, backed by a real in-memory SQLite. */
-function createConnection(db: any): any {
-  return {
-    query: async (sql: string, values: unknown[] = []) => {
-      const statement = db.prepare(sql);
-      statement.bind(values);
-      const rows = [];
-      while (statement.step()) rows.push(statement.getAsObject());
-      statement.free();
-      return { values: rows };
-    },
-    run: async (sql: string, values: unknown[] = []) => db.run(sql, values),
-    executeSet: async (set: { statement: string; values: unknown[] }[]) =>
-      set.forEach(({ statement, values }) => db.run(statement, values)),
-  };
-}
 
 const book = (changes: Partial<Book> = {}) => ({
   id: 'b1', title: 'Laskar Pelangi', type: 'fiction', format: 'paperback', pages: 100, cover: null,
@@ -46,10 +26,7 @@ describe('Book and session data (SQLite)', () => {
   let query: jasmine.Spy;
 
   beforeEach(async () => {
-    const SQL = await initSqlJs({ locateFile: () => '/assets/sql-wasm.wasm' });
-    db = new SQL.Database();
-    db.run('PRAGMA foreign_keys = ON;');
-    new EntityUpgradeStatements().userUpgrades.forEach(u => u.statements.forEach(s => db.run(s)));
+    db = await createTestDatabase();
 
     TestBed.configureTestingModule({
       providers: [
@@ -150,9 +127,11 @@ describe('Book and session data (SQLite)', () => {
     );
   });
 
-  it('filters sessions by month and by year, including December', async () => {
+  it('filters sessions by local month and year, including December', async () => {
     await books.addBook(book());
-    const times = ['2025-11-30T23:59:59.999Z', '2025-12-01T00:00:00.000Z', '2025-12-31T23:59:59.999Z', '2026-01-01T00:00:00.000Z'];
+    const times = [
+      new Date(2025, 10, 30, 23, 59), new Date(2025, 11, 1, 0, 0), new Date(2025, 11, 31, 23, 59), new Date(2026, 0, 1, 0, 0),
+    ].map(time => time.toISOString());
     for (const [i, start_time] of times.entries()) {
       await sessions.addSession({ ...session(`s${i}`, i * 10 + 1, i * 10 + 10, 1), start_time });
     }
@@ -168,5 +147,17 @@ describe('Book and session data (SQLite)', () => {
       JSON.stringify(db.exec(`EXPLAIN QUERY PLAN SELECT * FROM sessions WHERE ${where} ORDER BY start_time DESC`)[0].values);
     expect(plan(`book_id = 'b1'`)).toContain('idx_sessions_book_start');
     expect(plan(`start_time >= '2026-01-01' AND start_time < '2026-02-01'`)).toContain('idx_sessions_start_time');
+  });
+
+  it('puts early morning sessions on the local day in the streak', async () => {
+    await books.addBook(book());
+    await sessions.addSession({ ...session('s1', 1, 10, 1), start_time: new Date(2026, 0, 5, 0, 30).toISOString() });
+    await sessions.addSession({ ...session('s2', 11, 20, 1), start_time: new Date(2026, 0, 6, 23, 30).toISOString() });
+
+    const { days } = await app.loadStreaks('2026-01-05', '2026-01-06');
+
+    expect(days.map(d => [d.date, d.dayName, d.seconds_read])).toEqual([
+      ['2026-01-05', 'Mon', 600], ['2026-01-06', 'Tue', 600],
+    ]);
   });
 });

@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Book, Session } from '../db/models/book.model';
 import { SessionListFilter, SessionListResponse, SessionResponse } from '../models/session.model';
 import { BookService } from './book.service';
+import { recordDeletion } from '../db/deletions';
 
 @Injectable()
 export class SessionService {
@@ -64,14 +65,14 @@ export class SessionService {
         const whereClauses = filterFields.map(field => `${field} = ?`);
         const whereValues: unknown[] = filterFields.map(field => filters[field]);
 
-        // A range on start_time, so the index can be used
+        // A range on start_time (local month or year), so the index can be used
         if (year !== undefined) {
-            const from = new Date(Date.UTC(year, month ? month - 1 : 0, 1));
-            const to = new Date(Date.UTC(month ? year : year + 1, month ?? 0, 1));
+            const from = new Date(year, month ? month - 1 : 0, 1);
+            const to = new Date(month ? year : year + 1, month ?? 0, 1);
             whereClauses.push(`start_time >= ?`, `start_time < ?`);
-            whereValues.push(from.toISOString().substring(0, 10), to.toISOString().substring(0, 10));
+            whereValues.push(from.toISOString(), to.toISOString());
         } else if (month !== undefined) {
-            whereClauses.push(`strftime('%m', start_time) = ?`);
+            whereClauses.push(`strftime('%m', start_time, 'localtime') = ?`);
             whereValues.push(String(month).padStart(2, '0'));
         }
 
@@ -227,7 +228,10 @@ export class SessionService {
         const result = await this.db.query(`SELECT book_id FROM sessions WHERE id = ?`, [id]);
         const bookId = result.values?.[0]?.book_id;
 
-        await this.db.run(`DELETE FROM sessions WHERE id = ?`, [id]);
+        await this.db.executeSet([
+            { statement: `DELETE FROM sessions WHERE id = ?`, values: [id] },
+            recordDeletion('sessions', id),
+        ]);
         return bookId ? this.recalculateBookProgress(bookId) : null;
     }
 

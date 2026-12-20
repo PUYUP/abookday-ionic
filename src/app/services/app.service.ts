@@ -2,7 +2,7 @@ import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { Injectable } from '@angular/core';
 import { AppResponse } from '../models/app.model';
 import { DayStreak, StreakResult } from '../models/session.model';
-import { format } from 'date-fns';
+import { addDays, format, parseISO } from 'date-fns';
 
 // Sessions of books deleted in older versions may still exist; don't count them
 const hasBook = `book_id IN (SELECT id FROM books)`;
@@ -159,14 +159,14 @@ export class AppService {
     async loadStreaks(start_date: string, end_date: string): Promise<StreakResult> {
         const result = await this.db.query(`
             SELECT
-                DATE(start_time)                        AS date,
+                DATE(start_time, 'localtime')           AS date,
                 COALESCE(SUM(seconds_read), 0)          AS seconds_read,
                 COALESCE(MAX(target_seconds), 0)        AS target_seconds
             FROM sessions
-            WHERE DATE(start_time) BETWEEN ? AND ? AND ${hasBook}
-            GROUP BY DATE(start_time)
+            WHERE start_time >= ? AND start_time < ? AND ${hasBook}
+            GROUP BY DATE(start_time, 'localtime')
             ORDER BY date ASC
-        `, [start_date, end_date]);
+        `, [parseISO(start_date).toISOString(), addDays(parseISO(end_date), 1).toISOString()]);
 
         // Buat map dari hasil query agar pencarian O(1)
         const sessionMap = new Map<string, { seconds_read: number; target_seconds: number }>();
@@ -179,8 +179,8 @@ export class AppService {
 
         // Iterasi setiap hari dalam rentang dan bangun array DayStreak
         const days: DayStreak[] = [];
-        const current = new Date(start_date);
-        const end = new Date(end_date);
+        const current = parseISO(start_date);
+        const end = parseISO(end_date);
 
         while (current <= end) {
             const dateStr = this.toDateString(current);
@@ -195,7 +195,7 @@ export class AppService {
 
             days.push({
                 date: dateStr,
-                dayName: format(dateStr, 'eee'),
+                dayName: format(current, 'eee'),
                 seconds_read,
                 target_seconds,
                 percentage,
