@@ -17,7 +17,8 @@ import { WebSpeechService } from 'src/app/services/web-speech.service';
 })
 export class NoteEditorComponent implements OnInit, OnDestroy {
 
-  @Input() bookId = '';
+  /** For a new note */
+  @Input() sessionId = '';
   @Input() note: Note | null = null;
   @Output() saved = new EventEmitter<void>();
   @Output() cancelled = new EventEmitter<void>();
@@ -77,7 +78,7 @@ export class NoteEditorComponent implements OnInit, OnDestroy {
     const data = { kind: this.kind, text: this.text, page: Number(this.page) > 0 ? Number(this.page) : null };
     try {
       if (this.note) await this.notes.update(this.note.id, data);
-      else await this.notes.add({ ...data, book_id: this.bookId });
+      else await this.notes.add({ ...data, session_id: this.sessionId });
       this.saved.emit();
     } catch (error) {
       console.error('Saving the note failed:', error);

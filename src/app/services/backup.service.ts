@@ -31,11 +31,11 @@ const TABLE_CONFIG: Record<string, TableConfig> = {
     notes: { label: 'Notes', conflictCol: 'id' },
 };
 
-/** The notes table is newer than the others and may not exist on the server yet. */
+/** The notes table is newer than the others: the server may not have it, or still its first version. */
 const OPTIONAL_TABLES = ['notes'];
 
 function isMissingTable(table: string, error: { code?: string } | null): boolean {
-    return !!error && OPTIONAL_TABLES.includes(table) && ['PGRST205', '42P01'].includes(error.code ?? '');
+    return !!error && OPTIONAL_TABLES.includes(table) && ['PGRST205', '42P01', '23502'].includes(error.code ?? '');
 }
 
 @Injectable({ providedIn: 'root' })
@@ -86,7 +86,9 @@ export class BackupService {
 
     /** Rows without a book (left by older versions) are never sent */
     private sendable(table: string): string {
-        return ['sessions', 'notes'].includes(table) ? `AND ${HAS_BOOK}` : '';
+        if (table === 'sessions') return `AND ${HAS_BOOK}`;
+        if (table === 'notes') return `AND session_id IN (SELECT id FROM sessions WHERE ${HAS_BOOK})`;
+        return '';
     }
 
     // ─── BACKUP: SQLite → Supabase ────────────────────────────────────────────
@@ -127,9 +129,9 @@ export class BackupService {
         const order: { table: SyncedTable; children: [SyncedTable, string][] }[] = [
             { table: 'book_hashtags', children: [] },
             { table: 'notes', children: [] },
-            { table: 'sessions', children: [] },
+            { table: 'sessions', children: [['notes', 'session_id']] },
             { table: 'hashtags', children: [['book_hashtags', 'hashtag_id']] },
-            { table: 'books', children: [['sessions', 'book_id'], ['notes', 'book_id'], ['book_hashtags', 'book_id']] },
+            { table: 'books', children: [['sessions', 'book_id'], ['book_hashtags', 'book_id']] },
         ];
         const result = await this.db.query(`SELECT table_name, row_id FROM deletions`);
         const rows: { table_name: string; row_id: string }[] = result.values ?? [];
@@ -380,10 +382,23 @@ export class BackupService {
 
         remote['hashtags'] = remote['hashtags'].filter(h => keptId.get(h.id) === h.id);
         remote['sessions'] = remote['sessions'].filter(s => bookIds.has(s.book_id));
-        remote['notes'] = remote['notes'].filter(n => bookIds.has(n.book_id));
+        remote['notes'] = this.attachNotes(remote['notes'], remote['sessions']);
         remote['book_hashtags'] = remote['book_hashtags']
             .filter(link => bookIds.has(link.book_id) && keptId.has(link.hashtag_id))
             .map(link => ({ ...link, hashtag_id: keptId.get(link.hashtag_id) }));
+    }
+
+    /** Notes from before they belonged to a session only know their book: use its latest session. */
+    private attachNotes(notes: any[], sessions: any[]): any[] {
+        const ids = new Set(sessions.map(s => s.id));
+        const latest = new Map<string, any>();
+        for (const session of sessions) {
+            const current = latest.get(session.book_id);
+            if (!current || session.start_time > current.start_time) latest.set(session.book_id, session);
+        }
+        return notes
+            .map(note => ids.has(note.session_id) ? note : { ...note, session_id: latest.get(note.book_id)?.id })
+            .filter(note => note.session_id);
     }
 
     private async restoreCovers(books: any[]): Promise<any[]> {

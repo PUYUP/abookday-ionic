@@ -164,5 +164,43 @@ export class EntityUpgradeStatements {
                 `CREATE INDEX IF NOT EXISTS idx_notes_book ON notes(book_id, created_at);`
             ]
         },
+        {
+            // Notes belong to a session, which already knows the book: book_id goes away
+            toVersion: 14,
+            statements: [
+                // Keep notes of books that have no session yet by giving them an empty one
+                `INSERT INTO sessions (id, book_id, from_page, to_page, start_time, end_time, seconds_read, target_seconds)
+                    SELECT MIN(n.id), n.book_id, COALESCE(MAX(n.page), 0), COALESCE(MAX(n.page), 0), MIN(n.created_at), MIN(n.created_at), 0, 0
+                    FROM notes n
+                    WHERE n.book_id IN (SELECT id FROM books) AND n.book_id NOT IN (SELECT book_id FROM sessions)
+                    GROUP BY n.book_id;`,
+                `
+                CREATE TABLE IF NOT EXISTS notes_new(
+                    id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    kind TEXT NOT NULL DEFAULT 'note',
+                    text TEXT NOT NULL,
+                    page INTEGER,
+                    created_at DATETIME NOT NULL,
+                    updated_at DATETIME NOT NULL,
+                    synced_at DATETIME DEFAULT NULL
+                );
+                `,
+                // Its own session, else the last one before the note was written, else the first one after it
+                `INSERT INTO notes_new (id, session_id, kind, text, page, created_at, updated_at)
+                    SELECT n.id,
+                        COALESCE(
+                            (SELECT s.id FROM sessions s WHERE s.id = n.session_id),
+                            (SELECT s.id FROM sessions s WHERE s.book_id = n.book_id AND s.start_time <= n.created_at ORDER BY s.start_time DESC LIMIT 1),
+                            (SELECT s.id FROM sessions s WHERE s.book_id = n.book_id ORDER BY s.start_time LIMIT 1)
+                        ),
+                        n.kind, n.text, n.page, n.created_at, n.updated_at
+                    FROM notes n
+                    WHERE n.book_id IN (SELECT id FROM books);`,
+                `DROP TABLE notes;`,
+                `ALTER TABLE notes_new RENAME TO notes;`,
+                `CREATE INDEX IF NOT EXISTS idx_notes_session ON notes(session_id);`
+            ]
+        },
     ]
 }

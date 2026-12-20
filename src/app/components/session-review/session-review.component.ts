@@ -197,19 +197,13 @@ export class SessionReviewComponent implements OnInit {
 
   /** The session is already saved here, so a failing note must not make the reader save it again. */
   private async createNote(session_id: string) {
-    const { note, noteKind, to_page } = this.form.getRawValue();
+    const { note, noteKind } = this.form.getRawValue();
     if (!note.trim()) return;
     try {
-      await this.notes.add({
-        book_id: this.selectedBook!.id,
-        session_id,
-        kind: noteKind,
-        text: note,
-        page: this.isAudiobook ? null : Number(to_page),
-      });
+      await this.notes.add({ session_id, kind: noteKind, text: note });
     } catch (error) {
       console.error('Saving the note failed:', error);
-      await Toast.show({ text: 'The session is saved, but the note is not. You can add it on the book page.', duration: 'long' });
+      await Toast.show({ text: 'The session is saved, but the note is not. You can add it to the progress on the book page.', duration: 'long' });
     }
   }
 

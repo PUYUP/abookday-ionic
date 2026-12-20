@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, ElementRef, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AlertController, IonActionSheet, IonicModule, NavController } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
@@ -14,7 +14,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SessionActions } from 'src/app/states/actions/session.actions';
 import { selectAllSessionsByBookId } from 'src/app/states/selectors/session.selectors';
 import groupByDate, { getInitials } from 'src/app/utils/helpers';
-import { NotesListComponent } from 'src/app/components/notes/notes-list.component';
+import { BookRecapComponent } from 'src/app/components/notes/book-recap.component';
+import { NoteCardComponent } from 'src/app/components/notes/note-card.component';
+import { NoteEditorComponent } from 'src/app/components/notes/note-editor.component';
+import { NoteWithProgress } from 'src/app/models/note.model';
+import { NoteService } from 'src/app/services/note.service';
 import { StatsService } from 'src/app/services/stats.service';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { format } from 'date-fns';
@@ -33,7 +37,9 @@ Chart.register(...registerables);
     RouterModule,
     FloorPipe,
     GetTextColorPipe,
-    NotesListComponent,
+    NoteCardComponent,
+    NoteEditorComponent,
+    BookRecapComponent,
   ]
 })
 export class BookDetailPage implements OnInit {
@@ -53,6 +59,20 @@ export class BookDetailPage implements OnInit {
   bookId: string | null = this.route.snapshot.paramMap.get('bookId');
   stats = inject(StatsService);
   finishEstimate: WritableSignal<Date | null> = signal(null);
+
+  noteService = inject(NoteService);
+  notes: WritableSignal<NoteWithProgress[]> = signal([]);
+  notesBySession = computed(() => {
+    const groups = new Map<string, NoteWithProgress[]>();
+    // within one session in the order they were written
+    for (const note of [...this.notes()].reverse()) {
+      groups.set(note.session_id, [...(groups.get(note.session_id) ?? []), note]);
+    }
+    return groups;
+  });
+  /** The note being changed, or null for a new one of this session */
+  noteEditor: WritableSignal<{ sessionId: string; note: NoteWithProgress | null } | null> = signal(null);
+
   showChart: WritableSignal<boolean> = signal(false);
   private chart!: Chart;
 
@@ -71,6 +91,13 @@ export class BookDetailPage implements OnInit {
   // session actions
   selectedSession: SessionResponse | null = null;
   public actionSheetButtons = [
+    {
+      icon: 'chatbox-ellipses-outline',
+      text: 'Add note or quote',
+      handler: () => {
+        if (this.selectedSession) this.noteEditor.set({ sessionId: this.selectedSession.id, note: null });
+      }
+    },
     {
       icon: 'pencil-outline',
       text: 'Edit',
@@ -91,7 +118,9 @@ export class BookDetailPage implements OnInit {
       handler: async () => {
         const alert = await this.alertCtrl.create({
           header: 'Delete Session',
-          message: 'Are you sure you want to delete this session?',
+          message: this.notesBySession().has(this.selectedSession?.id ?? '')
+            ? 'This also deletes the notes and quotes of this session.'
+            : 'Are you sure you want to delete this session?',
           buttons: [
             {
               text: 'Cancel',
@@ -136,16 +165,22 @@ export class BookDetailPage implements OnInit {
       })
     );
     this.actions$.pipe(takeUntilDestroyed()).subscribe(async (action: any) => {
+      if (action.type === SessionActions.deleteSessionSuccess.type) this.loadNotes();
+
       if (action.type === SessionActions.loadSessionsByBookIdSuccess.type) {
         setTimeout(() => {
           if (action.result.count > 1) {
-            this.renderChart(action.result.results);
+            this.renderChart(action.result.results.slice(0, 50));
           } else {
             this.showChart.set(false);
           }
         }, 250)
       }
     });
+  }
+
+  async loadNotes() {
+    this.notes.set(await this.noteService.list({ book_id: this.bookId, limit: 1000 }));
   }
 
   ngOnInit() {
@@ -157,11 +192,12 @@ export class BookDetailPage implements OnInit {
   ionViewDidEnter() {
     this.showToolbarShadow.set(true);
     if (this.bookId) {
+      this.loadNotes();
       this.stats.finishEstimate(this.bookId).then(date => this.finishEstimate.set(date));
       this.store.dispatch(SessionActions.clearSessionsByBookId());
       this.store.dispatch(SessionActions.loadSessionsByBookId({
         params: {
-          limit: 50,
+          limit: 500,
           offset: 0,
           book_id: this.bookId,
         }

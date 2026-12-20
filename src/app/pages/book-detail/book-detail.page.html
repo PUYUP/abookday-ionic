@@ -93,7 +93,9 @@
       </p>
       }
 
-      <app-notes-list [bookId]="bookId"></app-notes-list>
+      @if (notes().length > 0) {
+      <app-book-recap class="tw:block tw:mt-4 tw:px-3" [title]="cl.book.title" [notes]="notes()"></app-book-recap>
+      }
 
       <!-- sessions data -->
       @if (cl.sessions.length > 0) {
@@ -144,6 +146,10 @@
                 {{ session.seconds_read / 60 }} min
               </ion-badge>
             </ion-item>
+            @for (note of notesBySession().get(session.id); track note.id) {
+            <app-note-card class="tw:block tw:ml-12 tw:mr-4 tw:my-2" [note]="note"
+              (edit)="noteEditor.set({ sessionId: session.id, note: $event })" (removed)="loadNotes()"></app-note-card>
+            }
             }
             }
           </ion-list>
@@ -157,3 +163,12 @@
 </ion-content>
 
 <ion-action-sheet #sessionActionSheet header="Session Actions" [buttons]="actionSheetButtons"></ion-action-sheet>
+
+<ion-modal [isOpen]="!!noteEditor()" (didDismiss)="noteEditor.set(null)">
+  <ng-template>
+    @if (noteEditor(); as data) {
+    <app-note-editor class="ion-page" [sessionId]="data.sessionId" [note]="data.note"
+      (saved)="noteEditor.set(null); loadNotes()" (cancelled)="noteEditor.set(null)"></app-note-editor>
+    }
+  </ng-template>
+</ion-modal>

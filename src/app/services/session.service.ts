@@ -219,7 +219,7 @@ export class SessionService {
     }
 
     /**
-     * Delete session by id
+     * Delete session by id, including its notes
      * 
      * @param id string
      * @returns Promise<Book | null> the book with its recalculated progress
@@ -229,6 +229,7 @@ export class SessionService {
         const bookId = result.values?.[0]?.book_id;
 
         await this.db.executeSet([
+            { statement: `DELETE FROM notes WHERE session_id = ?`, values: [id] },
             { statement: `DELETE FROM sessions WHERE id = ?`, values: [id] },
             recordDeletion('sessions', id),
         ]);

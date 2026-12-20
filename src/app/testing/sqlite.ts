@@ -28,11 +28,18 @@ export function createConnection(db: any): any {
   };
 }
 
-/** In-memory database with every migration applied. */
-export async function createTestDatabase(): Promise<any> {
+/** Apply the migrations after `from`, up to and including `to`. */
+export function migrate(db: any, from: number, to = Infinity): void {
+  new EntityUpgradeStatements().userUpgrades
+    .filter(upgrade => upgrade.toVersion > from && upgrade.toVersion <= to)
+    .forEach(upgrade => upgrade.statements.forEach(statement => db.run(statement)));
+}
+
+/** In-memory database with every migration applied, or only those up to a version. */
+export async function createTestDatabase(version = Infinity): Promise<any> {
   const SQL = await initSqlJs({ locateFile: () => '/assets/sql-wasm.wasm' });
   const db = new SQL.Database();
   db.run('PRAGMA foreign_keys = ON;');
-  new EntityUpgradeStatements().userUpgrades.forEach(u => u.statements.forEach(s => db.run(s)));
+  migrate(db, 0, version);
   return db;
 }

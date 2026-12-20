@@ -105,7 +105,7 @@ describe('SessionReviewComponent', () => {
     Object.assign(TestBed.inject(NoteService), { add });
     open('Laskar Pelangi', 'x', [laskar], 1, { note: { kind: 'quote', text: 'Bermimpilah' } });
     await component.save();
-    expect(add).toHaveBeenCalledOnceWith({ book_id: 'b1', session_id: sent[0].payload.id, kind: 'quote', text: 'Bermimpilah', page: 15 });
+    expect(add).toHaveBeenCalledOnceWith({ session_id: sent[0].payload.id, kind: 'quote', text: 'Bermimpilah' });
   });
 
   it('does not ask to save the session again when only the note fails', async () => {

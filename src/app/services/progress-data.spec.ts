@@ -55,10 +55,20 @@ describe('Book and session data (SQLite)', () => {
     await sessions.addSession(session('s1', 1, 10, 1));
     await sessions.addSession(session('s2', 1, 10, 1, 'b2'));
 
+    for (const id of ['s1', 's2']) {
+      db.run(`INSERT INTO notes (id, session_id, text, created_at, updated_at) VALUES ('n-${id}', '${id}', 'x', '2026', '2026')`);
+    }
+
     await books.deleteBookById('b1');
 
     const left = db.exec('SELECT id FROM sessions')[0].values;
     expect(left).toEqual([['s2']]);
+    expect(db.exec('SELECT id FROM notes')[0].values).toEqual([['n-s2']]);
+    // the server needs the session to find its notes
+    expect(db.exec('SELECT * FROM deletions ORDER BY table_name')[0].values).toEqual([['books', 'b1'], ['sessions', 's1']]);
+
+    await sessions.deleteSessionById('s2');
+    expect(db.exec('SELECT id FROM notes')).toEqual([]);
   });
 
   it('skips sessions whose book no longer exists', async () => {

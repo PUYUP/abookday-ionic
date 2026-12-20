@@ -1,14 +1,14 @@
--- Notes and quotes. Always private: only the owner can read or change them.
--- The app works without this table; notes then stay on the device until it exists.
--- Safe to run more than once.
+-- Notes and quotes belong to a reading session (progress); the book follows from it.
+-- Always private: only the owner can read or change them.
+-- Creates the table, or upgrades the first version that also stored book_id.
+-- No note is deleted. Safe to run more than once.
 
 begin;
 
 create table if not exists public.notes (
   id text primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  book_id text not null,
-  session_id text,
+  session_id text not null,
   kind text not null default 'note' check (kind in ('note', 'quote')),
   text text not null,
   page integer,
@@ -17,7 +17,37 @@ create table if not exists public.notes (
   synced_at timestamptz
 );
 
-create index if not exists notes_user_book on public.notes (user_id, book_id);
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'notes' and column_name = 'book_id'
+  ) then
+    -- The last session before the note was written, otherwise the first one after it
+    update public.notes n
+    set session_id = (
+      select s.id::text
+      from public.sessions s
+      where s.book_id::text = n.book_id and s.user_id = n.user_id
+      order by (s.start_time::timestamptz <= n.created_at) desc,
+               abs(extract(epoch from (s.start_time::timestamptz - n.created_at)))
+      limit 1
+    )
+    where n.session_id is null
+       or not exists (select 1 from public.sessions s where s.id::text = n.session_id);
+
+    alter table public.notes alter column book_id drop not null;
+
+    if exists (select 1 from public.notes where session_id is null) then
+      raise notice 'Some notes have no session yet. Open the app, let it sync, then run this again.';
+    else
+      alter table public.notes drop column book_id;
+      alter table public.notes alter column session_id set not null;
+    end if;
+  end if;
+end $$;
+
+create index if not exists notes_user_session on public.notes (user_id, session_id);
 
 alter table public.notes enable row level security;
 
@@ -34,5 +64,5 @@ grant select, insert, update, delete on public.notes to authenticated;
 
 commit;
 
--- Let the API pick up the new table right away
+-- Let the API pick up the change right away
 notify pgrst, 'reload schema';

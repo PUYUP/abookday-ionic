@@ -9,7 +9,7 @@
     <ion-title class="ion-text-center tw:mt-3">Add Progress</ion-title>
 
     <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
-      <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid">
+      <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid || saving()">
         <ion-icon slot="icon-only" name="checkmark-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -194,6 +194,21 @@
           </ion-item>
         </div>
       </div>
+
+      @if (!sessionId) {
+      <div class="tw:border-t tw:border-neutral-200 tw:py-4">
+        <ion-segment formControlName="noteKind" class="tw:mb-2">
+          <ion-segment-button value="note"><ion-label>My thought</ion-label></ion-segment-button>
+          <ion-segment-button value="quote"><ion-label>Quote</ion-label></ion-segment-button>
+        </ion-segment>
+        <ion-item lines="none">
+          <ion-icon name="chatbox-ellipses-outline" slot="start" class="tw:mr-5"></ion-icon>
+          <ion-textarea formControlName="note" [autoGrow]="true" rows="2" autocapitalize="sentences"
+            label-placement="stacked" [label]="form.value.noteKind === 'quote' ? 'Quote (optional)' : 'Note (optional)'"
+            placeholder="Something to remember"></ion-textarea>
+        </ion-item>
+      </div>
+      }
       }
       }
     </form>

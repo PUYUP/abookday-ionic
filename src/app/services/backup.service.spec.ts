@@ -288,11 +288,12 @@ describe('BackupService', () => {
     expect(rows(`SELECT id FROM books`)).toEqual([['local']]);
   });
 
-  const addNote = (id: string, book_id: string) => db.run(
-    `INSERT INTO notes (id, book_id, text, created_at, updated_at) VALUES (?, ?, ?, '2026-01-01', '2026-01-01')`, [id, book_id, id]
-  );
+  const addNote = (id: string, book_id: string) => {
+    addSession(`s-${id}`, book_id);
+    db.run(`INSERT INTO notes (id, session_id, text, created_at, updated_at) VALUES (?, ?, ?, '2026-01-01', '2026-01-01')`, [id, `s-${id}`, id]);
+  };
 
-  it('backs up and restores notes, and deletes them with their book', async () => {
+  it('backs up and restores notes, and deletes them with their session', async () => {
     addBook('b1');
     addBook('b2');
     addNote('n1', 'b1');
@@ -300,13 +301,26 @@ describe('BackupService', () => {
     await backup.syncAll();
     expect(onServer('notes')).toEqual(['n1', 'n2']);
 
-    db.run(`DELETE FROM notes WHERE book_id = 'b2'; DELETE FROM books WHERE id = 'b2'; INSERT INTO deletions VALUES ('books', 'b2');`);
+    db.run(`DELETE FROM notes WHERE id = 'n2'; DELETE FROM sessions WHERE id = 's-n2'; INSERT INTO deletions VALUES ('sessions', 's-n2');`);
     await backup.syncAll();
     expect(onServer('notes')).toEqual(['n1']);
 
     db.run('DELETE FROM notes');
     await backup.restoreAll();
     expect(rows('SELECT id FROM notes')).toEqual([['n1']]);
+  });
+
+  it('restores notes from before they belonged to a session', async () => {
+    const remoteSession = (id: string, day: string) => ({ id, user_id: 'u1', book_id: 'r1', from_page: 1, to_page: 2, start_time: `2026-01-${day}T00:00:00Z` });
+    server.tables['books'] = [remoteBook('r1')];
+    server.tables['sessions'] = [remoteSession('s1', '01'), remoteSession('s2', '05')];
+    const old = { user_id: 'u1', kind: 'note', text: 'x', created_at: '2026', updated_at: '2026' };
+    server.tables['notes'] = [
+      { ...old, id: 'n1', book_id: 'r1', session_id: null }, { ...old, id: 'n2', book_id: 'r1', session_id: 's1' },
+      { ...old, id: 'n3', session_id: 'gone' },
+    ];
+    await backup.restoreAll();
+    expect(rows('SELECT id, session_id FROM notes ORDER BY id')).toEqual([['n1', 's2'], ['n2', 's1']]);
   });
 
   it('keeps notes on the device while the server has no table for them', async () => {

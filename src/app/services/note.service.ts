@@ -1,15 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { recordDeletion } from '../db/deletions';
-import { Note, NoteKind, NoteWithBook } from '../models/note.model';
+import { Note, NoteKind, NoteWithProgress } from '../models/note.model';
 import { BackupService } from './backup.service';
 
 export interface NoteInput {
-    book_id: string;
+    session_id: string;
     kind: NoteKind;
     text: string;
     page?: number | null;
-    session_id?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -22,13 +21,13 @@ export class NoteService {
         this.db = db;
     }
 
-    /** Newest first. `search` looks in the text and the book title. */
-    async list(filter: { book_id?: string | null; search?: string; limit?: number } = {}): Promise<NoteWithBook[]> {
+    /** Newest reading first. `search` looks in the text and the book title. */
+    async list(filter: { book_id?: string | null; search?: string; limit?: number } = {}): Promise<NoteWithProgress[]> {
         const { book_id, search, limit = 200 } = filter;
         const where: string[] = [];
         const values: unknown[] = [];
         if (book_id) {
-            where.push('n.book_id = ?');
+            where.push('s.book_id = ?');
             values.push(book_id);
         }
         if (search?.trim()) {
@@ -38,10 +37,12 @@ export class NoteService {
             values.push(pattern, pattern);
         }
         const result = await this.db.query(
-            `SELECT n.*, b.title AS book_title
-             FROM notes n INNER JOIN books b ON b.id = n.book_id
+            `SELECT n.*, s.start_time, s.from_page, s.to_page, s.book_id, b.title AS book_title, b.format
+             FROM notes n
+             INNER JOIN sessions s ON s.id = n.session_id
+             INNER JOIN books b ON b.id = s.book_id
              ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
-             ORDER BY n.created_at DESC
+             ORDER BY s.start_time DESC, n.created_at DESC
              LIMIT ?`,
             [...values, limit]
         );
@@ -52,8 +53,7 @@ export class NoteService {
         const now = new Date().toISOString();
         const note: Note = {
             id: crypto.randomUUID(),
-            book_id: input.book_id,
-            session_id: input.session_id ?? null,
+            session_id: input.session_id,
             kind: input.kind,
             text: input.text.trim(),
             page: input.page ?? null,
@@ -61,8 +61,8 @@ export class NoteService {
             updated_at: now,
         };
         await this.db.run(
-            `INSERT INTO notes (id, book_id, session_id, kind, text, page, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            [note.id, note.book_id, note.session_id, note.kind, note.text, note.page, now, now]
+            `INSERT INTO notes (id, session_id, kind, text, page, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [note.id, note.session_id, note.kind, note.text, note.page, now, now]
         );
         this.backup.autoSync();
         return note;
