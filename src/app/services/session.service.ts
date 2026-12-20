@@ -93,7 +93,10 @@ export class SessionService {
             whereValues.push(String(month).padStart(2, '0'));
         }
 
-        const whereSQL = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+        // Skip orphans left behind by books deleted before their sessions were cleaned up
+        whereClauses.push(`book_id IN (SELECT id FROM books)`);
+
+        const whereSQL = `WHERE ${whereClauses.join(' AND ')}`;
 
         // Whitelist columns to prevent SQL injection
         const ALLOWED_ORDER_COLUMNS = ['start_time', 'end_time', 'duration', 'createdAt'] as const;
@@ -231,6 +234,11 @@ export class SessionService {
 
         const sql = `UPDATE sessions SET ${setClauses} WHERE id = ?`;
         await this.db.run(sql, [...values, id]);
+
+        const result = await this.db.query(`SELECT book_id FROM sessions WHERE id = ?`, [id]);
+        const bookId = result.values?.[0]?.book_id;
+        if (bookId) await this.recalculateBookProgress(bookId);
+
         return this.getSessionById(id);
     }
 
@@ -238,11 +246,43 @@ export class SessionService {
      * Delete session by id
      * 
      * @param id string
-     * @returns Promise<void>
+     * @returns Promise<Book | null> the book with its recalculated progress
      */
-    async deleteSessionById(id: string): Promise<void> {
-        const sql = `DELETE FROM sessions WHERE id = ?`;
-        await this.db.run(sql, [id]);
-        await this.getSessions();
+    async deleteSessionById(id: string): Promise<Book | null> {
+        const result = await this.db.query(`SELECT book_id FROM sessions WHERE id = ?`, [id]);
+        const bookId = result.values?.[0]?.book_id;
+
+        await this.db.run(`DELETE FROM sessions WHERE id = ?`, [id]);
+        return bookId ? this.recalculateBookProgress(bookId) : null;
+    }
+
+    /**
+     * Rebuild the progress columns of a book from its remaining sessions.
+     * The most recent session decides the last read page.
+     */
+    private async recalculateBookProgress(bookId: string): Promise<Book | null> {
+        const book = await this.bookService.getBookById(bookId);
+        if (!book) return null;
+
+        const latestResult = await this.db.query(
+            `SELECT id, to_page, end_time FROM sessions WHERE book_id = ? ORDER BY start_time DESC LIMIT 1`,
+            [bookId]
+        );
+        const totalResult = await this.db.query(
+            `SELECT COALESCE(SUM(seconds_read), 0) AS total FROM sessions WHERE book_id = ?`,
+            [bookId]
+        );
+
+        const latest = latestResult.values?.[0];
+        const progress = latest && book.pages > 0 ? (latest.to_page / book.pages) * 100 : 0;
+
+        return this.bookService.updateBookById(bookId, {
+            last_read_page: latest?.to_page ?? 0,
+            last_read_date: latest?.end_time ?? null,
+            last_session_id: latest?.id ?? null,
+            progress,
+            status: !latest ? 'pending' : progress >= 100 ? 'finished' : 'reading',
+            seconds_read: totalResult.values?.[0]?.total ?? 0,
+        });
     }
 }

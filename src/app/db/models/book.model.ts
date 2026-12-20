@@ -16,6 +16,7 @@ export interface Book {
     start_date: string;
     end_date: string;
     active: number;
+    private?: number; // 1 = private, 0 = public
     progress_bar_color: string;
     last_read_date: string;
     last_session_id: string;

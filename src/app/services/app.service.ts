@@ -24,14 +24,20 @@ export class AppService {
         dateTo?: string
     ): Promise<AppResponse> {
         // Build range filter for sessions
-        let rangeFilter = `DATE(start_time) = DATE('now')`;
+        // start_time is stored in UTC, so convert to local time before taking the date
+        const localDate = `DATE(start_time, 'localtime')`;
+        let rangeFilter = `${localDate} = DATE('now', 'localtime')`;
+        let rangeValues: string[] = [];
 
         if (dateFrom && dateTo) {
-            rangeFilter = `DATE(start_time) BETWEEN DATE('${dateFrom}') AND DATE('${dateTo}')`;
+            rangeFilter = `${localDate} BETWEEN DATE(?) AND DATE(?)`;
+            rangeValues = [dateFrom, dateTo];
         } else if (dateFrom) {
-            rangeFilter = `DATE(start_time) >= DATE('${dateFrom}')`;
+            rangeFilter = `${localDate} >= DATE(?)`;
+            rangeValues = [dateFrom];
         } else if (dateTo) {
-            rangeFilter = `DATE(start_time) <= DATE('${dateTo}')`;
+            rangeFilter = `${localDate} <= DATE(?)`;
+            rangeValues = [dateTo];
         }
 
         const result = await this.db.query(`
@@ -64,7 +70,7 @@ export class AppService {
                 FROM sessions
                 WHERE ${rangeFilter}
             ) AS todaySecondsRead
-        `);
+        `, rangeValues);
 
         return result.values ? result.values[0] : {
             totalBooksCompleted: 0,

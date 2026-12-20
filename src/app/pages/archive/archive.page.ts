@@ -205,6 +205,22 @@ export class ArchivePage implements OnInit {
         );
         this.calendarOptions.update(opts => ({ ...opts, events }));
       }
+
+      if (
+        action.type === BookActions.deleteBookSuccess.type ||
+        action.type === SessionActions.deleteSessionSuccess.type
+      ) {
+        const isBook = action.type === BookActions.deleteBookSuccess.type;
+        this.currentSessions = this.currentSessions.filter(
+          session => (isBook ? session.book_id : session.id) !== action.id
+        );
+        const events = this.sessionsToEvents(
+          this.currentSessions,
+          this.currentRangeStart,
+          this.currentRangeEnd
+        );
+        this.calendarOptions.update(opts => ({ ...opts, events }));
+      }
     });
   }
 

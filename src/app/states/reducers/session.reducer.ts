@@ -1,5 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import { SessionActions } from '../actions/session.actions';
+import { BookActions } from '../actions/book.actions';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
 import { SessionListResponse, SessionResponse, StreakResult } from 'src/app/models/session.model';
 import { BookGPTResponse } from 'src/app/models/book.models';
@@ -390,6 +391,23 @@ export const sessionReducer = createReducer(
       error
     }
   })),
+
+
+  // ------------
+  // a deleted book takes its sessions with it
+  // ------------
+  on(BookActions.deleteBookSuccess, (state, { id }) => {
+    const withoutBook = (list: SessionListResponse): SessionListResponse => ({
+      ...list,
+      results: list.results.filter((session) => session.book_id !== id),
+    });
+
+    return adapter.removeMany((session) => session.book_id === id, {
+      ...state,
+      bookSessions: { ...state.bookSessions, result: withoutBook(state.bookSessions.result) },
+      calendarSessions: { ...state.calendarSessions, result: withoutBook(state.calendarSessions.result) },
+    });
+  }),
 
 
   // ------------

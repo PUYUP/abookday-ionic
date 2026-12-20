@@ -1,5 +1,5 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { Session } from 'src/app/db/models/book.model';
+import { Book, Session } from 'src/app/db/models/book.model';
 import { BookGPTResponse } from 'src/app/models/book.models';
 import { SessionListFilter, SessionListResponse, SessionResponse, StreakResult } from 'src/app/models/session.model';
 
@@ -33,7 +33,7 @@ export const SessionActions = createActionGroup({
     'Update Session Failure': props<{ error: Error }>(),
 
     'Delete Session': props<{ id: string, seconds_read: number, date: string }>(),
-    'Delete Session Success': props<{ id: string, seconds_read: number, date: string }>(),
+    'Delete Session Success': props<{ id: string, seconds_read: number, date: string, book: Book | null }>(),
     'Delete Session Failure': props<{ error: unknown }>(),
 
     'Get GPT Book Info': props<{ content: string }>(),

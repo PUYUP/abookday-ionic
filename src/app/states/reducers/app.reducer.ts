@@ -1,8 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import { AppActions } from '../actions/app.actions';
 import { AppResponse } from 'src/app/models/app.model';
-import { SessionActions } from '../actions/session.actions';
-import { BookActions } from '../actions/book.actions';
 
 export const appFeatureKey = 'app';
 
@@ -132,81 +130,5 @@ export const appReducer = createReducer(
   }),
   on(AppActions.updateConfigsFailure, (state, { error }) => {
     return { ...state, configs: { ...state.configs, error, loading: false } };
-  }),
-
-
-  // listen add session
-  on(SessionActions.addSessionSuccess, (state, { result }) => {
-    return {
-      ...state,
-      app: {
-        ...state.app,
-        result: state.app?.result ? {
-          ...state.app.result,
-          todaySecondsRead: state.app.result.todaySecondsRead + result.seconds_read,
-          totalSecondsRead: state.app.result.totalSecondsRead + result.seconds_read,
-        } : null
-      }
-    };
-  }),
-
-  // listen delete session
-  on(SessionActions.deleteSessionSuccess, (state, { id, seconds_read }) => {
-    return {
-      ...state,
-      app: {
-        ...state.app,
-        result: {
-          ...state.app?.result!,
-          todaySecondsRead: state.app?.result!.todaySecondsRead - seconds_read,
-          totalSecondsRead: state.app?.result!.totalSecondsRead - seconds_read,
-        }
-      }
-    };
-  }),
-
-  // liisten update session
-  on(SessionActions.updateSessionSuccess, (state, { result, current }) => {
-    return {
-      ...state,
-      app: {
-        ...state.app,
-        result: state.app?.result ? {
-          ...state.app.result,
-          todaySecondsRead: state.app.result.todaySecondsRead - current.seconds_read + result.seconds_read,
-          totalSecondsRead: state.app.result.totalSecondsRead - current.seconds_read + result.seconds_read,
-        } : null
-      }
-    };
-  }),
-
-  // listen add book
-  on(BookActions.addBookSuccess, (state, { result }) => {
-    return {
-      ...state,
-      app: {
-        ...state.app,
-        result: {
-          ...state.app?.result!,
-          totalBooksReading: state.app?.result!.totalBooksReading + 1
-        }
-      }
-    };
-  }),
-
-
-  // listen delete book
-  on(BookActions.deleteBookSuccess, (state, { id }) => {
-    return {
-      ...state,
-      app: {
-        ...state.app,
-        result: {
-          ...state.app?.result!,
-          totalBooksReading: state.app?.result!.totalBooksReading - 1
-        }
-      }
-    };
   })
 );
-

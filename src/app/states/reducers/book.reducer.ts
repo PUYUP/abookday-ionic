@@ -205,6 +205,19 @@ export const initialState: BookState = adapter.getInitialState({
 
 });
 
+function applyBookChange(state: BookState, book: Book): BookState {
+  return {
+    ...adapter.updateOne({ id: String(book.id), changes: book }, state),
+    loadGraph: {
+      ...state.loadGraph,
+      result: {
+        ...state.loadGraph.result,
+        results: state.loadGraph.result.results.map((item) => item.id === book.id ? book : item),
+      }
+    }
+  };
+}
+
 export const bookReducer = createReducer(
   initialState,
 
@@ -486,31 +499,14 @@ export const bookReducer = createReducer(
   }),
 
   // -------
-  // add session listener
+  // session listeners: a session change also changes its book's progress
   // -------
-  on(SessionActions.addSessionSuccess, (state, { result }) => {
-    const loadGraphIndex = state.loadGraph.result.results.findIndex(o => o.id === result.book.id);
-
-    return {
-      ...adapter.updateOne({ id: String(result.book.id), changes: result.book }, state),
-      update: {
-        ...state.update,
-        loading: false,
-        result: result.book,
-      },
-      loadGraph: {
-        ...state.loadGraph,
-        result: {
-          ...state.loadGraph.result,
-          results: [
-            ...state.loadGraph.result.results.slice(0, loadGraphIndex),
-            result.book,
-            ...state.loadGraph.result.results.slice(loadGraphIndex + 1),
-          ],
-        }
-      }
-    }
-  }),
+  on(SessionActions.addSessionSuccess, SessionActions.updateSessionSuccess, (state, { result }) =>
+    result?.book ? applyBookChange(state, result.book) : state
+  ),
+  on(SessionActions.deleteSessionSuccess, (state, { book }) =>
+    book ? applyBookChange(state, book) : state
+  ),
 
 
   // -------

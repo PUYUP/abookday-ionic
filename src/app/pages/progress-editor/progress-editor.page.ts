@@ -193,11 +193,12 @@ export class ProgressEditorPage implements OnInit {
         start_time: start_time.toISOString(),
       }
 
-      if (this.selectedBook?.format == 'audiobook') {
+      // audiobook position follows the duration, counted from where this session started
+      if (session?.book?.format == 'audiobook') {
         payload = {
           ...payload,
-          from_page: this.selectedBook.last_read_page,
-          to_page: this.selectedBook.last_read_page + seconds_read,
+          from_page: session.from_page,
+          to_page: session.from_page + seconds_read,
         }
       }
 

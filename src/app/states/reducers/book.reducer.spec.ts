@@ -1,11 +1,11 @@
-import { reducer, initialState } from './book.reducer';
+import { bookReducer, initialState } from './book.reducer';
 
 describe('Book Reducer', () => {
   describe('an unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as any;
 
-      const result = reducer(initialState, action);
+      const result = bookReducer(initialState, action);
 
       expect(result).toBe(initialState);
     });

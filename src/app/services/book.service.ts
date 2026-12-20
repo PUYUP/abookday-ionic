@@ -300,8 +300,10 @@ export class BookService {
      */
     async addBook(data: Book): Promise<Book | null> {
         const { id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags } = data;
-        const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
-        await this.db.run(sql, [id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags]);
+        const format = data.format || 'paperback';
+        const isPrivate = data.private ? 1 : 0;
+        const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags, format, private) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+        await this.db.run(sql, [id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags, format, isPrivate]);
         const book = await this.getBookById(id);
 
         // sync hashtags
@@ -343,15 +345,17 @@ export class BookService {
     }
 
     /**
-     * Delete book by id
+     * Delete book by id, including its sessions (sessions has no FK to books)
      * 
      * @param id string
      * @returns Promise<void>
      */
     async deleteBookById(id: string): Promise<void> {
-        const sql = `DELETE FROM books WHERE id = ?`;
-        await this.db.run(sql, [id]);
-        await this.getBooks();
+        // executeSet runs both deletes in a single transaction
+        await this.db.executeSet([
+            { statement: `DELETE FROM sessions WHERE book_id = ?`, values: [id] },
+            { statement: `DELETE FROM books WHERE id = ?`, values: [id] },
+        ]);
     }
 
 }

@@ -159,7 +159,12 @@ export class SessionEffects {
       ofType(SessionActions.deleteSession),
       mergeMap((action) => {
         return from(this.sessionService.deleteSessionById(action.id)).pipe(
-          map((res) => SessionActions.deleteSessionSuccess({ ...action })),
+          map((book) => SessionActions.deleteSessionSuccess({
+            id: action.id,
+            seconds_read: action.seconds_read,
+            date: action.date,
+            book,
+          })),
           catchError((error) => of(SessionActions.deleteSessionFailure({ error })))
         )
       })
@@ -180,6 +185,9 @@ export class SessionEffects {
             await this.supabaseService.client.from('sessions')
               .delete().eq('id', action.id)
               .eq('user_id', user.id);
+
+            // push the recalculated book progress
+            await this.backupService.syncAll();
           } catch { /* error sudah di-emit lewat progress$ */ }
         }
       })
@@ -378,8 +386,9 @@ export class SessionEffects {
         return from(
           this.supabaseService.client
             .from('sessions')
-            .select('*, book:book_id(*)', { count: 'exact' })
+            .select('*, book:book_id!inner(*)', { count: 'exact' })
             .eq('user_id', action.userId)
+            .eq('book.private', 0)
             .range(offset, offset + limit - 1)
             .order('created_at', { ascending: false })
         ).pipe(
@@ -438,8 +447,9 @@ export class SessionEffects {
 
         let query = this.supabaseService.client
           .from('sessions')
-          .select('*, book:book_id(*)', { count: 'exact' })
-          .eq('user_id', action.userId);
+          .select('*, book:book_id!inner(*)', { count: 'exact' })
+          .eq('user_id', action.userId)
+          .eq('book.private', 0);
 
         if (year && month) {
           const start = new Date(year, month - 1, 1);

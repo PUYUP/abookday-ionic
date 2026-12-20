@@ -130,6 +130,10 @@ export class BookEffects {
 
         if (user && connected) {
           try {
+            // sessions first, so a restore never brings back sessions without a book
+            await this.supabaseService.client.from('sessions')
+              .delete().eq('book_id', action.id)
+              .eq('user_id', user.id);
             await this.supabaseService.client.from('books')
               .delete().eq('id', action.id)
               .eq('user_id', user.id);

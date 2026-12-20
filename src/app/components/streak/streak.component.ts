@@ -10,7 +10,8 @@ import { selectConfigs, selectLoadApps } from 'src/app/states/selectors/app.sele
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { selectStreaks } from 'src/app/states/selectors/session.selectors';
 import { SessionActions } from 'src/app/states/actions/session.actions';
-import { Actions } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
+import { BookActions } from 'src/app/states/actions/book.actions';
 import { DayStreak } from 'src/app/models/session.model';
 import { StreakProgressComponent } from './straek.progress';
 import { AppActions } from 'src/app/states/actions/app.actions';
@@ -69,17 +70,29 @@ export class StreakComponent implements OnInit {
       this.dailyTargetSeconds.set(action.configs?.result?.dailyTargetSeconds || 0);
       this.todaySecondsRead.set(action.app?.result?.todaySecondsRead || 0);
     });
+
+    // totals come from the database, so reload them whenever the data changes
+    this.actions$.pipe(
+      ofType(
+        SessionActions.addSessionSuccess,
+        SessionActions.updateSessionSuccess,
+        SessionActions.deleteSessionSuccess,
+        BookActions.addBookSuccess,
+        BookActions.deleteBookSuccess,
+      ),
+      takeUntilDestroyed(),
+    ).subscribe(() => this.loadStats());
   }
 
   ngOnInit() {
-    this.store.dispatch(SessionActions.loadStreaks({ start_date: this.weekStart, end_date: this.weekEnd }));
     this.store.dispatch(AppActions.loadConfigs());
-    this.store.dispatch(AppActions.loadApps({
-      params: {
-        fromDate: format(this.weekStart, 'yyyy-MM-dd'),
-        toDate: format(this.weekEnd, 'yyyy-MM-dd')
-      }
-    }));
+    this.loadStats();
+  }
+
+  private loadStats() {
+    const today = format(new Date(), 'yyyy-MM-dd');
+    this.store.dispatch(SessionActions.loadStreaks({ start_date: this.weekStart, end_date: this.weekEnd }));
+    this.store.dispatch(AppActions.loadApps({ params: { fromDate: today, toDate: today } }));
   }
 
   /* ----------- UTILS ---- */
