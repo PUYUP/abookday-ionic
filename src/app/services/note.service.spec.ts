@@ -23,12 +23,12 @@ describe('NoteService', () => {
   afterEach(() => db.close());
 
   it('adds, edits and deletes a note, and syncs each change', async () => {
-    const note = await notes.add({ session_id: 's-b1', text: '  Fear is the mind-killer. ', page: 12 });
-    expect((await notes.list())[0]).toEqual(jasmine.objectContaining({ text: 'Fear is the mind-killer.', page: 12, book_title: 'Dune', book_id: 'b1', to_page: 9 }));
+    const note = await notes.add({ session_id: 's-b1', text: '  Fear is the mind-killer. ' });
+    expect((await notes.list())[0]).toEqual(jasmine.objectContaining({ text: 'Fear is the mind-killer.', page: null, book_title: 'Dune', book_id: 'b1', to_page: 9 }));
 
-    db.run(`UPDATE notes SET synced_at = '2026-01-01'`);
-    await notes.update(note.id, { text: 'Changed', page: null });
-    expect((await notes.list())[0]).toEqual(jasmine.objectContaining({ text: 'Changed', page: null, synced_at: null }));
+    db.run(`UPDATE notes SET synced_at = '2026-01-01', page = 12`);
+    await notes.update(note.id, 'Changed');
+    expect((await notes.list())[0]).toEqual(jasmine.objectContaining({ text: 'Changed', page: 12, synced_at: null }));
 
     await notes.delete(note.id);
     expect(await notes.list()).toEqual([]);

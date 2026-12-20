@@ -3,7 +3,7 @@ export interface Note {
     id: string;
     session_id: string;
     text: string;
-    /** Only when the reader wants to point at one exact page */
+    /** Only on older notes; the pages of the session are enough */
     page: number | null;
     created_at: string;
     updated_at: string;

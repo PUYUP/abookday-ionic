@@ -7,7 +7,6 @@ import { BackupService } from './backup.service';
 export interface NoteInput {
     session_id: string;
     text: string;
-    page?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -54,7 +53,7 @@ export class NoteService {
             id: crypto.randomUUID(),
             session_id: input.session_id,
             text: input.text.trim(),
-            page: input.page ?? null,
+            page: null,
             created_at: now,
             updated_at: now,
         };
@@ -66,10 +65,10 @@ export class NoteService {
         return note;
     }
 
-    async update(id: string, changes: Pick<NoteInput, 'text' | 'page'>): Promise<void> {
+    async update(id: string, text: string): Promise<void> {
         await this.db.run(
-            `UPDATE notes SET text = ?, page = ?, updated_at = ?, synced_at = NULL WHERE id = ?`,
-            [changes.text.trim(), changes.page ?? null, new Date().toISOString(), id]
+            `UPDATE notes SET text = ?, updated_at = ?, synced_at = NULL WHERE id = ?`,
+            [text.trim(), new Date().toISOString(), id]
         );
         this.backup.autoSync();
     }

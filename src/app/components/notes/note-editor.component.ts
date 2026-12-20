@@ -27,7 +27,6 @@ export class NoteEditorComponent implements OnInit, OnDestroy {
   speech = inject(WebSpeechService);
 
   text = '';
-  page: number | null = null;
 
   readonly saving = signal(false);
   readonly failed = signal(false);
@@ -39,7 +38,6 @@ export class NoteEditorComponent implements OnInit, OnDestroy {
   ngOnInit() {
     if (!this.note) return;
     this.text = this.note.text;
-    this.page = this.note.page;
   }
 
   ngOnDestroy() {
@@ -73,10 +71,9 @@ export class NoteEditorComponent implements OnInit, OnDestroy {
 
     this.saving.set(true);
     this.failed.set(false);
-    const data = { text: this.text, page: Number(this.page) > 0 ? Number(this.page) : null };
     try {
-      if (this.note) await this.notes.update(this.note.id, data);
-      else await this.notes.add({ ...data, session_id: this.sessionId });
+      if (this.note) await this.notes.update(this.note.id, this.text);
+      else await this.notes.add({ session_id: this.sessionId, text: this.text });
       this.saved.emit();
     } catch (error) {
       console.error('Saving the note failed:', error);
