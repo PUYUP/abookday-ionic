@@ -265,8 +265,8 @@ export class BookService {
         const { id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags } = data;
         const format = data.format || 'paperback';
         const isPrivate = data.private ? 1 : 0;
-        const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags, format, private) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
-        await this.db.run(sql, [id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags, format, isPrivate]);
+        const sql = `INSERT INTO books (id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags, format, private, author) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+        await this.db.run(sql, [id, title, cover, type, pages, status, start_date, end_date, active, progress_bar_color, hashtags, format, isPrivate, data.author || null]);
         const book = await this.getBookById(id);
 
         // sync hashtags

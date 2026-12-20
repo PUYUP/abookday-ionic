@@ -9,7 +9,7 @@
     <ion-buttons class="button-menu tw:mt-3 tw:mr-3 tw:!flex tw:!items-center tw:gap-8" slot="end">
       <ion-toggle labelPlacement="end" mode="ios" class="tw:mt-1" [(ngModel)]="isPrivate">Private</ion-toggle>
 
-      <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid">
+      <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid || coverLoading()">
         <ion-icon slot="icon-only" name="checkmark-outline" class="tw:!text-3xl"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -18,6 +18,13 @@
 
 <ion-content [fullscreen]="true" class="ion-padding-top ion-padding-bottom">
   <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-7/12 tw:xl:w-5/12 tw:mx-auto">
+    <div class="tw:flex tw:justify-center tw:pt-2 tw:pb-4">
+      <ion-button fill="outline" shape="round" (click)="searching.set(true)">
+        <ion-icon slot="start" name="search-outline"></ion-icon>
+        Search or scan a book
+      </ion-button>
+    </div>
+
     <form id="formSubmit" [formGroup]="form"
       class="tw:flex tw:flex-col tw:md:flex-row tw:pt-2 tw:sm:pt-14 tw:gap-6 tw:items-center" (ngSubmit)="onSubmit()">
       <div
@@ -50,6 +57,12 @@
             <ion-icon slot="start" name="book-outline"></ion-icon>
             <ion-textarea formControlName="title" [autoGrow]="true" autocapitalize="words" rows="1"
               label-placement="stacked" label="Book Title*" placeholder="Enter title here"></ion-textarea>
+          </ion-item>
+
+          <ion-item lines="none" class="tw:mb-2 tw:-mt-2">
+            <ion-icon slot="start" name="person-outline"></ion-icon>
+            <ion-input formControlName="author" autocapitalize="words" label-placement="stacked" label="Author"
+              placeholder="Enter author here"></ion-input>
           </ion-item>
 
           <ion-item lines="none" class="tw:mb-2 tw:-mt-2">
@@ -133,5 +146,13 @@
           (click)="colorPickerModal.dismiss({ confirm: true })">Confirm</ion-button>
       </div>
     </div>
+  </ng-template>
+</ion-modal>
+
+<!-- modal for finding a book -->
+<ion-modal [isOpen]="searching()" (didDismiss)="searching.set(false)">
+  <ng-template>
+    <app-book-search class="ion-page" [query]="form.value.title ?? ''" (selected)="useFoundBook($event)"
+      (cancelled)="searching.set(false)"></app-book-search>
   </ng-template>
 </ion-modal>

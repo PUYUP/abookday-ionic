@@ -44,6 +44,9 @@
         <div class="tw:text-center tw:flex tw:flex-col te:justify-center tw:items-center tw:px-5 tw:gap-1">
           <ion-text class="tw:capitalize tw:font-semibold tw:text-base" color="primary">{{ cl.book.type }}</ion-text>
           <ion-text class="tw:font-black tw:text-2xl">{{ cl.book.title }}</ion-text>
+          @if (cl.book.author) {
+          <ion-text class="tw:text-neutral-500">{{ cl.book.author }}</ion-text>
+          }
         </div>
 
         <!-- hashtags -->

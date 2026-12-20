@@ -44,9 +44,9 @@ describe('Book and session data (SQLite)', () => {
 
   afterEach(() => db.close());
 
-  it('stores format and private when adding a book', async () => {
-    const result = await books.addBook(book({ format: 'audiobook', private: 1 }));
-    expect(result).toEqual(jasmine.objectContaining({ format: 'audiobook', private: 1 }));
+  it('stores format, private and author when adding a book', async () => {
+    const result = await books.addBook(book({ format: 'audiobook', private: 1, author: 'Andrea Hirata' }));
+    expect(result).toEqual(jasmine.objectContaining({ format: 'audiobook', private: 1, author: 'Andrea Hirata' }));
   });
 
   it('deletes the sessions of a deleted book only', async () => {

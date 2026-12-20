@@ -7,6 +7,7 @@ export interface Book {
     readonly last_read_page: number;
     id: string;
     title: string;
+    author?: string | null;
     cover?: string;
     cover_url?: string;
     type: string;

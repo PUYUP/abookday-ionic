@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 import { Book } from 'src/app/db/models/book.model';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { SessionActions } from 'src/app/states/actions/session.actions';
+import { BookCatalogService } from 'src/app/services/book-catalog.service';
 import { appTestingProviders } from 'src/app/testing/providers';
 import { SessionReviewComponent } from './session-review.component';
 
@@ -87,5 +88,14 @@ describe('SessionReviewComponent', () => {
     open('Bumi', 'bumi 20 menit', [audio], 1);
     await component.save();
     expect(sent[0].payload).toEqual(jasmine.objectContaining({ from_page: 7000, to_page: 7200 }));
+  });
+
+  it('uses the details of a found book for the new book', async () => {
+    spyOn(TestBed.inject(BookCatalogService), 'saveCover').and.resolveTo('cover-key');
+    open('Laskar Pelangi', 'laskar pelangi 11 sampai 15', [], 0);
+    component.useFoundBook({ title: 'Laskar Pelangi', author: 'Andrea Hirata', year: 2005, pages: 529, cover_id: 7 });
+    await component.save();
+    expect(sent[0].payload).toEqual(jasmine.objectContaining({ author: 'Andrea Hirata', pages: 529, cover: 'cover-key' }));
+    expect(saved).toBe(1);
   });
 });

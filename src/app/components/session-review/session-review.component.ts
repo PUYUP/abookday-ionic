@@ -7,6 +7,8 @@ import { subSeconds } from 'date-fns';
 import { firstValueFrom } from 'rxjs';
 import { Book } from 'src/app/db/models/book.model';
 import { BOOK_FORMAT_OPTIONS, BookGPTResponse } from 'src/app/models/book.models';
+import { BookSearchComponent } from 'src/app/components/book-search/book-search.component';
+import { BookCatalogService, FoundBook } from 'src/app/services/book-catalog.service';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { SessionActions } from 'src/app/states/actions/session.actions';
 import { selectConfigs } from 'src/app/states/selectors/app.selectors';
@@ -19,7 +21,7 @@ const NEW_BOOK = 'new';
   selector: 'app-session-review',
   templateUrl: './session-review.component.html',
   standalone: true,
-  imports: [IonicModule, ReactiveFormsModule],
+  imports: [IonicModule, ReactiveFormsModule, BookSearchComponent],
 })
 export class SessionReviewComponent implements OnInit {
 
@@ -35,11 +37,15 @@ export class SessionReviewComponent implements OnInit {
 
   private store = inject(Store);
   private actions$ = inject(Actions);
+  private catalog = inject(BookCatalogService);
 
   readonly NEW_BOOK = NEW_BOOK;
   readonly formats = BOOK_FORMAT_OPTIONS;
   readonly saving = signal(false);
   readonly showError = signal(false);
+
+  readonly searching = signal(false);
+  private found: FoundBook | null = null;
 
   form = new FormGroup({
     book: new FormControl<string | null>(null),
@@ -69,6 +75,13 @@ export class SessionReviewComponent implements OnInit {
 
   get isAudiobook(): boolean {
     return (this.isNew ? this.form.value.format : this.selectedBook?.format) === 'audiobook';
+  }
+
+  useFoundBook(book: FoundBook) {
+    this.searching.set(false);
+    this.found = book;
+    this.form.patchValue({ title: book.title });
+    if (book.pages && !this.isAudiobook) this.form.patchValue({ length: book.pages });
   }
 
   /** The start page depends on how far the chosen book has been read. */
@@ -116,9 +129,12 @@ export class SessionReviewComponent implements OnInit {
 
   private async createBook(): Promise<boolean> {
     const { title, format } = this.form.getRawValue();
+    const coverId = this.found?.cover_id;
     const payload = {
       id: crypto.randomUUID(),
       title: title.trim(),
+      author: this.found?.author ?? null,
+      cover: coverId ? await this.catalog.saveCover(coverId) : null,
       format,
       type: 'fiction',
       pages: Math.round(this.bookLength),
@@ -128,7 +144,7 @@ export class SessionReviewComponent implements OnInit {
       private: 0,
       progress_bar_color: '#a7e6ff',
       last_read_page: 0,
-    } as Book;
+    } as unknown as Book;
 
     const result = await this.run(
       BookActions.addBook({ payload }), BookActions.addBookSuccess, BookActions.addBookFailure

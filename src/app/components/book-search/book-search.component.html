@@ -1,0 +1,76 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title class="tw:!font-extrabold">Find a book</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancelled.emit()" aria-label="Close">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar class="tw:px-2">
+    <ion-searchbar [value]="query" [debounce]="700" placeholder="Title, author or ISBN" inputmode="search"
+      (ionInput)="search($event.detail.value)"></ion-searchbar>
+    <ion-buttons slot="end">
+      <ion-button (click)="scan()" aria-label="Scan barcode">
+        <ion-icon name="barcode-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (message()) {
+  <p class="tw:px-4 tw:text-center" role="alert">{{ message() }}</p>
+  }
+
+  @switch (state()) {
+  @case ('idle') {
+  <p class="tw:px-6 tw:pt-6 tw:text-center tw:text-neutral-500">
+    Type a title, or scan the barcode on the back of the book.
+  </p>
+  }
+  @case ('loading') {
+  <div class="tw:flex tw:justify-center tw:p-10"><ion-spinner></ion-spinner></div>
+  }
+  @case ('busy') {
+  <p class="tw:px-6 tw:pt-6 tw:text-center" role="alert">Many people are searching right now. Try again in a moment.</p>
+  }
+  @case ('failed') {
+  <p class="tw:px-6 tw:pt-6 tw:text-center" role="alert">
+    The search isn't available right now. You can close this and enter the book yourself.
+  </p>
+  }
+  @case ('done') {
+  @if (books().length === 0) {
+  <p class="tw:px-6 tw:pt-6 tw:text-center">No book found. Try other words, or close this and enter it yourself.</p>
+  } @else {
+  <ion-list lines="full">
+    @for (book of books(); track $index) {
+    <ion-item button="true" detail="false" (click)="selected.emit(book)">
+      <div class="tw:w-12 tw:h-16 tw:mr-3 tw:my-2 tw:flex-none tw:bg-neutral-200">
+        @if (book.cover_id) {
+        <img [src]="catalog.thumbnail(book.cover_id)" alt="" loading="lazy"
+          class="tw:w-full tw:h-full tw:object-cover" />
+        }
+      </div>
+      <ion-label class="ion-text-wrap">
+        <ion-text class="tw:font-semibold">{{ book.title }}</ion-text>
+        @if (book.author) {
+        <p class="tw:!mt-1">{{ book.author }}</p>
+        }
+        <p>
+          @if (book.year) { {{ book.year }} }
+          @if (book.year && book.pages) { · }
+          @if (book.pages) { {{ book.pages }} pages }
+        </p>
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  }
+  <p class="tw:text-center tw:text-xs tw:text-neutral-500 tw:pb-6">
+    Book data from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>
+  </p>
+  }
+  }
+</ion-content>

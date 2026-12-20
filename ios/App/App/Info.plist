@@ -51,7 +51,7 @@
     <string>ABookDay</string>
 
     <key>NSCameraUsageDescription</key>
-	<string>Allow camera access to take photos for book covers.</string>
+	<string>Allow camera access to take photos for book covers and scan book barcodes.</string>
 
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Allow photo library access to choose images for book covers.</string>

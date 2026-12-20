@@ -1,3 +1,7 @@
+@if (searching()) {
+<app-book-search class="ion-page" [query]="form.value.title ?? ''" (selected)="useFoundBook($event)"
+  (cancelled)="searching.set(false)"></app-book-search>
+} @else {
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-title class="tw:!font-extrabold">Check your session</ion-title>
@@ -32,6 +36,10 @@
     <p class="tw:text-sm tw:text-neutral-500 tw:px-4 tw:mt-3 tw:mb-0">
       This book will be added to your library.
     </p>
+    <ion-button fill="outline" shape="round" size="small" class="tw:mx-4 tw:mt-2" (click)="searching.set(true)">
+      <ion-icon slot="start" name="search-outline"></ion-icon>
+      Fill in by search or scan
+    </ion-button>
     <ion-item lines="full">
       <ion-input formControlName="title" label="Title" labelPlacement="stacked" autocapitalize="words"></ion-input>
     </ion-item>
@@ -75,3 +83,4 @@
     }
   </ion-button>
 </ion-footer>
+}

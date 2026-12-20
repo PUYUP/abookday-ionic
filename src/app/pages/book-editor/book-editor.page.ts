@@ -7,6 +7,8 @@ import { Store } from '@ngrx/store';
 import { BookActions } from 'src/app/states/actions/book.actions';
 import { BookState } from 'src/app/states/reducers/book.reducer';
 import { Camera } from '@capacitor/camera';
+import { BookSearchComponent } from 'src/app/components/book-search/book-search.component';
+import { BookCatalogService, FoundBook } from 'src/app/services/book-catalog.service';
 import { CoverDbService } from 'src/app/services/cover-db.service';
 import { ColorPickerControl, CompactPickerComponent } from '@iplab/ngx-color-picker';
 import { CommonModule } from '@angular/common';
@@ -28,6 +30,7 @@ import { BOOK_FORMAT_OPTIONS } from 'src/app/models/book.models';
     FormsModule,
     ReactiveFormsModule,
     CompactPickerComponent,
+    BookSearchComponent,
   ]
 })
 export class BookEditorPage implements OnInit {
@@ -46,12 +49,17 @@ export class BookEditorPage implements OnInit {
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   form: FormGroup = new FormGroup({
     title: new FormControl<string>('', [Validators.required]),
+    author: new FormControl<string>('', []),
     type: new FormControl<string>('fiction', [Validators.required]),
     format: new FormControl<string>('', [Validators.required]),
     pages: new FormControl<number | null>(null, [Validators.required]),
     progress_bar_color: new FormControl<string>('', []),
     hashtags: new FormControl<string>('', []),
   });
+
+  readonly searching: WritableSignal<boolean> = signal(false);
+  readonly coverLoading: WritableSignal<boolean> = signal(false);
+  catalog = inject(BookCatalogService);
 
   getInitial = getInitials;
   public compactControl = new ColorPickerControl();
@@ -67,6 +75,7 @@ export class BookEditorPage implements OnInit {
         // fill the form
         this.form.patchValue({
           title: action.result.title,
+          author: action.result.author,
           type: action.result.type,
           format: action.result.format,
           pages: action.result.format == 'audiobook' ? (action.result.pages / 60 / 60).toString().replaceAll(',', '.') : action.result.pages,
@@ -152,6 +161,31 @@ export class BookEditorPage implements OnInit {
 
     // redirect to home
     this.navCtrl.back();
+  }
+
+  /**
+   * Fill the form with a book from the catalog
+   */
+  async useFoundBook(book: FoundBook) {
+    this.searching.set(false);
+    this.form.patchValue({
+      title: book.title,
+      author: book.author ?? '',
+      format: this.form.value.format || 'paperback',
+    });
+    // an audiobook is measured in hours
+    if (book.pages && this.form.value.format !== 'audiobook') {
+      this.form.patchValue({ pages: book.pages });
+    }
+
+    if (!book.cover_id) return;
+    this.coverLoading.set(true);
+    const cover = await this.catalog.downloadCover(book.cover_id);
+    this.coverLoading.set(false);
+    if (cover) {
+      this.coverBlob = cover;
+      this.coverPreview.set(URL.createObjectURL(cover));
+    }
   }
 
   async takePicture() {
