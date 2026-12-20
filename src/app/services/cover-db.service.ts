@@ -1,5 +1,7 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { openDB, DBSchema } from 'idb';
+import { downloadCover, isPrivateCoverUrl } from '../utils/cover-storage';
+import { SupabaseService } from './supabase.service';
 
 interface CoverDB extends DBSchema {
     covers: {
@@ -12,6 +14,8 @@ interface CoverDB extends DBSchema {
     providedIn: 'root',
 })
 export class CoverDbService {
+
+    private supabase = inject(SupabaseService);
 
     private dbPromise = openDB<CoverDB>('abookday_db', 1, {
         upgrade(db) {
@@ -54,7 +58,7 @@ export class CoverDbService {
         if (!result?.startsWith('blob:') && this.urls.get(key) === url) {
             this.urls.delete(key);
         }
-        return result ?? fallbackUrl ?? null;
+        return result;
     }
 
     private async putCover(id: string, blob: Blob) {
@@ -67,13 +71,12 @@ export class CoverDbService {
         if (blob) return URL.createObjectURL(blob);
         if (!fallbackUrl) return null;
         try {
-            const response = await fetch(fallbackUrl);
-            if (!response.ok) return fallbackUrl;
-            const downloaded = await response.blob();
+            const downloaded = await downloadCover(this.supabase.client, fallbackUrl);
             await this.putCover(id, downloaded);
             return URL.createObjectURL(downloaded);
         } catch {
-            return fallbackUrl; // offline fallback
+            // offline fallback; a private URL would only show a broken image
+            return isPrivateCoverUrl(fallbackUrl) ? null : fallbackUrl;
         }
     }
 

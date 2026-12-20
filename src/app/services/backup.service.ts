@@ -6,12 +6,12 @@ import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { TableSyncState } from '../models/backup.model';
 import { Network } from '@capacitor/network';
 import { SyncedTable } from '../db/deletions';
+import { downloadCover, getCoverUrl, isPrivateCoverUrl, PRIVATE_COVER_BUCKET, PUBLIC_COVER_BUCKET } from '../utils/cover-storage';
 
 const BATCH_SIZE = 50;
 const PAGE_SIZE = 500;
 // Sessions without a book (left by older versions) are never sent
 const HAS_BOOK = `book_id IN (SELECT id FROM books)`;
-const COVER_BUCKET = 'book-covers';
 
 interface TableConfig {
     label: string;
@@ -249,10 +249,11 @@ export class BackupService {
     }
 
     /**
-     * Siapkan row buku untuk server. Cover hanya di-upload jika belum pernah.
+     * Siapkan row buku untuk server. Cover hanya di-upload jika belum pernah,
+     * atau jika buku berpindah antara publik dan privat (beda bucket).
      *
      * cover     = null / "http..." / key blob di IDB
-     * cover_url = URL publik; terisi berarti cover ini sudah di-upload
+     * cover_url = lokasi di Storage; terisi berarti cover ini sudah di-upload
      *
      * Jika cover tidak bisa dikirim, kolom cover dihilangkan dari row supaya
      * cover yang sudah ada di server tidak tertimpa null. `complete: false`
@@ -262,29 +263,50 @@ export class BackupService {
         row: Record<string, any>, userId: string
     ): Promise<{ row: Record<string, any>; complete: boolean }> {
         const sanitized = this.sanitizeRow({ ...row, user_id: userId }, 'books');
-        const coverId = row['cover'];
         const withCover = (url: string | null) =>
             ({ row: { ...sanitized, cover: url, cover_url: url }, complete: true });
 
+        const coverId = row['cover'];
         if (!coverId) return withCover(null);
-        if (String(coverId).startsWith('http')) return withCover(coverId);
-        if (row['cover_url']) return withCover(row['cover_url']);
+
+        // cover holds the URL itself when it could not be downloaded during a restore
+        const isUrl = String(coverId).startsWith('http');
+        const uploadedUrl: string | null = isUrl ? coverId : row['cover_url'];
+        const isPrivate = Number(row['private']) === 1;
+        if (uploadedUrl && isPrivateCoverUrl(uploadedUrl) === isPrivate) return withCover(uploadedUrl);
 
         const { cover, cover_url, ...withoutCover } = sanitized;
         try {
-            const blob = await this.coverDb.getCover(coverId);
-            if (!blob) return { row: withoutCover, complete: true };
+            const client = this.supabase.client;
+            const localId = isUrl ? row['id'] : coverId;
+            let blob = await this.coverDb.getCover(localId);
+            if (!blob) {
+                if (!uploadedUrl) return { row: withoutCover, complete: true };
+                blob = await downloadCover(client, uploadedUrl);
+                await this.coverDb.saveCover(localId, blob);
+            }
 
-            const ext = blob.type.includes('png') ? 'png' : 'jpg';
-            const path = `covers/${userId}/${row['id']}.${ext}`;
-            const bucket = this.supabase.client.storage.from(COVER_BUCKET);
+            const [bucket, otherBucket] = isPrivate
+                ? [PRIVATE_COVER_BUCKET, PUBLIC_COVER_BUCKET]
+                : [PUBLIC_COVER_BUCKET, PRIVATE_COVER_BUCKET];
+            const path = `covers/${userId}/${row['id']}`;
+            const file = `${path}.${blob.type.includes('png') ? 'png' : 'jpg'}`;
 
-            const { error } = await bucket.upload(path, blob, { upsert: true, contentType: blob.type });
+            const { error } = await client.storage.from(bucket)
+                .upload(file, blob, { upsert: true, contentType: blob.type });
             if (error) throw error;
 
+            // Before saving the new URL, so a failed removal is tried again next time
+            const { error: removeError } = await client.storage.from(otherBucket)
+                .remove([`${path}.png`, `${path}.jpg`]);
+            if (removeError) throw removeError;
+
             // The path stays the same per book, so the version keeps caches from serving the old cover
-            const url = `${bucket.getPublicUrl(path).data.publicUrl}?v=${encodeURIComponent(coverId)}`;
-            await this.db.run(`UPDATE books SET cover_url = ? WHERE id = ? AND cover = ?`, [url, row['id'], coverId]);
+            const url = getCoverUrl(client, bucket, file, localId);
+            await this.db.run(
+                `UPDATE books SET cover = ?, cover_url = ? WHERE id = ? AND cover = ?`,
+                [localId, url, row['id'], coverId]
+            );
             return withCover(url);
         } catch (e: any) {
             console.warn(`[BackupService] Cover upload gagal untuk book ${row['id']}:`, e.message);
@@ -419,9 +441,7 @@ export class BackupService {
         mapped['cover_url'] = cover_url;
 
         try {
-            const response = await fetch(cover_url);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const blob = await response.blob();
+            const blob = await downloadCover(this.supabase.client, cover_url);
             const idbKey = row['id'];   // UUID book sebagai IDB key
             await this.coverDb.saveCover(idbKey, blob);
             mapped['cover'] = idbKey;  // lokal pakai IDB key

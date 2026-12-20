@@ -14,14 +14,24 @@ class FakeServer {
   maxRows = 2;
   beforeUpsert: (table: string, rows: any[]) => void | Promise<void> = () => undefined;
 
+  files: Record<string, Map<string, Blob>> = { 'book-covers': new Map(), 'book-covers-private': new Map() };
+  failRemove = false;
+
   storage = {
-    from: () => ({
-      upload: async (path: string) => {
+    from: (bucket: string) => ({
+      upload: async (path: string, blob: Blob) => {
         if (this.failUpload) return { error: new Error('offline') };
         this.uploads.push(path);
+        this.files[bucket].set(path, blob);
         return { error: null };
       },
-      getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn.test/${path}` } }),
+      remove: async (paths: string[]) => {
+        if (this.failRemove) return { error: new Error('offline') };
+        paths.forEach(path => this.files[bucket].delete(path));
+        return { error: null };
+      },
+      download: async (path: string) => ({ data: this.files[bucket].get(path), error: null }),
+      getPublicUrl: (path: string) => ({ data: { publicUrl: `https://cdn.test/object/public/${bucket}/${path}` } }),
     }),
   };
 
@@ -118,13 +128,45 @@ describe('BackupService', () => {
     await backup.syncAll();
     expect(server.uploads.length).toBe(1);
     expect(server.tables['books'][0]).toEqual(jasmine.objectContaining({
-      progress: 10, cover: 'https://cdn.test/covers/u1/b1.png?v=c1',
+      progress: 10, cover: 'https://cdn.test/object/public/book-covers/covers/u1/b1.png?v=c1',
     }));
 
     db.run(`UPDATE books SET cover = 'c2', cover_url = NULL, synced_at = NULL`);
     await backup.syncAll();
     expect(server.uploads.length).toBe(2);
     expect(server.tables['books'][0].cover).toContain('?v=c2');
+  });
+
+  it('moves the cover between buckets when a book becomes private or public', async () => {
+    const places = () => ['book-covers', 'book-covers-private'].map(bucket => server.files[bucket].size);
+    covers.set('c1', new Blob(['1'], { type: 'image/png' }));
+    addBook('b1', 'c1');
+    await backup.syncAll();
+    expect(places()).toEqual([1, 0]);
+
+    db.run(`UPDATE books SET private = 1, synced_at = NULL`);
+    server.failRemove = true;
+    await backup.syncAll();
+    expect(rows(`SELECT COUNT(*) FROM books WHERE synced_at IS NULL`)).toEqual([[1]]);
+
+    server.failRemove = false;
+    await backup.syncAll();
+    expect(places()).toEqual([0, 1]);
+    expect(server.tables['books'][0].cover).toContain('/object/authenticated/book-covers-private/covers/u1/b1.png');
+
+    db.run(`UPDATE books SET private = 0, synced_at = NULL`);
+    await backup.syncAll();
+    expect(places()).toEqual([1, 0]);
+    expect(server.tables['books'][0].cover).toContain('/object/public/book-covers/');
+  });
+
+  it('restores the cover of a private book', async () => {
+    server.files['book-covers-private'].set('covers/u1/r1.png', new Blob(['secret']));
+    const url = 'https://cdn.test/object/authenticated/book-covers-private/covers/u1/r1.png?v=1';
+    server.tables['books'] = [{ ...remoteBook('r1'), private: 1, cover: url, cover_url: url }];
+    await backup.restoreAll();
+    expect(await covers.get('r1')?.text()).toBe('secret');
+    expect(rows(`SELECT cover, cover_url FROM books`)).toEqual([['r1', url]]);
   });
 
   it('keeps the server cover when the upload fails, and retries later', async () => {

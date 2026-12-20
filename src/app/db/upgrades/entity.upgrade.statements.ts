@@ -138,5 +138,12 @@ export class EntityUpgradeStatements {
                     WHERE cover IS NOT NULL AND cover <> id AND cover NOT LIKE 'http%' AND cover_url IS NOT NULL;`
             ]
         },
+        {
+            toVersion: 12,
+            statements: [
+                // Sync private books again, so their covers move to the private bucket
+                `UPDATE books SET synced_at = NULL WHERE private = 1 AND cover IS NOT NULL;`
+            ]
+        },
     ]
 }
