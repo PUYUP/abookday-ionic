@@ -52,8 +52,8 @@ export class SessionReviewComponent implements OnInit {
   });
 
   ngOnInit() {
-    const match = findExactMatch(prepareVoiceSession(this.info, this.transcript).title, this.books);
-    const { title, ...session } = prepareVoiceSession(this.info, this.transcript, match);
+    const match = findExactMatch(prepareVoiceSession(this.info).title, this.books);
+    const { title, ...session } = prepareVoiceSession(this.info, match);
     // only a title we don't know at all is assumed to be a new book
     const book = match?.id ?? (title && this.similarCount === 0 ? NEW_BOOK : null);
     this.form.patchValue({ ...session, title, book });
@@ -73,8 +73,10 @@ export class SessionReviewComponent implements OnInit {
 
   /** The start page depends on how far the chosen book has been read. */
   bookChanged() {
-    const { from_page } = prepareVoiceSession(this.info, this.transcript, this.selectedBook);
+    const { from_page, to_page } = prepareVoiceSession(this.info, this.selectedBook);
     this.form.patchValue({ from_page });
+    // an end page counted from the start page moves along with it
+    if (this.info?.pages_read && !this.info.to_page) this.form.patchValue({ to_page });
   }
 
   /** Total pages, or seconds for an audiobook */

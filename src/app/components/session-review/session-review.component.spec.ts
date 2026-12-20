@@ -19,9 +19,9 @@ describe('SessionReviewComponent', () => {
   const laskar = { id: 'b1', title: 'Laskar Pelangi', pages: 300, last_read_page: 10, format: 'paperback' } as Book;
   const audio = { id: 'b2', title: 'Bumi', pages: 7200, last_read_page: 7000, format: 'audiobook' } as Book;
 
-  const open = (title: string, transcript: string, books: Book[], similarCount: number) => {
+  const open = (title: string, transcript: string, books: Book[], similarCount: number, changes = {}) => {
     Object.assign(component, {
-      info: { title, from_page: 11, to_page: 15, reading_time_minutes: 20 }, transcript, books, similarCount,
+      info: { title, from_page: 11, to_page: 15, reading_time_minutes: 20, pages_read: null, ...changes }, transcript, books, similarCount,
     });
     fixture.detectChanges();
   };
@@ -57,7 +57,7 @@ describe('SessionReviewComponent', () => {
   });
 
   it('asks for what is missing instead of saving', async () => {
-    open('Laskar Pelangi', 'laskar pelangi 20 menit', [laskar], 1);
+    open('Laskar Pelangi', 'laskar pelangi 20 menit', [laskar], 1, { from_page: null, to_page: null });
     await component.save();
     expect(sent).toEqual([]);
     fixture.detectChanges();

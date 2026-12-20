@@ -40,11 +40,13 @@ export interface BookListFilter {
     hashtags?: string[];
 }
 
+/** null means the reader did not say it */
 export interface BookGPTResponse {
-    title: string;
-    reading_time_minutes: number;
-    from_page: number;
-    to_page: number;
+    title: string | null;
+    reading_time_minutes: number | null;
+    from_page: number | null;
+    to_page: number | null;
+    pages_read: number | null;
 }
 
 export const BOOK_FORMATS = [
