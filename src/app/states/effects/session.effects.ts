@@ -4,7 +4,6 @@ import { catchError, from, map, mergeMap, of, tap } from 'rxjs';
 import { SessionService } from 'src/app/services/session.service';
 import { SessionActions } from '../actions/session.actions';
 import { SessionResponse } from 'src/app/models/session.model';
-import { AbdGptService } from 'src/app/services/abd-gpt.service';
 import { Toast } from '@capacitor/toast';
 import { AppService } from 'src/app/services/app.service';
 import { SupabaseService } from 'src/app/services/supabase.service';
@@ -15,7 +14,6 @@ export class SessionEffects {
 
   private actions$ = inject(Actions);
   private sessionService = inject(SessionService);
-  private gptService = inject(AbdGptService);
   private appService = inject(AppService);
   private supabaseService = inject(SupabaseService);
   private backupService = inject(BackupService);
@@ -178,22 +176,6 @@ export class SessionEffects {
         return from(this.sessionService.loadSessions(action.params)).pipe(
           map((res) => SessionActions.loadSessionsCalendarSuccess({ result: res })),
           catchError((error) => of(SessionActions.loadSessionsCalendarFailure({ error })))
-        )
-      })
-    )
-  });
-
-
-  // ---------
-  // gpt book info
-  // ---------
-  getGPTBookInfo$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.getGPTBookInfo),
-      mergeMap((action) => {
-        return from(this.gptService.getGptBookInfo(action.content)).pipe(
-          map((res) => SessionActions.getGPTBookInfoSuccess({ result: res })),
-          catchError((error) => of(SessionActions.getGPTBookInfoFailure({ error })))
         )
       })
     )

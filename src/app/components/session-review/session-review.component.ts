@@ -1,0 +1,174 @@
+import { Component, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { IonicModule } from '@ionic/angular';
+import { Actions, ofType } from '@ngrx/effects';
+import { Action, ActionCreator, Store } from '@ngrx/store';
+import { subSeconds } from 'date-fns';
+import { firstValueFrom } from 'rxjs';
+import { Book } from 'src/app/db/models/book.model';
+import { BOOK_FORMAT_OPTIONS, BookGPTResponse } from 'src/app/models/book.models';
+import { BookActions } from 'src/app/states/actions/book.actions';
+import { SessionActions } from 'src/app/states/actions/session.actions';
+import { selectConfigs } from 'src/app/states/selectors/app.selectors';
+import { findExactMatch, prepareVoiceSession } from 'src/app/utils/voice-session';
+
+const NEW_BOOK = 'new';
+
+/** Shows what was understood from speech, so the reader can correct it before it is saved. */
+@Component({
+  selector: 'app-session-review',
+  templateUrl: './session-review.component.html',
+  standalone: true,
+  imports: [IonicModule, ReactiveFormsModule],
+})
+export class SessionReviewComponent implements OnInit {
+
+  /** null when the AI could not be reached: the reader fills everything in */
+  @Input() info: BookGPTResponse | null = null;
+  @Input() transcript = '';
+  /** Similar titles first, then the other books */
+  @Input() books: Book[] = [];
+  @Input() similarCount = 0;
+
+  @Output() saved = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
+
+  private store = inject(Store);
+  private actions$ = inject(Actions);
+
+  readonly NEW_BOOK = NEW_BOOK;
+  readonly formats = BOOK_FORMAT_OPTIONS;
+  readonly saving = signal(false);
+  readonly showError = signal(false);
+
+  form = new FormGroup({
+    book: new FormControl<string | null>(null),
+    title: new FormControl('', { nonNullable: true }),
+    format: new FormControl('paperback', { nonNullable: true }),
+    length: new FormControl<number | null>(null), // pages, or hours for an audiobook
+    from_page: new FormControl<number | null>(null),
+    to_page: new FormControl<number | null>(null),
+    minutes: new FormControl<number | null>(null),
+  });
+
+  ngOnInit() {
+    const match = findExactMatch(prepareVoiceSession(this.info, this.transcript).title, this.books);
+    const { title, ...session } = prepareVoiceSession(this.info, this.transcript, match);
+    // only a title we don't know at all is assumed to be a new book
+    const book = match?.id ?? (title && this.similarCount === 0 ? NEW_BOOK : null);
+    this.form.patchValue({ ...session, title, book });
+  }
+
+  get selectedBook(): Book | null {
+    return this.books.find(book => book.id === this.form.value.book) ?? null;
+  }
+
+  get isNew(): boolean {
+    return this.form.value.book === NEW_BOOK;
+  }
+
+  get isAudiobook(): boolean {
+    return (this.isNew ? this.form.value.format : this.selectedBook?.format) === 'audiobook';
+  }
+
+  /** The start page depends on how far the chosen book has been read. */
+  bookChanged() {
+    const { from_page } = prepareVoiceSession(this.info, this.transcript, this.selectedBook);
+    this.form.patchValue({ from_page });
+  }
+
+  /** Total pages, or seconds for an audiobook */
+  private get bookLength(): number {
+    if (!this.isNew) return this.selectedBook?.pages ?? 0;
+    return Number(this.form.value.length) * (this.isAudiobook ? 3600 : 1);
+  }
+
+  get error(): string | null {
+    const { book, title, from_page, to_page, minutes } = this.form.getRawValue();
+    if (!book) return 'Choose the book you read.';
+    if (this.isNew && !title.trim()) return 'Enter the book title.';
+    if (!(this.bookLength > 0)) return this.isAudiobook ? 'Enter the audiobook duration.' : 'Enter the total pages of the book.';
+    if (!(Number(minutes) > 0)) return 'Enter how long you read.';
+    if (this.isAudiobook) {
+      return (this.selectedBook?.last_read_page ?? 0) >= this.bookLength ? 'You already finished this audiobook.' : null;
+    }
+    if (!(Number(from_page) > 0)) return 'Enter the first page you read.';
+    if (!(Number(to_page) > 0)) return 'Enter the last page you read.';
+    if (Number(to_page) <= Number(from_page)) return 'The last page must be after the first page.';
+    if (Number(to_page) > this.bookLength) return `This book has only ${this.bookLength} pages.`;
+    return null;
+  }
+
+  async save() {
+    this.showError.set(true);
+    if (this.error || this.saving()) return;
+
+    this.saving.set(true);
+    try {
+      if (this.isNew && !(await this.createBook())) return;
+      if (await this.createSession()) this.saved.emit();
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  private async createBook(): Promise<boolean> {
+    const { title, format } = this.form.getRawValue();
+    const payload = {
+      id: crypto.randomUUID(),
+      title: title.trim(),
+      format,
+      type: 'fiction',
+      pages: Math.round(this.bookLength),
+      status: 'pending',
+      start_date: new Date().toISOString(),
+      active: 1,
+      private: 0,
+      progress_bar_color: '#a7e6ff',
+      last_read_page: 0,
+    } as Book;
+
+    const result = await this.run(
+      BookActions.addBook({ payload }), BookActions.addBookSuccess, BookActions.addBookFailure
+    );
+    if (result.type !== BookActions.addBookSuccess.type) return false;
+
+    // if saving the session fails, trying again must not add the book twice
+    this.books = [payload, ...this.books];
+    this.form.patchValue({ book: payload.id });
+    return true;
+  }
+
+  private async createSession(): Promise<boolean> {
+    const { from_page, to_page, minutes } = this.form.getRawValue();
+    const configs = await firstValueFrom(this.store.select(selectConfigs));
+    const book = this.selectedBook!;
+    const seconds_read = Math.round(Number(minutes) * 60);
+    const end_time = new Date();
+    const start = book.last_read_page || 0;
+
+    const result = await this.run(
+      SessionActions.addSession({
+        payload: {
+          id: crypto.randomUUID(),
+          book_id: book.id,
+          from_page: this.isAudiobook ? start : Number(from_page),
+          to_page: this.isAudiobook ? Math.min(start + seconds_read, book.pages) : Number(to_page),
+          seconds_read,
+          target_seconds: configs.result?.dailyTargetSeconds || 0,
+          start_time: subSeconds(end_time, seconds_read).toISOString(),
+          end_time: end_time.toISOString(),
+        }
+      }),
+      SessionActions.addSessionSuccess, SessionActions.addSessionFailure
+    );
+    return result.type === SessionActions.addSessionSuccess.type;
+  }
+
+  /** Dispatch an action and wait for its outcome. */
+  private run(action: Action, success: ActionCreator<string>, failure: ActionCreator<string>): Promise<Action> {
+    const outcome = firstValueFrom(this.actions$.pipe(ofType(success, failure))) as Promise<Action>;
+    this.store.dispatch(action);
+    return outcome;
+  }
+}

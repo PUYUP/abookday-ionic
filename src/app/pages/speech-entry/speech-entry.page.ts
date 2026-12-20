@@ -1,15 +1,12 @@
-import { AsyncPipe, DecimalPipe } from '@angular/common';
 import {
   Component,
   OnDestroy,
   OnInit,
-  ViewChild,
   inject,
   signal,
   computed,
   WritableSignal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { Capacitor } from '@capacitor/core';
@@ -17,25 +14,18 @@ import { Preferences } from '@capacitor/preferences';
 import { Device } from '@capacitor/device';
 import {
   IonicModule,
-  IonModal,
-  ModalController,
   NavController,
   ToastController,
 } from '@ionic/angular';
-import { Actions } from '@ngrx/effects';
-import { select, Store } from '@ngrx/store';
-import { subSeconds } from 'date-fns';
-import { combineLatest, firstValueFrom, map } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { firstValueFrom, timeout } from 'rxjs';
 import { Book } from 'src/app/db/models/book.model';
-import { FloorPipe } from 'src/app/pipes/floor.pipe';
-import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
+import { SessionReviewComponent } from 'src/app/components/session-review/session-review.component';
+import { BookGPTResponse } from 'src/app/models/book.models';
+import { AbdGptService } from 'src/app/services/abd-gpt.service';
+import { BookService } from 'src/app/services/book.service';
+import { AppActions } from 'src/app/states/actions/app.actions';
 import { SpeechConfig, WebSpeechService } from 'src/app/services/web-speech.service';
-import { BookActions } from 'src/app/states/actions/book.actions';
-import { SessionActions } from 'src/app/states/actions/session.actions';
-import { selectFindBookByTitle } from 'src/app/states/selectors/book.selectors';
-import { selectGPTBookInfo } from 'src/app/states/selectors/session.selectors';
-import { getInitials } from 'src/app/utils/helpers';
-import { selectConfigs } from 'src/app/states/selectors/app.selectors';
 
 @Component({
   selector: 'app-speech-entry',
@@ -45,21 +35,16 @@ import { selectConfigs } from 'src/app/states/selectors/app.selectors';
   imports: [
     IonicModule,
     RouterModule,
-    AsyncPipe,
-    DecimalPipe,
-    FloorPipe,
-    GetTextColorPipe,
+    SessionReviewComponent,
   ],
 })
 export class SpeechEntryPage implements OnInit, OnDestroy {
-  @ViewChild('bookSimilarityModal') bookSimilarityModal!: IonModal;
-
   navCtrl = inject(NavController);
-  modalCtrl = inject(ModalController);
   toastCtrl = inject(ToastController);
   webSpeech = inject(WebSpeechService);
   store = inject(Store);
-  actions$ = inject(Actions);
+  bookService = inject(BookService);
+  gptService = inject(AbdGptService);
 
   // ── Capacitor-only state ─────────────────────────────────────────────
   private isNative = Capacitor.isNativePlatform();
@@ -94,97 +79,18 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   silenceTimer: ReturnType<typeof setTimeout> | null = null;
   SILENCE_TIMEOUT_MS = 5000; // 3 detik
 
-  // preare session
-  sessionPayload = {
-    id: '',
-    start_time: '',
-    end_time: '',
-    seconds_read: 0,
-    from_page: 0,
-    to_page: 0,
-    book_id: '',
-    target_seconds: 0,
-  }
-
-  getInitial = getInitials;
-
-  // ngx listener
-  cl$ = combineLatest({
-    gptInfo: this.store.pipe(select(selectGPTBookInfo)),
-    similarBooks: this.store.pipe(select(selectFindBookByTitle)),
-    configs: this.store.pipe(select(selectConfigs)),
-  }).pipe(
-    map(({ gptInfo, similarBooks, configs }) => ({ gptInfo, similarBooks, configs }))
-  );
-
-  constructor() {
-    this.actions$.pipe(takeUntilDestroyed()).subscribe(async (action: any) => {
-      if (action.type === SessionActions.getGPTBookInfoSuccess.type) {
-        // getting book info from gpt
-        const title = action.result.title;
-        const minutes = action.result.reading_time_minutes;
-        const from_page = action.result.from_page;
-        const to_page = action.result.to_page;
-
-        if (title && minutes && from_page && to_page) {
-          this.store.dispatch(BookActions.findBooksByTitle({ title }));
-          this.sessionPayload = {
-            ...this.sessionPayload,
-            seconds_read: minutes * 60,
-            from_page: from_page,
-            to_page: to_page,
-          }
-        }
-      }
-
-      if (action.type === BookActions.findBooksByTitleSuccess.type) {
-        // getting book info from gpt
-        const books = action.result.results;
-
-        if (books.length > 1) {
-          this.bookSimilarityModal.present();
-        } else if (books.length === 1) {
-          const { configs } = await firstValueFrom(this.cl$);
-          const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
-          const book = books[0];
-          const bookFormat = book.format;
-
-          // submit session
-          const end_time = new Date();
-          const start_time = subSeconds(end_time, this.sessionPayload.seconds_read);
-          this.sessionPayload = {
-            ...this.sessionPayload,
-            id: crypto.randomUUID(),
-            book_id: book.id,
-            end_time: end_time.toISOString(),
-            start_time: start_time.toISOString(),
-            target_seconds: dailyTargetSeconds,
-          }
-
-          if (bookFormat == 'audiobook') {
-            this.sessionPayload = {
-              ...this.sessionPayload,
-              from_page: book.last_read_page || 0,
-              to_page: (book.last_read_page || 0) + this.sessionPayload.seconds_read,
-            }
-          }
-
-          this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
-
-          setTimeout(() => {
-            this.navCtrl.back();
-          }, 250);
-        }
-      }
-    });
-  }
+  // what was understood, shown for review before saving; null while speaking
+  readonly review = signal<{
+    info: BookGPTResponse | null;
+    transcript: string;
+    books: Book[];
+    similarCount: number;
+  } | null>(null);
+  readonly processing = signal(false);
 
   ngOnInit() {
     this.getConfig();
-
-    // this.store.dispatch(SessionActions.getGPTBookInfo({
-    //   content: 'malam terlihat terang halaman 11 sampai 15 2 jam',
-    // }));
+    this.store.dispatch(AppActions.loadConfigs());
   }
 
   async getConfig() {
@@ -401,7 +307,8 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   }
 
   async confirm() {
-    if (!this.hasContent()) return;
+    if (!this.hasContent() || this.processing()) return;
+    this.processing.set(true);
 
     if (this.isNative) {
       await this.stopCapacitor();
@@ -409,16 +316,39 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
       this.webSpeech.pause();
     }
 
-    this.store.dispatch(SessionActions.getGPTBookInfo({ content: this.speechResult() }));
+    const transcript = this.speechResult();
+    try {
+      const info = await this.understand(transcript);
+      const [similar, others] = await Promise.all([
+        info?.title ? this.bookService.findBooksByTitle(info.title) : null,
+        this.bookService.loadBooks({ limit: 200 }),
+      ]);
+      const found = similar?.results ?? [];
+      const ids = new Set(found.map(book => book.id));
+      const books = [...found, ...others.results.filter(book => !ids.has(book.id))];
+      this.review.set({ info, transcript, books, similarCount: found.length });
+    } catch (error) {
+      console.error('[SpeechEntry] could not prepare the review:', error);
+      await this.showToast('Something went wrong. Please try again.', 'danger');
+    } finally {
+      this.processing.set(false);
+    }
   }
 
-  onModalDismiss() {
-    if (!this.isNative) {
-      this.webSpeech.resume();
-    } else {
-      // startCapacitor() reuses existing listeners — safe after stopCapacitor()
-      this.startCapacitor();
+  /** null when the AI can't be reached, so the reader can still fill in the session */
+  private async understand(transcript: string): Promise<BookGPTResponse | null> {
+    try {
+      return await firstValueFrom(this.gptService.getGptBookInfo(transcript).pipe(timeout(20000)));
+    } catch (error) {
+      console.error('[SpeechEntry] AI request failed:', error);
+      return null;
     }
+  }
+
+  async onSaved() {
+    this.review.set(null);
+    await this.showToast('Reading session saved.');
+    this.navCtrl.back();
   }
 
   // ─────────────────────────────────────────────────────────────────────
@@ -490,38 +420,6 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
   ) {
     const toast = await this.toastCtrl.create({ message, color, duration, position: 'bottom' });
     await toast.present();
-  }
-
-  /**
-   * Choose book for session creation
-   */
-  async chooseBook(book: Book) {
-    const { configs } = await firstValueFrom(this.cl$);
-    const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
-
-    const bookFormat = book.format;
-    const end_time = new Date();
-    const start_time = subSeconds(end_time, this.sessionPayload.seconds_read);
-    this.sessionPayload = {
-      ...this.sessionPayload,
-      id: crypto.randomUUID(),
-      book_id: book.id,
-      end_time: end_time.toISOString(),
-      start_time: start_time.toISOString(),
-      target_seconds: dailyTargetSeconds
-    }
-
-    if (bookFormat == 'audiobook') {
-      this.sessionPayload = {
-        ...this.sessionPayload,
-        from_page: book.last_read_page || 0,
-        to_page: (book.last_read_page || 0) + this.sessionPayload.seconds_read,
-      }
-    }
-
-    this.store.dispatch(SessionActions.addSession({ payload: this.sessionPayload }));
-    this.bookSimilarityModal.dismiss();
-    this.navCtrl.back();
   }
 
   ngOnDestroy() {

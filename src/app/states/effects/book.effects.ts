@@ -150,22 +150,6 @@ export class BookEffects {
   });
 
 
-  // ---------
-  // find books by title
-  // ---------
-  findBooksByTitle$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.findBooksByTitle),
-      mergeMap((action) => {
-        return from(this.bookService.findBooksByTitle(action.title)).pipe(
-          map((res) => BookActions.findBooksByTitleSuccess({ result: res })),
-          catchError((error) => of(BookActions.findBooksByTitleFailure({ error })))
-        )
-      })
-    )
-  });
-
-
   // ------
   // load unfinished books
   // ------

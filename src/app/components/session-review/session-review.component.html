@@ -1,0 +1,77 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title class="tw:!font-extrabold">Check your session</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancelled.emit()" aria-label="Close">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (transcript) {
+  <p class="tw:italic tw:text-neutral-500 tw:mt-0 tw:mb-3">“{{ transcript }}”</p>
+  }
+  @if (!info) {
+  <p class="tw:mt-0 tw:mb-3">We couldn't process your words right now. You can still fill in the session yourself.</p>
+  }
+
+  <form [formGroup]="form" id="session-review" (ngSubmit)="save()">
+    <ion-item lines="full">
+      <ion-select formControlName="book" label="Book" labelPlacement="stacked" placeholder="Choose a book"
+        interface="alert" [interfaceOptions]="{ header: 'Book' }" (ionChange)="bookChanged()">
+        @for (book of books; track book.id) {
+        <ion-select-option [value]="book.id">{{ book.title }}</ion-select-option>
+        }
+        <ion-select-option [value]="NEW_BOOK">+ Add a new book</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    @if (isNew) {
+    <p class="tw:text-sm tw:text-neutral-500 tw:px-4 tw:mt-3 tw:mb-0">
+      This book will be added to your library.
+    </p>
+    <ion-item lines="full">
+      <ion-input formControlName="title" label="Title" labelPlacement="stacked" autocapitalize="words"></ion-input>
+    </ion-item>
+    <ion-item lines="full">
+      <ion-select formControlName="format" label="Format" labelPlacement="stacked" interface="action-sheet">
+        @for (item of formats; track item.value) {
+        <ion-select-option [value]="item.value">{{ item.label }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item lines="full">
+      <ion-input formControlName="length" type="number" inputmode="decimal" min="0" labelPlacement="stacked"
+        [label]="isAudiobook ? 'Duration (hours)' : 'Total pages'"></ion-input>
+    </ion-item>
+    }
+
+    @if (!isAudiobook) {
+    <ion-item lines="full">
+      <ion-input formControlName="from_page" type="number" inputmode="numeric" min="1" label="From page"
+        labelPlacement="stacked"></ion-input>
+      <ion-input formControlName="to_page" type="number" inputmode="numeric" min="1" label="To page"
+        labelPlacement="stacked" [placeholder]="info ? 'Not heard' : ''"></ion-input>
+    </ion-item>
+    }
+    <ion-item lines="full">
+      <ion-input formControlName="minutes" type="number" inputmode="numeric" min="1" label="Minutes read"
+        labelPlacement="stacked" [placeholder]="info ? 'Not heard' : ''"></ion-input>
+    </ion-item>
+  </form>
+</ion-content>
+
+<ion-footer class="ion-no-border ion-padding">
+  @if (showError() && error) {
+  <ion-text color="danger" role="alert" class="tw:block tw:mb-2 tw:text-center">{{ error }}</ion-text>
+  }
+  <ion-button type="submit" form="session-review" expand="block" shape="round" [disabled]="saving()">
+    @if (saving()) {
+    <ion-spinner name="circular"></ion-spinner>
+    } @else {
+    Save session
+    }
+  </ion-button>
+</ion-footer>

@@ -102,66 +102,26 @@
       <ion-icon name="mic" slot="icon-only" />
     </ion-button>
 
-    @if (cl$ | async; as cl) {
-    <ion-button (click)="confirm()" shape="round" size="large" [disabled]="!hasContent() || cl.gptInfo.loading">
-      @if (cl.gptInfo.loading) {
+    <ion-button (click)="confirm()" shape="round" size="large" [disabled]="!hasContent() || processing()">
+      @if (processing()) {
       <ion-spinner name="circular" slot="icon-only"></ion-spinner>
       } @else {
       <ion-icon name="checkmark" slot="icon-only" />
       }
     </ion-button>
-    }
   </div>
 </ion-footer>
 
-<!-- modal for book similarity -->
-<ion-modal #bookSimilarityModal trigger="book-similarity-warning" class="tight-modal" [backdropDismiss]="false">
+<ion-modal [isOpen]="!!review()" (didDismiss)="review.set(null)">
   <ng-template>
-    <ion-header class="ion-no-border">
-      <ion-toolbar>
-        <ion-title class="tw:!font-extrabold">Similar Books Found</ion-title>
-        <ion-buttons slot="end">
-          <ion-button (click)="bookSimilarityModal.dismiss()">
-            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <div>
-      <div class="ion-padding-start ion-padding-end">
-        <ion-text>We found 2 books with similar titles. Which one are you reading?</ion-text>
-      </div>
-      @if (cl$ | async; as cl) {
-      <ion-list lines="full">
-        @for (book of cl.similarBooks.result.results; track book.id; let last = $last) {
-        <ion-item button="true" detail="true" [lines]="last ? 'none' : 'full'" (click)="chooseBook(book)">
-          <div class="tw:w-12 tw:aspect-[1/1.4] tw:mr-3 tw:my-3 tw:mb-2"
-            [style.background-color]="book.progress_bar_color">
-            @if(book.cover) {
-            <img [src]="book.cover_url" class="tw:w-full tw:h-full tw:object-cover" />
-            } @else {
-            <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
-              [style.color]="book.progress_bar_color | getTextColor">
-              {{ getInitial(book.title) }}
-            </div>
-            }
-          </div>
-
-          <ion-label class="tw:font-semibold">
-            {{ book.title }}
-            <p class="tw:font-normal tw:!mt-1">{{ book.progress | floor:1 | number:'1.1-1' }}% of finish</p>
-          </ion-label>
-        </ion-item>
-        }
-
-
-      </ion-list>
-      }
-    </div>
+    @if (review(); as data) {
+    <app-session-review class="ion-page" [info]="data.info" [transcript]="data.transcript" [books]="data.books"
+      [similarCount]="data.similarCount" (saved)="onSaved()" (cancelled)="review.set(null)"></app-session-review>
+    }
   </ng-template>
 </ion-modal>
 
-<ion-modal class="gpt-loading" [isOpen]="(cl$ | async)?.gptInfo?.loading" mode="ios" #modal [initialBreakpoint]="0.5"
+<ion-modal class="gpt-loading" [isOpen]="processing()" mode="ios" #modal [initialBreakpoint]="0.5"
   [breakpoints]="[0.5]">
   <ng-template>
     <div class="tw:p-6">

@@ -3,7 +3,6 @@ import { SessionActions } from '../actions/session.actions';
 import { BookActions } from '../actions/book.actions';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
 import { SessionListResponse, SessionResponse, StreakResult } from 'src/app/models/session.model';
-import { BookGPTResponse } from 'src/app/models/book.models';
 import { format } from 'date-fns';
 
 export const sessionFeatureKey = 'session';
@@ -62,12 +61,6 @@ export interface SessionState extends EntityState<SessionResponse> {
     error: unknown;
   }
 
-  gptBookInfo: {
-    result: BookGPTResponse | null;
-    loading: boolean;
-    error: unknown;
-  }
-
   streaks: {
     result: StreakResult;
     loading: boolean;
@@ -117,12 +110,6 @@ export const initialState: SessionState = adapter.getInitialState({
 
   calendarSessions: {
     result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
-    loading: false,
-    error: null
-  },
-
-  gptBookInfo: {
-    result: null,
     loading: false,
     error: null
   },
@@ -516,38 +503,6 @@ export const sessionReducer = createReducer(
     ...state,
     calendarSessions: {
       result: { results: [], limit: 0, offset: 0, count: 0, hasMore: false },
-      loading: false,
-      error
-    }
-  })),
-
-
-  // --------
-  // get gpt book info
-  // --------
-
-  on(SessionActions.getGPTBookInfo, (state, { content }) => ({
-    ...state,
-    gptBookInfo: {
-      result: null,
-      loading: true,
-      error: null
-    }
-  })),
-
-  on(SessionActions.getGPTBookInfoSuccess, (state, { result }) => ({
-    ...state,
-    gptBookInfo: {
-      result,
-      loading: false,
-      error: null
-    }
-  })),
-
-  on(SessionActions.getGPTBookInfoFailure, (state, { error }) => ({
-    ...state,
-    gptBookInfo: {
-      result: null,
       loading: false,
       error
     }

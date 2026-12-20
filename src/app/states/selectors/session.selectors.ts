@@ -24,11 +24,6 @@ export const selectLoadAll = createSelector(
     (state) => state.loadAll
 );
 
-export const selectGPTBookInfo = createSelector(
-    selectSessionState,
-    (state) => state.gptBookInfo
-);
-
 export const selectSessionEntities = createSelector(
     selectSessionState,
     fromSession.selectSessionEntities

@@ -33,9 +33,6 @@ export const BookActions = createActionGroup({
     'Delete Book Success': props<{ id: string }>(),
     'Delete Book Failure': props<{ error: unknown }>(),
 
-    'Find Books By Title': props<{ title: string }>(),
-    'Find Books By Title Success': props<{ result: BookListResponse }>(),
-    'Find Books By Title Failure': props<{ error: unknown }>(),
 
     'Load Unfinished Books': props<{ params: BookListFilter }>(),
     'Load Unfinished Books Success': props<{ result: BookListResponse }>(),
