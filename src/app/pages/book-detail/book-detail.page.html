@@ -87,6 +87,12 @@
         </div>
       </div>
 
+      @if (finishEstimate(); as date) {
+      <p class="tw:text-center tw:text-sm tw:text-neutral-600 tw:mt-4 tw:mb-0">
+        At your own pace, you might finish around {{ date | date: 'd MMMM' }}
+      </p>
+      }
+
       <app-notes-list [bookId]="bookId"></app-notes-list>
 
       <!-- sessions data -->

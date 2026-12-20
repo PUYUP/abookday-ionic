@@ -1,0 +1,116 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons class="button-menu tw:mt-3 tw:ml-3" slot="start">
+      <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center tw:mt-3">Your Reading</ion-title>
+    <ion-buttons slot="end" class="tw:w-14"></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (data(); as year) {
+  <div class="tw:w-full tw:md:w-10/12 tw:lg:w-7/12 tw:xl:w-5/12 tw:mx-auto tw:px-4 tw:pb-10 tw:text-neutral-800">
+
+    <div class="tw:flex tw:items-center tw:justify-center tw:gap-2 tw:py-3">
+      <ion-button fill="clear" color="medium" aria-label="Previous year" [disabled]="year.year <= firstYear()"
+        (click)="show(year.year - 1)">
+        <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+      </ion-button>
+      <h1 class="tw:m-0 tw:text-2xl tw:font-extrabold">{{ year.year }}</h1>
+      <ion-button fill="clear" color="medium" aria-label="Next year" [disabled]="year.year >= thisYear"
+        (click)="show(year.year + 1)">
+        <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <dl class="tw:grid tw:grid-cols-2 tw:gap-3 tw:m-0">
+      <div class="tw:rounded-2xl tw:bg-neutral-50 tw:p-4">
+        <dt class="tw:text-sm tw:text-neutral-600">Books finished</dt>
+        <dd class="tw:m-0 tw:text-2xl tw:font-bold">{{ year.finishedBooks.length }}</dd>
+      </div>
+      <div class="tw:rounded-2xl tw:bg-neutral-50 tw:p-4">
+        <dt class="tw:text-sm tw:text-neutral-600">Time with books</dt>
+        <dd class="tw:m-0 tw:text-2xl tw:font-bold">{{ duration(year.seconds) }}</dd>
+      </div>
+      <div class="tw:rounded-2xl tw:bg-neutral-50 tw:p-4">
+        <dt class="tw:text-sm tw:text-neutral-600">Pages</dt>
+        <dd class="tw:m-0 tw:text-2xl tw:font-bold">{{ year.pages | number }}</dd>
+      </div>
+      <div class="tw:rounded-2xl tw:bg-neutral-50 tw:p-4">
+        <dt class="tw:text-sm tw:text-neutral-600">Days you read</dt>
+        <dd class="tw:m-0 tw:text-2xl tw:font-bold">{{ year.readingDays }}</dd>
+      </div>
+    </dl>
+
+    @if (year.year === thisYear) {
+    <div class="tw:flex tw:items-center tw:justify-between tw:mt-3">
+      <span class="tw:text-neutral-600">
+        @if (goal()) { {{ year.finishedBooks.length }} of the {{ goal() }} books you had in mind }
+      </span>
+      <ion-button fill="clear" size="small" (click)="editGoal()">
+        {{ goal() ? 'Change' : 'Set a goal, if you like' }}
+      </ion-button>
+    </div>
+    }
+
+    <h2 class="tw:text-lg tw:font-bold tw:mt-6 tw:mb-1">Reading time by month</h2>
+    @if (year.seconds === 0) {
+    <p class="tw:text-neutral-600">Nothing logged in {{ year.year }}.</p>
+    } @else {
+    <p class="tw:m-0 tw:min-h-6 tw:text-neutral-600" aria-live="polite">
+      @if (selected() !== null) {
+      <b class="tw:text-neutral-800">{{ monthNames[selected()!] }}</b>:
+      {{ duration(year.months[selected()!].seconds) }}, {{ year.months[selected()!].pages | number }} pages
+      }
+    </p>
+    <div class="tw:flex tw:items-end tw:h-44 tw:mt-3 tw:border-b tw:border-neutral-300">
+      @for (month of year.months; track $index) {
+      <button type="button"
+        class="tw:flex-1 tw:h-full tw:flex tw:items-end tw:justify-center tw:bg-transparent tw:border-0 tw:p-0 tw:cursor-pointer"
+        [attr.aria-label]="monthNames[$index] + ': ' + duration(month.seconds)" [attr.aria-pressed]="selected() === $index"
+        (click)="selected.set($index)" (mouseenter)="selected.set($index)" (focus)="selected.set($index)">
+        <span class="tw:block tw:w-3/5 tw:max-w-6 tw:rounded-t tw:bg-[#f05c53]" [style.height.%]="barHeight(month.seconds)"
+          [style.min-height.px]="month.seconds ? 3 : 0"
+          [style.opacity]="selected() === null || selected() === $index ? 1 : 0.55"></span>
+      </button>
+      }
+    </div>
+    <div class="tw:flex tw:text-xs tw:text-neutral-600 tw:mt-1" aria-hidden="true">
+      @for (name of monthNames; track name) { <span class="tw:flex-1 tw:text-center">{{ name[0] }}</span> }
+    </div>
+
+    <details class="tw:mt-3">
+      <summary class="tw:cursor-pointer tw:text-sm tw:text-neutral-600">Show as a table</summary>
+      <table class="tw:w-full tw:text-sm tw:mt-2">
+        <thead>
+          <tr class="tw:text-left tw:text-neutral-600">
+            <th class="tw:py-1">Month</th>
+            <th class="tw:text-right">Time</th>
+            <th class="tw:text-right">Pages</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (month of year.months; track $index) {
+          <tr class="tw:border-t tw:border-neutral-100">
+            <td class="tw:py-1">{{ monthNames[$index] }}</td>
+            <td class="tw:text-right tw:tabular-nums">{{ duration(month.seconds) }}</td>
+            <td class="tw:text-right tw:tabular-nums">{{ month.pages | number }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </details>
+    }
+
+    @if (year.finishedBooks.length > 0) {
+    <h2 class="tw:text-lg tw:font-bold tw:mt-6 tw:mb-1">Finished</h2>
+    <ul class="tw:m-0 tw:pl-5">
+      @for (book of year.finishedBooks; track book.id) {
+      <li class="tw:py-1"><a [routerLink]="['/archive', book.id]">{{ book.title }}</a></li>
+      }
+    </ul>
+    }
+  </div>
+  }
+</ion-content>

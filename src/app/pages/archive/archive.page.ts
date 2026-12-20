@@ -19,6 +19,7 @@ import { selectLoadAll } from 'src/app/states/selectors/book.selectors';
 import { selectSessionsCalendar } from 'src/app/states/selectors/session.selectors';
 import { getInitials } from 'src/app/utils/helpers';
 import { getTextColor } from 'src/app/utils/color-luminance';
+import { MonthCardComponent } from 'src/app/components/month-card/month-card.component';
 import { BookItemComponent } from 'src/app/components/book-item/book-item.component';
 import { Gesture, GestureController } from '@ionic/angular';
 
@@ -34,6 +35,7 @@ import { Gesture, GestureController } from '@ionic/angular';
     RouterModule,
     AsyncPipe,
     BookItemComponent,
+    MonthCardComponent,
   ],
 })
 export class ArchivePage implements OnInit {
@@ -48,6 +50,9 @@ export class ArchivePage implements OnInit {
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   calendarEvents: WritableSignal<EventInput[]> = signal([]);
+
+  viewedMonth: WritableSignal<Date> = signal(new Date());
+  showCard: WritableSignal<boolean> = signal(false);
 
   private startX: number = 0;
   private currentRangeStart: string = '';
@@ -165,10 +170,11 @@ export class ArchivePage implements OnInit {
       );
       this.calendarOptions.update(opts => ({ ...opts, events: skeletonEvents }));
 
+      this.viewedMonth.set(info.view.currentStart);
       const year = info.view.currentStart.getFullYear();
       const month = info.view.currentStart.getMonth() + 1;
       this.store.dispatch(SessionActions.loadSessionsCalendar({
-        params: { limit: 100, offset: 0, month, year }
+        params: { limit: 1000, offset: 0, month, year }
       }));
 
       setTimeout(() => this.hideOtherMonthRows(), 0);

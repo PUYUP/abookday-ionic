@@ -29,7 +29,6 @@ export class StreakProgressComponent
     private bar: any = null;
     private destroy$ = new Subject<void>();
     private built = false;
-    isFailed: boolean = false;
 
     ngOnInit(): void { }
 
@@ -93,13 +92,11 @@ export class StreakProgressComponent
         // Bersihkan isi elemen agar ProgressBar tidak inject dobel
         el.innerHTML = "";
 
-        this.isFailed = !this.streak.achieved && this.isPastDate();
-
         this.bar = new ProgressBar.Circle(el, {
-            color: this.isFailed ? "#e72121ff" : "#f49a13ff",
+            color: "#f49a13ff",
             strokeWidth: 6,
             trailWidth: 6,
-            trailColor: this.isFailed ? "#ffb0b0ff" : "#f9cd8cff",
+            trailColor: "#f9cd8cff",
             easing: "easeInOut",
             duration: 800,
             text: {
@@ -119,13 +116,5 @@ export class StreakProgressComponent
 
         this.bar.animate(Math.min(this.streak.percentage / 100, 1));
         this.built = true;
-    }
-
-    private isPastDate(): boolean {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const d = new Date(this.streak.date);
-        d.setHours(0, 0, 0, 0);
-        return d < today;
     }
 }

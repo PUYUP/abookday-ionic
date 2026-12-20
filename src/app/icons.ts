@@ -52,6 +52,11 @@ import {
   trashOutline,
   warning,
   warningOutline,
+  barChartOutline,
+  chevronBackOutline,
+  chevronForwardOutline,
+  shareOutline,
+  sparklesOutline,
 } from 'ionicons/icons';
 
 /**
@@ -112,5 +117,10 @@ export function registerIcons() {
     trashOutline,
     warning,
     warningOutline,
+    barChartOutline,
+    chevronBackOutline,
+    chevronForwardOutline,
+    shareOutline,
+    sparklesOutline,
   });
 }

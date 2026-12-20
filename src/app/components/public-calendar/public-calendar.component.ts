@@ -148,7 +148,7 @@ export class PublicCalendarComponent implements OnInit {
       if (this.userId) {
         this.store.dispatch(SessionActions.publicLoadSessionsCalendar({
           userId: this.userId,
-          params: { limit: 100, offset: 0, month, year }
+          params: { limit: 1000, offset: 0, month, year }
         }));
       }
 

@@ -8,6 +8,28 @@
 </div>
 }
 
+@if (bookId && notes().length > 0) {
+<div class="tw:px-3 tw:pt-2">
+  @if (recap(); as data) {
+  <div class="tw:rounded-2xl tw:bg-orange-50 tw:p-4" aria-live="polite">
+    @switch (data.state) {
+    @case ('loading') { <ion-spinner name="dots"></ion-spinner> }
+    @case ('failed') { <p class="tw:m-0">The reminder isn't available right now. Your notes are below.</p> }
+    @case ('done') {
+    <p class="tw:m-0 tw:whitespace-pre-wrap">{{ data.text }}</p>
+    <p class="tw:m-0 tw:mt-2 tw:text-xs tw:text-neutral-600">Written by AI from your notes only</p>
+    }
+    }
+  </div>
+  } @else {
+  <ion-button fill="outline" size="small" shape="round" (click)="whereWasI()">
+    <ion-icon slot="start" name="sparkles-outline"></ion-icon>
+    Where was I?
+  </ion-button>
+  }
+</div>
+}
+
 @if (loaded() && notes().length === 0) {
 <p class="tw:px-4 tw:py-2 tw:text-neutral-500" [class.tw:text-center]="!bookId">
   @if (search) { No notes match your search. }

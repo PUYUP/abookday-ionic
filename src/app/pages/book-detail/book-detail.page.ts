@@ -15,6 +15,7 @@ import { SessionActions } from 'src/app/states/actions/session.actions';
 import { selectAllSessionsByBookId } from 'src/app/states/selectors/session.selectors';
 import groupByDate, { getInitials } from 'src/app/utils/helpers';
 import { NotesListComponent } from 'src/app/components/notes/notes-list.component';
+import { StatsService } from 'src/app/services/stats.service';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { format } from 'date-fns';
 import { toLocalDate } from 'src/app/utils/dates';
@@ -50,6 +51,8 @@ export class BookDetailPage implements OnInit {
   alertCtrl = inject(AlertController);
 
   bookId: string | null = this.route.snapshot.paramMap.get('bookId');
+  stats = inject(StatsService);
+  finishEstimate: WritableSignal<Date | null> = signal(null);
   showChart: WritableSignal<boolean> = signal(false);
   private chart!: Chart;
 
@@ -154,6 +157,7 @@ export class BookDetailPage implements OnInit {
   ionViewDidEnter() {
     this.showToolbarShadow.set(true);
     if (this.bookId) {
+      this.stats.finishEstimate(this.bookId).then(date => this.finishEstimate.set(date));
       this.store.dispatch(SessionActions.clearSessionsByBookId());
       this.store.dispatch(SessionActions.loadSessionsByBookId({
         params: {

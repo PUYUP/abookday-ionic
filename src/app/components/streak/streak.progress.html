@@ -1,7 +1,6 @@
 <div class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:bg-neutral-100 tw:h-16 tw:w-10 tw:rounded-xl tw:shadow-sm"
     [ngClass]="{
-            'tw:!bg-orange-100': streak.percentage > 0 && !streak.achieved && !isFailed,
-            'tw:!bg-rose-100': streak.percentage > 0 && !streak.achieved && isFailed,
+            'tw:!bg-orange-100': streak.percentage > 0 && !streak.achieved,
             'tw:!bg-green-100': streak.achieved,
           }">
     @if (streak.percentage > 0) {

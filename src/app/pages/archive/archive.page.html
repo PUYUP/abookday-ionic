@@ -15,6 +15,12 @@
   <div class="tw:w-full tw:sm:w-12/12 tw:md:w-10/12 tw:lg:w-7/12 tw:xl:w-5/12 tw:mx-auto">
     <div class="tw:px-2 tw:pt-6">
       <full-calendar #fullCalendar [options]="calendarOptions()"></full-calendar>
+      <div class="tw:flex tw:justify-center tw:pt-3">
+        <ion-button fill="outline" size="small" shape="round" (click)="showCard.set(true)">
+          <ion-icon slot="start" name="share-outline"></ion-icon>
+          Make a picture of this month
+        </ion-button>
+      </div>
     </div>
 
     @if (cl$ | async; as cl) {
@@ -44,3 +50,9 @@
     }
   </div>
 </ion-content>
+
+<ion-modal [isOpen]="showCard()" (didDismiss)="showCard.set(false)">
+  <ng-template>
+    <app-month-card class="ion-page" [month]="viewedMonth()" (closed)="showCard.set(false)"></app-month-card>
+  </ng-template>
+</ion-modal>
