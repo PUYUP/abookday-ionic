@@ -239,13 +239,6 @@ export class ProgressEditorPage implements OnInit {
     this.navCtrl.back();
   }
 
-  /**
-   * Select date dismissed
-   */
-  onSelectDateDismiss(event: CustomEvent) {
-    console.log(this.selectedDate);
-  }
-
   selectDateChange(event: CustomEvent) {
     this.selectedDate = event.detail?.value || this.toPickerValue(new Date());
 

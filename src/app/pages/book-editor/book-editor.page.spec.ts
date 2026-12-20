@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { BookEditorPage } from './book-editor.page';
+import { appTestingProviders } from 'src/app/testing/providers';
 
 describe('BookEditorPage', () => {
   let component: BookEditorPage;
@@ -9,6 +10,7 @@ describe('BookEditorPage', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [BookEditorPage],
+      providers: appTestingProviders(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(BookEditorPage);

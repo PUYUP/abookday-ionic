@@ -285,7 +285,6 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
       // Ada suara masuk → reset timer
       if (this.silenceTimer) clearTimeout(this.silenceTimer);
       this.silenceTimer = setTimeout(() => {
-        console.log("User diam selama 3 detik, stop...");
         SpeechRecognition.stop();
       }, this.SILENCE_TIMEOUT_MS);
     });
@@ -295,7 +294,6 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
 
       if (data.status === "stopped") {
         if (this.silenceTimer) clearTimeout(this.silenceTimer);
-        console.log("Selesai mendengarkan");
       }
     });
   }
@@ -318,7 +316,6 @@ export class SpeechEntryPage implements OnInit, OnDestroy {
 
       // Timer awal — kalau dari awal user langsung diam
       this.silenceTimer = setTimeout(() => {
-        console.log("Tidak ada suara sama sekali, stop...");
         this.capacitorListening.set(false);
       }, this.SILENCE_TIMEOUT_MS);
 

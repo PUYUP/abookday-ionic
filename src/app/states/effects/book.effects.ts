@@ -35,20 +35,7 @@ export class BookEffects {
   addBookSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BookActions.addBookSuccess),
-      tap(async (action) => {
-        console.log('Add book success:', { book: action.result });
-
-        await this.backupService.autoSync();
-      })
-    )
-  }, { dispatch: false });
-
-  addBookFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.addBookFailure),
-      tap((action) => {
-        console.log('Add book failure:', { error: action.error });
-      })
+      tap(() => this.backupService.autoSync())
     )
   }, { dispatch: false });
 
@@ -71,20 +58,7 @@ export class BookEffects {
   updateBookSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BookActions.updateBookSuccess),
-      tap(async (action) => {
-        console.log('Update book success:', action.result);
-
-        await this.backupService.autoSync();
-      })
-    )
-  }, { dispatch: false });
-
-  updateBookFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.updateBookFailure),
-      tap((action) => {
-        console.log('Update book failure:', { error: action.error });
-      })
+      tap(() => this.backupService.autoSync())
     )
   }, { dispatch: false });
 
@@ -107,20 +81,7 @@ export class BookEffects {
   deleteBookSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BookActions.deleteBookSuccess),
-      tap(async (action) => {
-        console.log('Delete book success:', action.id);
-
-        await this.backupService.autoSync();
-      })
-    )
-  }, { dispatch: false });
-
-  deleteBookFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.deleteBookFailure),
-      tap((action) => {
-        console.log('Delete book failure:', { error: action.error });
-      })
+      tap(() => this.backupService.autoSync())
     )
   }, { dispatch: false });
 
@@ -140,24 +101,6 @@ export class BookEffects {
     )
   });
 
-  loadBooksSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadBooksSuccess),
-      tap((action) => {
-        console.log('Load books success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadBooksFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadBooksFailure),
-      tap((action) => {
-        console.log('Load books failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
-
 
   // --------
   // load books for graph
@@ -173,24 +116,6 @@ export class BookEffects {
       })
     )
   });
-
-  loadBooksGraphSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadBooksGraphSuccess),
-      tap((action) => {
-        console.log('Load books graph success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadBooksGraphFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadBooksGraphFailure),
-      tap((action) => {
-        console.log('Load books graph failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
 
 
   // --------
@@ -208,24 +133,6 @@ export class BookEffects {
     )
   });
 
-  loadBookByIdSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadBookByIdSuccess),
-      tap((action) => {
-        console.log('Load book by id success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadBookByIdFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadBookByIdFailure),
-      tap((action) => {
-        console.log('Load book by id failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
-
 
   // ---------
   // load books by hashtags
@@ -241,24 +148,6 @@ export class BookEffects {
       })
     )
   });
-
-  loadBooksByHashtagsSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadBooksByHashtagsSuccess),
-      tap((action) => {
-        console.log('Load books by hashtags success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadBooksByHashtagsFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadBooksByHashtagsFailure),
-      tap((action) => {
-        console.log('Load books by hashtags failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
 
 
   // ---------
@@ -276,24 +165,6 @@ export class BookEffects {
     )
   });
 
-  findBooksByTitleSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.findBooksByTitleSuccess),
-      tap((action) => {
-        console.log('Find books by title success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  findBooksByTitleFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.findBooksByTitleFailure),
-      tap((action) => {
-        console.log('Find books by title failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
-
 
   // ------
   // load unfinished books
@@ -309,24 +180,6 @@ export class BookEffects {
       })
     )
   });
-
-  loadUnfinishedBooksSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadUnfinishedBooksSuccess),
-      tap((action) => {
-        console.log('Load unfinished books success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadUnfinishedBooksFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadUnfinishedBooksFailure),
-      tap((action) => {
-        console.log('Load unfinished books failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
 
 
   // ----------
@@ -348,24 +201,6 @@ export class BookEffects {
       })
     )
   });
-
-  loadHashtagsSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadHashtagsSuccess),
-      tap((action) => {
-        console.log('Load hashtags success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadHashtagsFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.loadHashtagsFailure),
-      tap((action) => {
-        console.log('Load hashtags failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
 
 
   // --------
@@ -389,20 +224,7 @@ export class BookEffects {
   updateHashtagSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BookActions.updateHashtagByIdSuccess),
-      tap(async (action) => {
-        console.log('Update hashtag success:', action.result);
-
-        await this.backupService.autoSync();
-      })
-    )
-  }, { dispatch: false });
-
-  updateHashtagFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.updateHashtagByIdFailure),
-      tap((action) => {
-        console.log('Update hashtag failure:', { error: action.error });
-      })
+      tap(() => this.backupService.autoSync())
     )
   }, { dispatch: false });
 
@@ -425,20 +247,7 @@ export class BookEffects {
   deleteHashtagSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BookActions.deleteHashtagByIdSuccess),
-      tap(async (action) => {
-        console.log('Delete hashtag success:', action.id);
-
-        await this.backupService.autoSync();
-      })
-    )
-  }, { dispatch: false });
-
-  deleteHashtagFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.deleteHashtagByIdFailure),
-      tap(async (action) => {
-        console.log('Delete hashtag failure:', { error: action.error });
-      })
+      tap(() => this.backupService.autoSync())
     )
   }, { dispatch: false });
 
@@ -485,24 +294,6 @@ export class BookEffects {
     );
   });
 
-  publicLoadBooksSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.publicLoadBooksSuccess),
-      tap((action) => {
-        console.log('Public load books success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  publicLoadBooksFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.publicLoadBooksFailure),
-      tap((action) => {
-        console.log('Public load books failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
-
 
   // ----------
   // public load books graph
@@ -541,24 +332,6 @@ export class BookEffects {
       })
     )
   });
-
-  publicLoadBooksGraphSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.publicLoadBooksGraphSuccess),
-      tap((action) => {
-        console.log('Public load books graph success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  publicLoadBooksGraphFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(BookActions.publicLoadBooksGraphFailure),
-      tap((action) => {
-        console.log('Public load books graph failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
 
 
 }

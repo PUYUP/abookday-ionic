@@ -123,7 +123,6 @@ export class SQLiteService {
             dbName, false, 'no-encryption', 0, false
         );
         await db.open();
-        console.log('[resetDatabase] opened with version 0');
 
         // 4. Nonaktifkan foreign keys SEBELUM query tabel
         await db.execute('PRAGMA foreign_keys = OFF;');
@@ -134,7 +133,6 @@ export class SQLiteService {
         );
 
         const tables: string[] = (tablesResult.values ?? []).map((row: any) => row.name);
-        console.log('[resetDatabase] tables to drop:', tables);
 
         // ← Urutkan: child table (yang punya FK) harus di-drop duluan
         const dropOrder = [
@@ -156,23 +154,19 @@ export class SQLiteService {
             `SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%';`
         );
         const indexes: string[] = (indexResult.values ?? []).map((row: any) => row.name);
-        console.log('[resetDatabase] indexes to drop:', indexes);
 
         // 6. Drop semua index
         for (const index of indexes) {
-            console.log('[resetDatabase] dropping index:', index);
             await db.execute(`DROP INDEX IF EXISTS "${index}";`);
         }
 
         // 7. Drop semua tabel
         for (const table of orderedTables) {
-            console.log('[resetDatabase] dropping table:', table);
             await db.execute(`DROP TABLE IF EXISTS "${table}";`);
         }
 
         // 8. Reset user_version ke 0
         await db.execute('PRAGMA user_version = 0;');
-        console.log('[resetDatabase] user_version reset to 0');
 
         // 9. Aktifkan kembali foreign keys
         await db.execute('PRAGMA foreign_keys = ON;');
@@ -185,7 +179,6 @@ export class SQLiteService {
         // 11. Tutup koneksi
         try {
             await this.sqliteConnection.closeConnection(dbName, false);
-            console.log('[resetDatabase] connection closed');
         } catch (_) { }
 
         // 12. Daftarkan migration ulang
@@ -196,13 +189,11 @@ export class SQLiteService {
             dbName, false, 'no-encryption', version, false
         );
         await freshDb.open();
-        console.log('[resetDatabase] fresh db opened');
 
         // 14. Verifikasi
         const verifyResult = await freshDb.query(
             `SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';`
         );
-        console.log('[resetDatabase] tables after migration:', verifyResult.values);
 
         // 15. Simpan ke store (web only)
         if (this.platform === 'web') {

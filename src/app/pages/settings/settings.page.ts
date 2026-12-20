@@ -107,7 +107,6 @@ export class SettingsPage implements OnInit {
       });
 
       await this.storageService.reinitializeServices(freshDb);
-      console.log('[resetDB] done');
 
       await loading.dismiss();
 

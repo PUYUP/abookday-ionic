@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { HashtagsListComponent } from './hashtags-list.component';
+import { appTestingProviders } from 'src/app/testing/providers';
 
 describe('HashtagsListComponent', () => {
   let component: HashtagsListComponent;
@@ -9,6 +10,7 @@ describe('HashtagsListComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HashtagsListComponent],
+      providers: appTestingProviders(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(HashtagsListComponent);

@@ -1,18 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable } from 'rxjs';
 
 import { SessionEffects } from './session.effects';
+import { appTestingProviders } from 'src/app/testing/providers';
 
 describe('SessionEffects', () => {
-  let actions$: Observable<any> = EMPTY;
   let effects: SessionEffects;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SessionEffects,
-        provideMockActions(() => actions$)
+        ...appTestingProviders(),
       ]
     });
 

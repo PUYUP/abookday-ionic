@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, from, map, mergeMap, of, switchMap, tap } from 'rxjs';
+import { catchError, filter, from, map, mergeMap, of, tap } from 'rxjs';
 import { AppService } from 'src/app/services/app.service';
 import { AppActions } from '../actions/app.actions';
 import { SupabaseService } from 'src/app/services/supabase.service';
@@ -15,6 +15,14 @@ export class AppEffects {
   private supabaseService = inject(SupabaseService);
   private backupService = inject(BackupService);
 
+  // every failed action ends up here, so single effects don't need to log
+  logFailures$ = createEffect(() => {
+    return this.actions$.pipe(
+      filter((action: any) => action.type.endsWith('Failure')),
+      tap((action) => console.error(action.type, action.error))
+    )
+  }, { dispatch: false });
+
   loadApps$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AppActions.loadApps),
@@ -26,24 +34,6 @@ export class AppEffects {
       })
     )
   );
-
-  loadAppsSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.loadAppsSuccess),
-      tap((action) => {
-        console.log('Load apps success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadAppsFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.loadAppsFailure),
-      tap((action) => {
-        console.log('Load apps failure:', action.error);
-      })
-    )
-  }, { dispatch: false });
 
 
   // --------
@@ -60,24 +50,6 @@ export class AppEffects {
       })
     )
   );
-
-  loadConfigsSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.loadConfigsSuccess),
-      tap((action) => {
-        console.log('Load configs success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadConfigsFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.loadConfigsFailure),
-      tap((action) => {
-        console.log('Load configs failure:', action.error);
-      })
-    )
-  }, { dispatch: false });
 
 
   // -----------
@@ -98,20 +70,7 @@ export class AppEffects {
   updateConfigsSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(AppActions.updateConfigsSuccess),
-      tap(async (action) => {
-        console.log('Update configs success:', action.result);
-
-        await this.backupService.autoSync();
-      })
-    )
-  }, { dispatch: false });
-
-  updateConfigsFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.updateConfigsFailure),
-      tap((action) => {
-        console.log('Update configs failure:', action.error);
-      })
+      tap(() => this.backupService.autoSync())
     )
   }, { dispatch: false });
 
@@ -132,24 +91,6 @@ export class AppEffects {
       })
     )
   );
-
-  loadProfileSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.loadProfileSuccess),
-      tap((action) => {
-        console.log('Load profile success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadProfileFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.loadProfileFailure),
-      tap((action) => {
-        console.log('Load profile failure:', action.error);
-      })
-    )
-  }, { dispatch: false });
 
 
   // ----------
@@ -179,20 +120,10 @@ export class AppEffects {
     )
   );
 
-  updateProfileSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.updateProfileSuccess),
-      tap((action) => {
-        console.log('Update profile success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
   updateProfileFailure$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(AppActions.updateProfileFailure),
       tap(async (action: any) => {
-        console.log('Update profile failure:', action.error);
         const code = action.error.code;
         if (code === '23505') {
           await Toast.show({
@@ -237,23 +168,5 @@ export class AppEffects {
       })
     )
   );
-
-  loadPublicStatsSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.loadPublicStatsSuccess),
-      tap((action) => {
-        console.log('Load public stats success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadPublicStatsFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AppActions.loadPublicStatsFailure),
-      tap((action) => {
-        console.log('Load public stats failure:', action.error);
-      })
-    )
-  }, { dispatch: false });
 
 }

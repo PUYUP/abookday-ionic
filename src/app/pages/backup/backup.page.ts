@@ -94,8 +94,6 @@ export class BackupPage implements OnInit {
           } else {
             console.warn('Google online login returned without idToken');
           }
-        } else {
-          console.log('Google offline login, server auth code:', (result as any).serverAuthCode);
         }
       }
     } catch (error) {

@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, importProvidersFrom, NgModule, provideZoneChangeDetection, isDevMode } from '@angular/core';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, NgModule, provideZoneChangeDetection, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy, RouterModule } from '@angular/router';
 
@@ -19,8 +19,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { bookReducer } from './states/reducers/book.reducer';
 import { BookEffects } from './states/effects/book.effects';
 import { CoverDbService } from './services/cover-db.service';
-import { ColorPickerModule } from '@iplab/ngx-color-picker';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { sessionReducer } from './states/reducers/session.reducer';
 import { SessionEffects } from './states/effects/session.effects';
 import { SessionService } from './services/session.service';
@@ -80,18 +79,11 @@ export function initializeFactory(init: InitializeAppService) {
       // Register the ServiceWorker as soon as the application is stable
       // or after 30 seconds (whichever comes first).
       registrationStrategy: 'registerWhenStable:30000'
-    }),
-
-    ServiceWorkerModule.register('ngsw-worker.js', {
-      enabled: !isDevMode(),
-      // Register the ServiceWorker as soon as the application is stable
-      // or after 30 seconds (whichever comes first).
-      registrationStrategy: 'registerWhenStable:30000'
     })
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
-    provideAnimations(),
+    provideAnimationsAsync(), // only the color picker needs it, so load it on demand
     provideZoneChangeDetection(),
     CoverDbService,
     SQLiteService,
@@ -102,7 +94,6 @@ export function initializeFactory(init: InitializeAppService) {
     AppService,
     DbnameVersionService,
     HashtagService,
-    importProvidersFrom(ColorPickerModule),
     RouterModule,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: APP_INITIALIZER, useFactory: initializeFactory, deps: [InitializeAppService], multi: true }

@@ -117,7 +117,6 @@ export const appReducer = createReducer(
     return { ...state, configs: { ...state.configs, loading: true } };
   }),
   on(AppActions.updateConfigsSuccess, (state, { result }) => {
-    console.log(result);
     return {
       ...state,
       configs: {

@@ -1,5 +1,5 @@
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { Book } from 'src/app/db/models/book.model';
@@ -21,17 +21,11 @@ import { getInitials } from 'src/app/utils/helpers';
     DecimalPipe,
   ]
 })
-export class BookItemComponent implements OnInit {
+export class BookItemComponent {
 
   @Input() book!: Book;
   @Input() last!: boolean;
 
   getInitial = getInitials;
-
-  constructor() { }
-
-  ngOnInit() {
-    console.log(this.book);
-  }
 
 }

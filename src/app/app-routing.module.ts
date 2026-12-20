@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
-import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
+import { MarkedPreloadingStrategy } from './preload-strategy';
 
 const routes: Routes = [
   {
@@ -9,6 +10,7 @@ const routes: Routes = [
   {
     path: 'speech-entry',
     loadComponent: () => import('./pages/speech-entry/speech-entry.page').then(p => p.SpeechEntryPage),
+    data: { preload: true },
   },
   {
     path: 'book-editor',
@@ -28,11 +30,13 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./pages/archive/archive.page').then(p => p.ArchivePage)
+        loadComponent: () => import('./pages/archive/archive.page').then(p => p.ArchivePage),
+        data: { preload: true },
       },
       {
         path: ':bookId',
-        loadComponent: () => import('./pages/book-detail/book-detail.page').then(p => p.BookDetailPage)
+        loadComponent: () => import('./pages/book-detail/book-detail.page').then(p => p.BookDetailPage),
+        data: { preload: true },
       }
     ]
   },
@@ -51,6 +55,7 @@ const routes: Routes = [
       {
         path: '',
         loadComponent: () => import('./pages/progress-editor/progress-editor.page').then(p => p.ProgressEditorPage),
+        data: { preload: true },
       },
       {
         path: ':sessionId',
@@ -86,7 +91,7 @@ const routes: Routes = [
 ];
 @NgModule({
   imports: [
-    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })
+    RouterModule.forRoot(routes, { preloadingStrategy: MarkedPreloadingStrategy })
   ],
   exports: [RouterModule]
 })

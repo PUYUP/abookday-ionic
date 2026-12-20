@@ -38,11 +38,7 @@ export class SessionEffects {
   addSessionSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SessionActions.addSessionSuccess),
-      tap(async (action) => {
-        console.log('Add session success:', { session: action.result });
-
-        await this.backupService.autoSync();
-      })
+      tap(() => this.backupService.autoSync())
     )
   }, { dispatch: false });
 
@@ -50,7 +46,6 @@ export class SessionEffects {
     return this.actions$.pipe(
       ofType(SessionActions.addSessionFailure),
       tap(async ({ error }) => {
-        console.log('Add session failure:', { error });
         await Toast.show({
           text: error.message,
           duration: 'short',
@@ -79,11 +74,7 @@ export class SessionEffects {
   updateSessionSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SessionActions.updateSessionSuccess),
-      tap(async (action) => {
-        console.log('Update session success:', action.result);
-
-        await this.backupService.autoSync();
-      })
+      tap(() => this.backupService.autoSync())
     )
   }, { dispatch: false });
 
@@ -91,7 +82,6 @@ export class SessionEffects {
     return this.actions$.pipe(
       ofType(SessionActions.updateSessionFailure),
       tap(async ({ error }) => {
-        console.log('Update session failure:', { error });
         await Toast.show({
           text: error.message,
           duration: 'short',
@@ -117,24 +107,6 @@ export class SessionEffects {
     )
   });
 
-  loadSessionByIdSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadSessionByIdSuccess),
-      tap((action) => {
-        console.log('Load session by id success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadSessionByIdFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadSessionByIdFailure),
-      tap((action) => {
-        console.log('Load session by id failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
-
 
   // --------
   // delete session
@@ -159,20 +131,7 @@ export class SessionEffects {
   deleteSessionSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SessionActions.deleteSessionSuccess),
-      tap(async (action) => {
-        console.log('Delete session success:', action.id);
-
-        await this.backupService.autoSync();
-      })
-    )
-  }, { dispatch: false });
-
-  deleteSessionFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.deleteSessionFailure),
-      tap((action) => {
-        console.log('Delete session failure:', { error: action.error });
-      })
+      tap(() => this.backupService.autoSync())
     )
   }, { dispatch: false });
 
@@ -192,24 +151,6 @@ export class SessionEffects {
     )
   });
 
-  loadSessionsSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadSessionsSuccess),
-      tap((action) => {
-        console.log('Load sessions success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadSessionsFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadSessionsFailure),
-      tap((action) => {
-        console.log('Load sessions failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
-
 
   // --------
   // load sessions by book id
@@ -225,24 +166,6 @@ export class SessionEffects {
       })
     )
   });
-
-  loadSessionsByBookIdSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadSessionsByBookIdSuccess),
-      tap((action) => {
-        console.log('Load sessions by book id success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadSessionsByBookIdFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadSessionsByBookIdFailure),
-      tap((action) => {
-        console.log('Load sessions by book id failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
 
 
   // ---------
@@ -260,24 +183,6 @@ export class SessionEffects {
     )
   });
 
-  loadSessionsCalendarSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadSessionsCalendarSuccess),
-      tap((action) => {
-        console.log('Load sessions calendar success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadSessionsCalendarFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadSessionsCalendarFailure),
-      tap((action) => {
-        console.log('Load sessions calendar failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
-
 
   // ---------
   // gpt book info
@@ -294,24 +199,6 @@ export class SessionEffects {
     )
   });
 
-  getGPTBookInfoSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.getGPTBookInfoSuccess),
-      tap((action) => {
-        console.log('Get GPT book info success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  getGPTBookInfoFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.getGPTBookInfoFailure),
-      tap((action) => {
-        console.log('Get GPT book info failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
-
 
   // ----------
   // load streaks
@@ -327,24 +214,6 @@ export class SessionEffects {
       })
     )
   });
-
-  loadStreaksSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadStreaksSuccess),
-      tap((action) => {
-        console.log('Load streaks success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  loadStreaksFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.loadStreaksFailure),
-      tap((action) => {
-        console.log('Load streaks failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
 
 
   // ----------
@@ -384,24 +253,6 @@ export class SessionEffects {
       })
     )
   });
-
-  publicLoadSessionsSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.publicLoadSessionsSuccess),
-      tap((action) => {
-        console.log('Public load sessions success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  publicLoadSessionsFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.publicLoadSessionsFailure),
-      tap((action) => {
-        console.log('Public load sessions failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
 
 
   // ---------
@@ -464,23 +315,5 @@ export class SessionEffects {
       })
     )
   });
-
-  publicLoadSessionsCalendarSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.publicLoadSessionsCalendarSuccess),
-      tap((action) => {
-        console.log('Public load sessions calendar success:', action.result);
-      })
-    )
-  }, { dispatch: false });
-
-  publicLoadSessionsCalendarFailure$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SessionActions.publicLoadSessionsCalendarFailure),
-      tap((action) => {
-        console.log('Public load sessions calendar failure:', { error: action.error });
-      })
-    )
-  }, { dispatch: false });
 
 }

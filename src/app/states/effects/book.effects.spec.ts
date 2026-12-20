@@ -1,18 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable } from 'rxjs';
 
 import { BookEffects } from './book.effects';
+import { appTestingProviders } from 'src/app/testing/providers';
 
 describe('BookEffects', () => {
-  let actions$: Observable<any> = EMPTY;
   let effects: BookEffects;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         BookEffects,
-        provideMockActions(() => actions$)
+        ...appTestingProviders(),
       ]
     });
 

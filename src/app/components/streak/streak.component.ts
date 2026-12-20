@@ -1,7 +1,6 @@
 import { AsyncPipe, CommonModule, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
-import * as ProgressBar from 'progressbar.js';
 import { endOfWeek, startOfWeek } from 'date-fns';
 import { toLocalDate } from 'src/app/utils/dates';
 import { RouterModule } from '@angular/router';

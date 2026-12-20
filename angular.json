@@ -33,6 +33,9 @@
               },
               {
                 "glob": "**/*.svg",
+                "ignore": [
+                  "*-sharp.svg"
+                ],
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
               },
@@ -122,6 +125,9 @@
               },
               {
                 "glob": "**/*.svg",
+                "ignore": [
+                  "*-sharp.svg"
+                ],
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
               }
