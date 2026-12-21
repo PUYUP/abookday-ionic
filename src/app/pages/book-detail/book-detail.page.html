@@ -128,7 +128,7 @@
 
             <!-- Items -->
             @for (session of group.items; track session.id; let last = $last) {
-            <ion-item [lines]="last ? 'none' : 'full'" [button]="true" (click)="sessionAction(session)">
+            <ion-item [lines]="last ? 'none' : 'full'" [button]="true" [routerLink]="['/progress-editor', session.id]">
               <ion-icon slot="start" name="ellipse" color="success" class="tw:mr-3 tw:text-lg"></ion-icon>
               <ion-label>
                 <ion-text class="tw:font-semibold tw:text-base">
@@ -162,7 +162,6 @@
   </div>
 </ion-content>
 
-<ion-action-sheet #sessionActionSheet header="Session Actions" [buttons]="actionSheetButtons"></ion-action-sheet>
 
 <ion-modal [isOpen]="!!noteEditor()" (didDismiss)="noteEditor.set(null)">
   <ng-template>

@@ -3,7 +3,13 @@ import { Component, inject, OnInit, signal, ViewChild, WritableSignal } from '@a
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Toast } from '@capacitor/toast';
-import { IonicModule, IonModal, NavController } from '@ionic/angular';
+import { AlertController, IonicModule, IonModal, NavController } from '@ionic/angular';
+import { NoteCardComponent } from 'src/app/components/notes/note-card.component';
+import { NoteEditorComponent } from 'src/app/components/notes/note-editor.component';
+import { NoteWithProgress } from 'src/app/models/note.model';
+import { SessionResponse } from 'src/app/models/session.model';
+import { SessionService } from 'src/app/services/session.service';
+import { formatDuration } from 'src/app/utils/duration';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { BookListFilter } from 'src/app/models/book.models';
 import { combineLatest, firstValueFrom, map } from 'rxjs';
@@ -18,10 +24,8 @@ import { FloorPipe } from 'src/app/pipes/floor.pipe';
 import { getInitials } from 'src/app/utils/helpers';
 import { GetTextColorPipe } from 'src/app/pipes/get-text-color-pipe';
 import { selectConfigs } from 'src/app/states/selectors/app.selectors';
-import { selectCurrentSession } from 'src/app/states/selectors/session.selectors';
 import { Actions, ofType } from '@ngrx/effects';
 import { NoteService } from 'src/app/services/note.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppActions } from 'src/app/states/actions/app.actions';
 
 @Component({
@@ -39,6 +43,8 @@ import { AppActions } from 'src/app/states/actions/app.actions';
     FloorPipe,
     DecimalPipe,
     GetTextColorPipe,
+    NoteCardComponent,
+    NoteEditorComponent,
   ]
 })
 export class ProgressEditorPage implements OnInit {
@@ -50,6 +56,14 @@ export class ProgressEditorPage implements OnInit {
   route = inject(ActivatedRoute);
   actions$ = inject(Actions);
   private notes = inject(NoteService);
+  private sessions = inject(SessionService);
+  private alertCtrl = inject(AlertController);
+  readonly duration = formatDuration;
+
+  /** The log being edited, as saved */
+  readonly log = signal<SessionResponse | null>(null);
+  readonly thoughts = signal<NoteWithProgress[]>([]);
+  readonly thoughtEditor = signal<{ note: NoteWithProgress | null } | null>(null);
   readonly saving = signal(false);
 
   getInitial = getInitials;
@@ -76,25 +90,9 @@ export class ProgressEditorPage implements OnInit {
   cl$ = combineLatest({
     books: this.store.pipe(select(selectUnfinishedBooks)),
     configs: this.store.pipe(select(selectConfigs)),
-    session: this.store.pipe(select(selectCurrentSession(this.sessionId!)))
   }).pipe(
-    map(({ books, configs, session }) => ({ books, configs, session }))
+    map(({ books, configs }) => ({ books, configs }))
   );
-
-  constructor() {
-    this.actions$.pipe(takeUntilDestroyed()).subscribe(action => {
-      if (action.type === SessionActions.loadSessionByIdSuccess.type) {
-        this.form.patchValue({
-          from_page: action.result.from_page,
-          to_page: action.result.to_page,
-          seconds_read: action.result.seconds_read / 60,
-          book: action.result.book.id,
-        });
-
-        this.selectedDate = this.getEndTime(action.result);
-      }
-    });
-  }
 
   ngOnInit() {
     this.store.dispatch(BookActions.loadUnfinishedBooks({ params: this.filter }));
@@ -123,21 +121,49 @@ export class ProgressEditorPage implements OnInit {
   }
 
   async setFormValue() {
-    const { session } = await firstValueFrom(this.cl$);
-    if (!session) {
-      if (this.sessionId) {
-        this.store.dispatch(SessionActions.loadSessionById({ id: this.sessionId }));
-      }
-    } else {
-      this.form.patchValue({
-        from_page: session.from_page,
-        to_page: session.to_page,
-        seconds_read: session.seconds_read / 60,
-        book: session.book.id,
-      });
+    const log = await this.sessions.getSessionById(this.sessionId!);
+    if (!log?.book) return;
+    this.log.set(log);
+    this.form.patchValue({
+      from_page: log.from_page,
+      to_page: log.to_page,
+      seconds_read: log.seconds_read / 60,
+      book: log.book.id,
+    });
+    this.selectedDate = this.getEndTime(log);
+    await this.loadThoughts();
+  }
 
-      this.selectedDate = this.getEndTime(session);
-    }
+  async loadThoughts() {
+    if (this.sessionId) this.thoughts.set(await this.notes.list({ session_id: this.sessionId }));
+  }
+
+  pagesPerHour(log: SessionResponse): number | null {
+    if (log.seconds_read < 60) return null;
+    return Math.round((log.to_page - log.from_page + 1) / (log.seconds_read / 3600));
+  }
+
+  /** The book of the log being edited, or the one chosen for a new log */
+  currentBook(books: Book[]): Book | null | undefined {
+    return this.log()?.book ?? this.getSelectedBook(books);
+  }
+
+  async deleteLog() {
+    const log = this.log();
+    if (!log) return;
+    const alert = await this.alertCtrl.create({
+      header: 'Delete this log?',
+      message: this.thoughts().length ? 'Its thoughts are deleted too. This cannot be undone.' : 'This cannot be undone.',
+      buttons: [{ text: 'Cancel', role: 'cancel' }, { text: 'Delete', role: 'destructive' }],
+    });
+    await alert.present();
+    if ((await alert.onDidDismiss()).role !== 'destructive') return;
+    this.store.dispatch(SessionActions.deleteSession({
+      id: log.id,
+      seconds_read: log.seconds_read,
+      date: format(log.start_time, 'yyyy-MM-dd'),
+    }));
+    this.navCtrl.back();
   }
 
   private toPickerValue(date: Date): string {
@@ -178,7 +204,8 @@ export class ProgressEditorPage implements OnInit {
   }
 
   async onSubmit() {
-    const { configs, session } = await firstValueFrom(this.cl$);
+    const { configs } = await firstValueFrom(this.cl$);
+    const log = this.log();
     const dailyTargetSeconds = configs.result.dailyTargetSeconds || 0;
 
     const seconds_read = (this.form.value.seconds_readUnit == 'minutes')
@@ -203,18 +230,18 @@ export class ProgressEditorPage implements OnInit {
       }
 
       // audiobook position follows the duration, counted from where this session started
-      if (session?.book?.format == 'audiobook') {
+      if (log?.book?.format == 'audiobook') {
         payload = {
           ...payload,
-          from_page: session.from_page,
-          to_page: session.from_page + seconds_read,
+          from_page: log.from_page,
+          to_page: log.from_page + seconds_read,
         }
       }
 
       this.store.dispatch(SessionActions.updateSession({
         id: this.sessionId,
         updates: payload,
-        current: session!,
+        current: log!,
       }));
     } else {
       // create

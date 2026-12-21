@@ -6,7 +6,7 @@
       <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
     </ion-buttons>
 
-    <ion-title class="ion-text-center tw:mt-3">Add Progress</ion-title>
+    <ion-title class="ion-text-center tw:mt-3">{{ sessionId ? 'Edit log' : 'Add Progress' }}</ion-title>
 
     <ion-buttons class="button-menu tw:mt-3 tw:mr-3" slot="end">
       <ion-button color="primary" form="formSubmit" type="submit" [disabled]="form.invalid || saving()">
@@ -22,6 +22,45 @@
       @if (cl$ | async; as cl) {
       @if (cl.books.loading) {
       <!-- loading -->
+      } @else {
+      @if (sessionId) {
+      @if (log(); as log) {
+      <!-- the book of a log does not change -->
+      <a [routerLink]="['/archive', log.book.id]"
+        class="tw:mx-4 tw:mt-3 tw:flex tw:gap-3 tw:items-center tw:rounded-xl tw:shadow-md tw:border tw:border-neutral-100 tw:p-4 tw:no-underline tw:text-neutral-800">
+        <div class="tw:relative tw:flex-none tw:w-12 tw:aspect-[1/1.4]" [style.background-color]="log.book.progress_bar_color">
+          @if (log.book.cover) {
+          <img [src]="log.book.cover_url" alt="" class="tw:object-cover tw:h-full tw:w-full" />
+          } @else {
+          <div class="tw:w-full tw:h-full tw:flex tw:items-center tw:justify-center tw:text-xl tw:font-black"
+            [style.color]="log.book.progress_bar_color | getTextColor">{{ getInitial(log.book.title) }}</div>
+          }
+        </div>
+        <div class="tw:flex tw:flex-1 tw:flex-col tw:min-w-0">
+          <span class="tw:text-base tw:font-semibold tw:leading-6 tw:line-clamp-2">{{ log.book.title }}</span>
+          @if (log.book.author) { <span class="tw:text-sm tw:text-neutral-600">{{ log.book.author }}</span> }
+        </div>
+        <ion-badge class="tw:shadow-md">{{ log.book.progress | floor:1 | number:'1.1-1' }}%</ion-badge>
+      </a>
+
+      <dl class="tw:grid tw:grid-cols-3 tw:gap-2 tw:mx-4 tw:mt-4 tw:mb-0 tw:text-center">
+        <div class="tw:rounded-xl tw:bg-neutral-50 tw:py-3">
+          <dt class="tw:text-xs tw:text-neutral-600">{{ log.book.format === 'audiobook' ? 'Listened' : 'Pages' }}</dt>
+          <dd class="tw:m-0 tw:text-lg tw:font-bold">{{ log.book.format === 'audiobook' ? duration(log.to_page - log.from_page) : (log.to_page - log.from_page + 1) }}</dd>
+        </div>
+        <div class="tw:rounded-xl tw:bg-neutral-50 tw:py-3">
+          <dt class="tw:text-xs tw:text-neutral-600">Time</dt>
+          <dd class="tw:m-0 tw:text-lg tw:font-bold">{{ duration(log.seconds_read) }}</dd>
+        </div>
+        <div class="tw:rounded-xl tw:bg-neutral-50 tw:py-3">
+          <dt class="tw:text-xs tw:text-neutral-600">{{ log.book.format === 'audiobook' ? 'Started' : 'Pages an hour' }}</dt>
+          <dd class="tw:m-0 tw:text-lg tw:font-bold">
+            @if (log.book.format === 'audiobook') { {{ log.start_time | date: 'HH:mm' }} }
+            @else { {{ pagesPerHour(log) ?? '–' }} }
+          </dd>
+        </div>
+      </dl>
+      }
       } @else {
       <!-- form element -->
       <div class="tw:relative ion-padding-start ion-padding-end tw:pt-3">
@@ -130,6 +169,8 @@
         </mat-select>
       </div>
 
+      }
+
       <!-- pages error -->
       @if (form.errors?.['to_pageLessThanFromPage'] && form.get('to_page')?.touched) {
       <div class="ion-padding tw:!pb-0">
@@ -148,8 +189,8 @@
         </ion-label>
       </ion-item>
 
-      @if (getSelectedBook(cl.books.result.results)) {
-      @if(getSelectedBook(cl.books.result.results)?.format != 'audiobook') {
+      @if (currentBook(cl.books.result.results)) {
+      @if(currentBook(cl.books.result.results)?.format != 'audiobook') {
       <div class="tw:flex tw:gap-0">
         <div class="tw:flex tw:flex-1 tw:w-full tw:py-4 tw:pt-5">
           <ion-item lines="none">
@@ -208,6 +249,32 @@
       }
       }
     </form>
+
+    @if (log(); as log) {
+    <section class="tw:mt-6 tw:border-t tw:border-neutral-200 tw:pt-4" aria-labelledby="thoughts-title">
+      <div class="tw:flex tw:items-center tw:justify-between tw:px-4">
+        <h2 id="thoughts-title" class="tw:m-0 tw:text-lg tw:font-bold">Thoughts</h2>
+        <ion-button fill="clear" size="small" (click)="thoughtEditor.set({ note: null })">
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          Add
+        </ion-button>
+      </div>
+      @for (note of thoughts(); track note.id) {
+      <app-note-card class="tw:block tw:mx-4 tw:my-2" [note]="note" (edit)="thoughtEditor.set({ note: $event })"
+        (removed)="loadThoughts()"></app-note-card>
+      } @empty {
+      <p class="tw:px-4 tw:text-neutral-600">Nothing yet. What stayed with you from this reading?</p>
+      }
+    </section>
+
+    <div class="tw:flex tw:justify-center tw:py-6">
+      <ion-button fill="clear" color="danger" (click)="deleteLog()">
+        <ion-icon slot="start" name="trash-outline"></ion-icon>
+        Delete this log
+      </ion-button>
+    </div>
+    }
+
   </div>
 </ion-content>
 
@@ -233,5 +300,14 @@
       <ion-datetime [value]="selectedDate" presentation="date" size="cover" (ionChange)="selectDateChange($event)"
         [max]="today"></ion-datetime>
     </div>
+  </ng-template>
+</ion-modal>
+
+<ion-modal [isOpen]="!!thoughtEditor()" (didDismiss)="thoughtEditor.set(null)">
+  <ng-template>
+    @if (thoughtEditor(); as data) {
+    <app-note-editor class="ion-page" [sessionId]="sessionId ?? ''" [note]="data.note"
+      (saved)="thoughtEditor.set(null); loadThoughts()" (cancelled)="thoughtEditor.set(null)"></app-note-editor>
+    }
   </ng-template>
 </ion-modal>

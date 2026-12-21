@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { AlertController, IonActionSheet, IonicModule, NavController } from '@ionic/angular';
+import { AlertController, IonicModule, NavController } from '@ionic/angular';
 import { select, Store } from '@ngrx/store';
 import { combineLatest, map, Observable } from 'rxjs';
 import { FloorPipe } from 'src/app/pipes/floor.pipe';
@@ -45,7 +45,6 @@ Chart.register(...registerables);
 export class BookDetailPage implements OnInit {
 
   @ViewChild('chartCanvas') chartCanvas!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('sessionActionSheet') sessionActionSheet!: IonActionSheet;
 
   showToolbarShadow: WritableSignal<boolean> = signal(false);
   route = inject(ActivatedRoute);
@@ -88,69 +87,6 @@ export class BookDetailPage implements OnInit {
 
   getInitial = getInitials;
 
-  // session actions
-  selectedSession: SessionResponse | null = null;
-  public actionSheetButtons = [
-    {
-      icon: 'chatbox-ellipses-outline',
-      text: 'Add thought',
-      handler: () => {
-        if (this.selectedSession) this.noteEditor.set({ sessionId: this.selectedSession.id, note: null });
-      }
-    },
-    {
-      icon: 'pencil-outline',
-      text: 'Edit',
-      handler: () => {
-        if (this.selectedSession) {
-          this.router.navigate(['progress-editor', this.selectedSession.id], {
-            queryParams: {
-              book: this.bookId,
-            }
-          });
-        }
-      }
-    },
-    {
-      icon: 'trash-outline',
-      text: 'Delete',
-      role: 'destructive',
-      handler: async () => {
-        const alert = await this.alertCtrl.create({
-          header: 'Delete Session',
-          message: this.notesBySession().has(this.selectedSession?.id ?? '')
-            ? 'This also deletes the thoughts of this session.'
-            : 'Are you sure you want to delete this session?',
-          buttons: [
-            {
-              text: 'Cancel',
-              role: 'cancel',
-            },
-            {
-              text: 'Delete',
-              handler: () => {
-                if (this.selectedSession) {
-                  this.store.dispatch(SessionActions.deleteSession({
-                    id: this.selectedSession.id,
-                    seconds_read: this.selectedSession.seconds_read,
-                    date: format(this.selectedSession.start_time, 'yyyy-MM-dd'),
-                  }));
-                  this.selectedSession = null;
-                }
-              }
-            }
-          ]
-        });
-        await alert.present();
-      }
-    },
-    {
-      icon: 'close-outline',
-      text: 'Cancel',
-      role: 'cancel',
-    },
-  ];
-
   constructor() {
     this.sessions$ = this.store.pipe(
       select(selectAllSessionsByBookId),
@@ -165,8 +101,6 @@ export class BookDetailPage implements OnInit {
       })
     );
     this.actions$.pipe(takeUntilDestroyed()).subscribe(async (action: any) => {
-      if (action.type === SessionActions.deleteSessionSuccess.type) this.loadNotes();
-
       if (action.type === SessionActions.loadSessionsByBookIdSuccess.type) {
         setTimeout(() => {
           if (action.result.count > 1) {
@@ -192,6 +126,7 @@ export class BookDetailPage implements OnInit {
   ionViewDidEnter() {
     this.showToolbarShadow.set(true);
     if (this.bookId) {
+      // thoughts may have changed on the log page
       this.loadNotes();
       this.stats.finishEstimate(this.bookId).then(date => this.finishEstimate.set(date));
       this.store.dispatch(SessionActions.clearSessionsByBookId());
@@ -327,14 +262,6 @@ export class BookDetailPage implements OnInit {
         },
       },
     });
-  }
-
-  /**
-   * Session actions tools
-   */
-  async sessionAction(session: SessionResponse) {
-    this.selectedSession = session;
-    await this.sessionActionSheet.present();
   }
 
 }

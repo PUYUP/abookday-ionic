@@ -20,13 +20,17 @@ export class NoteService {
     }
 
     /** Newest reading first. `search` looks in the text and the book title. */
-    async list(filter: { book_id?: string | null; search?: string; limit?: number } = {}): Promise<NoteWithProgress[]> {
-        const { book_id, search, limit = 200 } = filter;
+    async list(filter: { book_id?: string | null; session_id?: string; search?: string; limit?: number } = {}): Promise<NoteWithProgress[]> {
+        const { book_id, session_id, search, limit = 200 } = filter;
         const where: string[] = [];
         const values: unknown[] = [];
         if (book_id) {
             where.push('s.book_id = ?');
             values.push(book_id);
+        }
+        if (session_id) {
+            where.push('n.session_id = ?');
+            values.push(session_id);
         }
         if (search?.trim()) {
             // escape the wildcards of LIKE
